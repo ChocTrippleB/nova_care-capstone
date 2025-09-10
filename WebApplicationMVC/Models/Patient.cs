@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models
 {
@@ -29,6 +30,12 @@ namespace WebApplicationMVC.Models
         public virtual List<Address>? Addresses { get; set; }
         public ICollection<PatientVisit>? PatientVisits { get; set; }
         public ICollection<Prescription>? Prescriptions { get; set; }
-        public ICollection<TreatPatient>? TreatPatients { get; set; }
+
+        //Kananelo
+        public virtual ICollection<TreatPatient> TreatPatients { get; set; }
+        public virtual ICollection<PatientVitals> PatientVitals { get; set; }
+        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; }
+        public virtual ICollection<MedicationTime> MedicationTimes { get; set; }
+        public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; }
     }
 }

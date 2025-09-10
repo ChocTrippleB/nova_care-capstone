@@ -1,4 +1,6 @@
-﻿namespace WebApplicationMVC.Models
+﻿using WebApplicationMVC.Models.Kananelo;
+
+namespace WebApplicationMVC.Models
 {
     public class Medication
     {
@@ -10,5 +12,8 @@
         public bool IsDiscontinued { get; set; } = false;
 
         public ICollection<PrescriptionItem> PrescriptionItems { get; set; } = new List<PrescriptionItem>();
+
+        //Kananelo
+        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.Net;
+using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models
 {
@@ -30,7 +31,13 @@ namespace WebApplicationMVC.Models
         public ICollection<PatientInstruction> PatientInstructions { get; set; } = new List<PatientInstruction>();
         public ICollection<VisitProcedure> VisitProcedures { get; set; } = new List<VisitProcedure>();
         public ICollection<PatientMovement> PatientMovements { get; set; } = new List<PatientMovement>();
-        public ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
         public ICollection<VisitSchedule> VisitSchedules { get; set; } = new List<VisitSchedule>();
-    }
+
+        //Kananelo
+        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; }
+        public virtual ICollection<MedicationTime> MedicationTimes { get; set; }
+        public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; }
+        public virtual ICollection<PatientVitals> PatientVitals { get; set; }
+		public virtual ICollection<TreatPatient> TreatPatients { get; set; }
+	}
 }

@@ -1,4 +1,6 @@
-﻿namespace WebApplicationMVC.Models
+﻿using WebApplicationMVC.Models.Kananelo;
+
+namespace WebApplicationMVC.Models
 {
     public class PrescriptionItem
     {
@@ -12,5 +14,8 @@
         public virtual Prescription Prescription { get; set; } // Navigation to Prescription
         public virtual Medication Medication { get; set; } = null!; // Navigation to Medication
         public ICollection<DispenseRecord> DispenseRecords { get; set; } = new List<DispenseRecord>();
+
+        //Kananelo
+        public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; }
     }
 }

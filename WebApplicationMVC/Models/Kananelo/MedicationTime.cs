@@ -1,8 +1,7 @@
-﻿using WebApplicationMVC.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace WebApplicationMVC.Models
+namespace WebApplicationMVC.Models.Kananelo
 { 
     public class MedicationTime
     {
@@ -10,7 +9,7 @@ namespace WebApplicationMVC.Models
         public int TimeID { get; set; }
         // Get a Nurse responsible for distributing medication for that day
         [Required]
-        [ForeignKey("Employee")]
+        [ForeignKey("ApplicationUser")]
         public Guid EmployeeID { get; set; }
         // Gets Patient Name And ward Number Through PAtientID
         [Required]
@@ -25,7 +24,7 @@ namespace WebApplicationMVC.Models
 		[Required]
         public TimeOnly PillsTime { get; set; }
 
-        public virtual ApplicationUser Employee {  get; set; }
+        public virtual ApplicationUser ApplicationUser {  get; set; }
         public virtual Patient Patient { get; set; }
         public virtual Ward Ward { get; set; }
         

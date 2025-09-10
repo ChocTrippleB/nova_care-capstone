@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
-namespace WebApplicationMVC.Models
+namespace WebApplicationMVC.Models.Kananelo
 {
     public class TreatPatient
     {
@@ -11,15 +11,15 @@ namespace WebApplicationMVC.Models
         [ForeignKey("Patient")]
         public int patienId { get; set; }
 
-        [ForeignKey("Nurse")]
-        public Guid NurseId { get; set; }
+        [ForeignKey("ApplicationUser")]
+        public Guid EmployeeID { get; set; }
         [Required]
-        public String TreatmentType { get; set; }
+        public string TreatmentType { get; set; }
         [Required]
         public DateOnly TreatmentDate { get; set; }
 
         public virtual Patient Patient { get; set; }
-        public virtual ApplicationUser Nurse { get; set; }
+        public virtual ApplicationUser ApplicationUser { get; set; }
 
 
     }

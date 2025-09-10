@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models
 {
@@ -13,6 +14,9 @@ namespace WebApplicationMVC.Models
         
         public ICollection<PatientVisit> PatientVisits { get; set; } = new List<PatientVisit>();
         public ICollection<WardConsumable> WardConsumables { get; set; } = new List<WardConsumable>();
+
+        //Kananelo
+        public virtual ICollection<MedicationTime> MedicationTimes { get; set; }
 
     }
 }

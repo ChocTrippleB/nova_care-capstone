@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models;
 
@@ -16,4 +17,7 @@ public partial class PatientInstruction
     public DateTime? ValidUntil { get; set; }
 
     public virtual PatientVisit Visit { get; set; } = null!;
+
+    //Kananelo
+    public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; }
 }
