@@ -1,0 +1,40 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patient Folder";
+}
+
+<h2 class="mb-4">Patient Folder</h2>
+
+<div class="mb-3">
+    <a class="btn btn-success" href="@Url.Action("Create")">Admit New Patient</a>
+    <a class="btn btn-secondary" href="@Url.Action("RecycleBin")">View Discharged Patients</a>
+</div>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Full Name</th>
+            <th>Doctor</th>
+            <th>Ward</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var patient in Model)
+        {
+            <tr>
+                <td>@patient.FirstName @patient.LastName</td>
+                @* <td>@patient.Doctor?.FirstName</td> *@
+                <td>@patient.Ward?.Name</td>
+                <td>
+                    <a class="btn btn-sm btn-primary" href="@Url.Action("Details", new { id = patient.Id })">View Folder</a>
+                    <a class="btn btn-sm btn-warning" href="@Url.Action("Edit", new { id = patient.Id })">Edit</a>
+                    <form asp-action="SoftDelete" asp-route-id="@patient.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Discharge this patient?')">Discharge</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

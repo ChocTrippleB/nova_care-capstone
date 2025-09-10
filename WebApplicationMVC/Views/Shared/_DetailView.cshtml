@@ -1,0 +1,44 @@
+﻿@model dynamic
+@{
+    var fields = ViewData["Fields"] as List<(string Name, string Label)>;
+    var title = ViewData["Title"] as string;
+}
+
+<div class="card shadow p-3">
+    <h2>@title</h2>
+    <dl class="row">
+        @foreach (var field in fields)
+        {
+            var value = Model;
+            foreach (var prop in field.Name.Split('.'))
+            {
+                value = value?.GetType().GetProperty(prop)?.GetValue(value, null);
+            }
+            <dt class="col-sm-3">@field.Label</dt>
+            <dd class="col-sm-9">@value</dd>
+        }
+    </dl>
+
+    @* Extra: Show items if collection exists *@
+    @if (Model.Items != null && Model.Items.Any())
+    {
+        <h4>Request Items</h4>
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Consumable.Name</td>
+                        <td>@item.Quantity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

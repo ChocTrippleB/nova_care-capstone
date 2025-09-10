@@ -1,0 +1,77 @@
+﻿@model WebApplicationMVC.ViewModels.StockRequestViewModel
+
+@{
+    ViewData["Title"] = "Create Stock Request";
+    ViewData["FormAction"] = "Create"; // tells partial which action to post to
+}
+
+<h2>Create Stock Request</h2>
+
+<hr class="my-4" />
+
+<form asp-action="Create" method="post">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Consumable</th>
+                <th>Quantity</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="consumable-rows">
+            @for (int i = 0; i < Model.Items.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <select asp-for="Items[@i].WardConsumable" class="form-control"
+                                asp-items="(SelectList)(@ViewData["WardConsumableId"])">
+                            <option>--Select Consumable--</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input asp-for="Items[@i].RequestedQuantity" class="form-control" type="number" min="1" />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger remove-row">Remove</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="button" id="add-row" class="btn btn-secondary">Add Another</button>
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+</form>
+
+@section Scripts {
+    <script>
+        document.getElementById("add-row").addEventListener("click", function () {
+            let tableBody = document.getElementById("consumable-rows");
+            let index = tableBody.rows.length;
+
+            let newRow = `
+                <tr>
+                    <td>
+                        <select name="Items[${index}].ConsumableId" class="form-control">
+                            ${document.querySelector("select[name='Items[0].ConsumableId']").innerHTML}
+                        </select>
+                    </td>
+                    <td>
+                        <input name="Items[${index}].Quantity" type="number" min="1" class="form-control" />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger remove-row">Remove</button>
+                    </td>
+                </tr>`;
+
+            tableBody.insertAdjacentHTML("beforeend", newRow);
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-row")) {
+                e.target.closest("tr").remove();
+            }
+        });
+    </script>
+}
+

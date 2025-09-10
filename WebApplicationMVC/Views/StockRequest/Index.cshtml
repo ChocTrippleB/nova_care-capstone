@@ -1,0 +1,125 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.StockRequest>
+
+
+@{
+    ViewData["Title"] = "Stock Requests";
+}
+
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="text-primary fw-bold mb-0">Consumables Stock</h4>
+        <p class="text-sm">View all the consumbales for you ward. Update and reorder.</p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-primary btn-xs fs-6 py-1"><span class="bi bi-plus-circle px-2"></span>Create New</a>
+    </div>
+</div>
+
+<hr class="my-2 mb-3" />
+
+<div class="d-flex justify-content-between mb-3 align-items-md-center">
+    <form class="d-flex gap-2" method="get">
+        <input id="myInput" class="form-control me-6 flex-grow-1" type="search" placeholder="Search" aria-label="Search">
+
+        <!-- Category -->
+        <select name="category" class="form-select form-select-sm">
+            <option value="">All Categories</option>
+            <option value="Medicine">Medicine</option>
+            <option value="Equipment">Equipment</option>
+            <option value="PPE">PPE</option>
+            <option value="Stationery">Stationery</option>
+        </select>
+
+        <!-- Status filter -->
+        <select name="stockStatus" class="form-select form-select-sm">
+            <option value="">All Status</option>
+            <option value="Available">Available</option>
+            <option value="LowStock">Low Stock</option>
+            <option value="OutOfStock">Out of Stock</option>
+        </select>
+
+        <!-- Sort by -->
+        <select name="sortBy" class="form-select form-select-sm" style="width: 180px;">
+            <option value="NameAsc">Name A → Z</option>
+            <option value="NameDesc">Name Z → A</option>
+            <option value="QtyDesc">Quantity High → Low</option>
+            <option value="QtyAsc">Quantity Low → High</option>
+            <option value="ExpirySoon">Expiry Soonest</option>
+            <option value="ExpiryFar">Expiry Farthest</option>
+        </select>
+
+        <!-- Date range filter -->
+        <select name="dateRange" class="form-select form-select-sm" style="width: 160px;">
+            <option value="">Any Time</option>
+            <option value="24h">Last 24 Hours</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="lastWeek">Last Week</option>
+            <option value="month">This Month</option>
+            <option value="year">This Year</option>
+        </select>
+
+        <!-- Page size filter -->
+        <select name="pageSize" class="form-select form-select-sm" style="width: 120px;">
+            <option value="10">10 rows</option>
+            <option value="25">25 rows</option>
+            <option value="50">50 rows</option>
+        </select>
+
+        <!-- Apply button -->
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    </form>
+</div>
+
+<table class="table">
+    <thead>
+        <tr class="bg-dark text-white text-sm">
+            <th>Consumable</th>
+            <th>Requested By</th>
+            <th>Quantity</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var req in Model)
+        {
+            <tr class="fs-6">
+                <td class="fw-bold">@req.Items</td>
+                <td>@req.RequestedBy.FirstName</td>
+                <td>@req.Items</td>
+                <td>
+                    @if (req.Status == StockRequestStatus.Pending)
+                    {
+                        <span class="badge bg-warning">Pending</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Processed</span>
+                    }
+                </td>
+                <td>
+                    <a class="btn btn-sm border-1 border border-warning" asp-action="Edit" asp-route-id="@req.Id">Edit</a>
+                    <a onclick="showInPopup('@Url.Action("Delete", "Consumables", new { id = req.Id }, Context.Request.Scheme)', 'Delete Consumable: @req.Items')" class="btn btn-sm border-1 border border-danger" data-bs-toggle="modal" data-bs-target="#form-modal">Delete</a>
+                </td>
+                <td>
+                    @if (req.Status == StockRequestStatus.Pending &&
+                                    (User.IsInRole("Admin") || User.IsInRole("InventoryManager")))
+                    {
+                        <a asp-action="Process" asp-route-id="@req.Id" class="btn btn-sm btn-primary">Process</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    $(document).ready(function(){
+      $("#myInput").on("keyup", function() {
+        var value = $(this).val().toLowerCase();
+        $("#myTable tr").filter(function() {
+          $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+        });
+      });
+    });
+</script>

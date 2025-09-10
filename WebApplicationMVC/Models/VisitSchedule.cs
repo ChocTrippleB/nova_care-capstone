@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using WebApplicationMVC.Models;
+
+namespace WebApplicationMVC.Models;
+
+public partial class VisitSchedule
+{
+    public int Id { get; set; }
+
+    public int PatientId { get; set; }
+
+    public Guid DoctorId { get; set; }
+
+    public DateTime ScheduledDate { get; set; }
+
+    public string? Reason { get; set; }
+
+    public bool? IsCompleted { get; set; }
+
+    public virtual ApplicationUser Doctor { get; set; } = null!;
+
+    public virtual Patient Patient { get; set; } = null!;
+}

@@ -1,0 +1,46 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Bed>
+
+@{
+    ViewData["Title"] = "Beds";
+}
+
+<h2 class="mt-4 mb-3">🛏️ Bed Management</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-3">➕ Add New Bed</a>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Bed ID</th>
+            <th>Ward</th>
+            <th>Is Occupied</th>
+            <th>Patient Assigned</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var bed in Model)
+        {
+            <tr>
+                <td>@bed.BedId</td>
+                <td>@bed.Ward?.Name</td>
+                <td>
+                    @if (bed.IsOccupied)
+                    {
+                        <span class="badge bg-danger">Occupied</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Available</span>
+                    }
+                </td>
+                <td>@bed.Patient?.FirstName @bed.Patient?.LastName</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@bed.BedId" class="btn btn-sm btn-info">Details</a>
+                    <a asp-action="Edit" asp-route-id="@bed.BedId" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@bed.BedId" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,36 @@
+﻿@model WebApplicationMVC.Models.Patient
+
+@{
+    ViewData["Title"] = "Patient Folder Details";
+}
+
+<h2>Folder: @Model.FirstName @Model.LastName</h2>
+<dl class="row">
+    <dt class="col-sm-3">Gender</dt>
+    <dd class="col-sm-9">@Model.Gender</dd>
+
+    @* <dt class="col-sm-3">Doctor</dt>
+    <dd class="col-sm-9">@Model.Doctor?.FirstName</dd> *@
+
+    <dt class="col-sm-3">Ward</dt>
+    <dd class="col-sm-9">@Model.Ward?.Name</dd>
+
+    @* <dt class="col-sm-3">Admission Date</dt>
+    <dd class="col-sm-9">@Model.AdmissionDate.ToShortDateString()</dd> *@
+</dl>
+
+<a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning">Edit Info</a>
+<a href="@Url.Action("Index")" class="btn btn-secondary">Back to Folder</a>
+
+@* <h4 class="mt-4">Movement History</h4>
+<ul>
+    @foreach (var move in Model.)
+    {
+        <li>@move.MovedAt.ToShortDateString() - @move.FromLocation → @move.ToLocation</li>
+    }
+</ul> *@
+
+<form asp-controller="PatientMovement" asp-action="Create" method="get">
+    <input type="hidden" name="patientId" value="@Model.Id" />
+    <button type="submit" class="btn btn-info">Log Transfer</button>
+</form>
