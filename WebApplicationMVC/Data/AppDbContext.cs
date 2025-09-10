@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Models;
+using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Data
 {
@@ -34,13 +35,18 @@ namespace WebApplicationMVC.Data
         public DbSet<PatientInstruction> PatientInstruction { get; set; }
         public DbSet<VisitProcedure> VisitProcedure { get; set; }
         public DbSet<PatientMovement> PatientMovement { get; set; }
-        public DbSet<MedicationTime> MedicationTime{ get; set; }
         public DbSet<VisitSchedule> VisitSchedule { get; set; }
         public DbSet<Bed> Bed { get; set; }
         public DbSet<DischargeInstruction> DischargeInstruction { get; set; }
-        public DbSet<PatientVitals> PatientVitals { get; set; }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+		//Kananelo
+		public DbSet<PatientVitals> PatientVitals { get; set; }
+		public DbSet<AdministerMedication> AdministerMedications { get; set; }
+		public DbSet<MedicineSchedule> medicineSchedules { get; set; }
+		public DbSet<TreatPatient> treatPatients { get; set; }
+		public DbSet<MedicationTime> MedicationTime { get; set; }
+
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
@@ -154,8 +160,98 @@ namespace WebApplicationMVC.Data
                 .WithOne(dr => dr.PrescriptionItem)
                 .HasForeignKey(dr => dr.PrescriptionItemId);
 
-            // Disable cascade delete on all relationships to avoid cycles
-            foreach (var foreignKey in modelBuilder.Model.GetEntityTypes()
+			//Kananelo modelbuilder
+			//Aminister medication
+			modelBuilder.Entity<AdministerMedication>()
+				.HasOne(p => p.Patient)
+				.WithMany(a => a.AdministerMedications)
+				.HasForeignKey(p => p.PatientId)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<AdministerMedication>()
+				.HasOne(e => e.ApplicationUser)
+				.WithMany(a => a.AdministerMedications)
+				.HasForeignKey(e => e.EmployeeID)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<AdministerMedication>()
+				.HasOne(m => m.Medication)
+				.WithMany(a => a.AdministerMedications)
+				.HasForeignKey(m => m.MedicationId)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			//PAtient vitals
+			modelBuilder.Entity<PatientVitals>()
+				.HasOne(p => p.Patient)
+				.WithMany(pv => pv.PatientVitals)
+				.HasForeignKey(p => p.PatientID)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<PatientVitals>()
+				.HasOne(a => a.ApplicationUser)
+				.WithMany(p => p.PatientVitals)
+				.HasForeignKey(a => a.EmployeeID)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			//Treat Patient
+			modelBuilder.Entity<TreatPatient>()
+				.HasOne(p => p.Patient)
+				.WithMany(t => t.TreatPatients)
+				.HasForeignKey(p => p.patienId)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<TreatPatient>()
+				.HasOne(a => a.ApplicationUser)
+				.WithMany(t => t.TreatPatients)
+				.HasForeignKey(e => e.EmployeeID)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			//Medicine Schedule
+			modelBuilder.Entity<MedicineSchedule>()
+				.HasOne(p => p.Patient)
+				.WithMany(s => s.MedicineSchedules)
+				.HasForeignKey(p => p.PatientId)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<MedicineSchedule>()
+				.HasOne(a => a.ApplicationUser)
+				.WithMany(s => s.MedicineSchedules)
+				.HasForeignKey(e => e.EmployeeID)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<MedicineSchedule>()
+				.HasOne(i => i.PatientInstruction)
+				.WithMany(s => s.MedicineSchedules)
+				.HasForeignKey(i => i.InstructionID)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<MedicineSchedule>()
+				.HasOne(pi => pi.PrescriptionItem)
+				.WithMany(s => s.MedicineSchedules)
+				.HasForeignKey(pi => pi.PrescriptionId)
+				.OnDelete(DeleteBehavior.Cascade);
+
+			//Medication times
+			modelBuilder.Entity<MedicationTime>()
+				 .HasOne(a => a.ApplicationUser)
+				 .WithMany(m => m.MedicationTimes)
+				 .HasForeignKey(e => e.EmployeeID)
+				 .OnDelete(DeleteBehavior.Cascade);
+
+			modelBuilder.Entity<MedicationTime>()
+				 .HasOne(p => p.Patient)
+				 .WithMany(m => m.MedicationTimes)
+				 .HasForeignKey(p => p.PatientID)
+				 .OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<MedicationTime>()
+				 .HasOne(w => w.Ward)
+				 .WithMany(m => m.MedicationTimes)
+				 .HasForeignKey(w => w.WardId)
+				 .OnDelete(DeleteBehavior.Restrict);
+
+			// Disable cascade delete on all relationships to avoid cycles
+			foreach (var foreignKey in modelBuilder.Model.GetEntityTypes()
                          .SelectMany(e => e.GetForeignKeys()))
             {
                 foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
