@@ -1,0 +1,145 @@
+﻿using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
+using WebApplicationMVC.Models.Kananelo;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+
+
+namespace WebApplicationMVC.Controllers.Kananelo
+{
+    public class PatientVitalsController : Controller
+    {
+        private readonly AppDbContext app;
+        private readonly UserManager<IdentityUser> userManager;
+
+		public PatientVitalsController(AppDbContext app, UserManager<IdentityUser> userManager)
+		{
+			this.app = app;
+			this.userManager = userManager;
+		}
+
+
+		//Return all the patients together with their vitals(change second employee to be patient Names)
+		public async Task<IActionResult> IndexVitals(Guid? employeeid, int? patientid, int? painlevel, int? heartrate,int? temperature)
+        {
+            //var data = await app.vitals.Include(e => e.Employee).Include(p => p.Patient).ToListAsync();
+            var data = app.PatientVitals.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
+            if (employeeid.HasValue)
+            {
+                data = data.Where(e => e.EmployeeID == employeeid);
+            }
+			if (patientid.HasValue)
+			{
+				data = data.Where(p=> p.PatientID == patientid);
+			}
+			if (painlevel.HasValue)
+			{
+				data = data.Where(l=> l.PainLevel== painlevel);
+			}
+			if (heartrate.HasValue)
+			{
+				data = data.Where(h=> h.HeartRate == heartrate);
+			}
+			if (temperature.HasValue)
+			{
+				data = data.Where(t=> t.Temperature == temperature);
+			}
+
+			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
+			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
+
+			return View(data.ToList());
+        }
+        //record patient vitals
+        public async Task<IActionResult> RecordPatientVitals()
+        {
+			
+			// returns the comnabination of the role plus lastname of an employee so no confusion is made
+			var user = await userManager.GetUserAsync(User);
+			if (user == null)
+			{
+				return NotFound();
+			}
+			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
+			if (data == null)
+			{
+				return NotFound();
+			} 
+			//Suposedly get the role of a user using ID
+			var Roles = await app.UserRoles.FindAsync(data);
+			if (Roles == null)
+			{
+				return NotFound();
+			}
+			ViewBag.EmployeeID = data.Id;
+			ViewBag.Employee = $"{Roles.RoleId} {data.LastName}";
+
+			//returns the first and last name of the patient combined into 1 
+
+			ViewBag.Patient = new SelectList(app.Patients.ToList(), "PatientId", "FirstName", "LastName");
+			return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> RecordPatientVitals(PatientVitals vitals)
+        {
+            try
+            {
+                app.Add(vitals);
+                await app.SaveChangesAsync();
+                return RedirectToAction(nameof(IndexVitals));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+        }
+        // Edit the patients vitals
+        public async Task<IActionResult> EditPatientVitals(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+            var data = await app.PatientVitals.Include(e=> e.ApplicationUser).FirstOrDefaultAsync(d=> d.VitalsID == id);
+
+			var listEmployees = app.Users.Select(e => new SelectListItem
+			{
+				// code converts the role and the employee into 1 select so confusion is not made making choosing easy
+				// helped by chatgpt to apply it well
+				Value = e.Id.ToString(),
+				Text = e.Role + " " + e.LastName//get the role somehow 
+			}).ToList();
+			ViewBag.Employee = listEmployees;
+
+			//returns the first and last name of the patient combined into 1 
+			var listPatients = app.Patients.Select(p => new SelectListItem
+			{
+				Value = p.Id.ToString(),
+				Text = p.FirstName + " " + p.LastName
+			}).ToList();
+			ViewBag.Patient = listPatients;
+			return View(data);
+		}
+        [HttpPost]
+        public async Task<IActionResult> EditPatientVitals(int? id, PatientVitals vitals)
+        {
+            if(id==null)
+            {
+                return NotFound();
+            }
+            Console.WriteLine(vitals.EmployeeID);
+            try
+            {
+                app.Update(vitals);
+                await app.SaveChangesAsync();
+                return RedirectToAction(nameof(IndexVitals));
+            }
+            catch(DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+        }
+    }
+}

@@ -1,0 +1,158 @@
+﻿using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
+using WebApplicationMVC.Models.Kananelo;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+
+namespace WebApplicationMVC.Controllers.Kananelo
+{
+    public class MedicineScheduleController : Controller
+    {
+        private readonly AppDbContext app;
+        private readonly UserManager<IdentityUser> userManager;
+
+        public MedicineScheduleController(AppDbContext app, UserManager<IdentityUser> userManager)
+        {
+            this.app = app;
+            this.userManager = userManager;
+        }
+
+
+        //displays the role of an employee and the allowed medicine to give
+        public async Task<IActionResult> IndexSchedule()
+        {
+            var user = await userManager.GetUserAsync(User);
+            if(user == null)
+            {
+                return NotFound();
+            }
+            var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
+            if(data == null)
+            {
+                return NotFound();
+            }
+            return View(data);
+        }
+        //Add schedule
+        public async Task<IActionResult> AddScheduleLevel()
+        {
+			var useremail = await userManager.GetUserAsync(User);
+			if (useremail == null) { return NotFound("User Not found"); }
+			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == useremail.Email);
+            if (data == null)
+            {
+                return NotFound();
+            }
+            //Suposedly get the role of a user using ID
+            var Roles = await app.UserRoles.FindAsync(data);
+            if (Roles == null)
+            {
+                return NotFound();
+            }
+			ViewBag.EmployeeID = data.Id;
+			ViewBag.Employee = $"{Roles.RoleId} {data.LastName}";
+			return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> AddScheduleLevel(MedicineSchedule schedule)
+        {
+            try
+            {
+                app.Add(schedule);
+                await app.SaveChangesAsync();
+                return RedirectToAction(nameof(IndexSchedule));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+        }
+        // check the level of medication schedule to see if it needs to be a prescription or not 
+        public async Task<IActionResult> Prescription(Guid? employeeId, int? patientId, string? prescriptions)
+        {
+            var info = app.medicineSchedules.Include(e => e.ApplicationUser)
+                .Include(p => p.Patient).AsQueryable();
+			if (patientId.HasValue)
+			{
+				info = info.Where(p => p.PatientId == patientId.Value);
+			}
+			if (employeeId.HasValue)
+			{
+				info = info.Where(e => e.EmployeeID == employeeId.Value);
+			}
+			if (prescriptions!= null)
+			{
+				info = info.Where(p=> p.PrescriptionItem.Medication.Name == prescriptions);
+			}
+
+			//var info = await app.schedules
+			//    .Include(e => e.Employee)
+			//    .Include(i => i.DoctorsInstructions)
+			//    .Include(p => p.Patient)
+			//    .ToListAsync();
+			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientId);
+			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeId);
+            ViewBag.prescriptions = new SelectList(app.PrescriptionItem, "Id", "Frequency", prescriptions);
+			return View(info.ToList());
+        }
+         public async Task<IActionResult> ViewPrescription(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound("Prescription Does Not exist");
+            }
+            var data = await app.medicineSchedules.Include(p => p.Patient).Include(e => e.ApplicationUser).Include(i=> i.PatientInstruction).FirstOrDefaultAsync(e => e.ScheduleID == id);
+            if(data== null)
+            {
+                return NotFound("Prescription of this Patient Not found");
+            }
+            return View(data);
+         }
+        public async Task<IActionResult> AddPrescription()
+        {
+			var useremail = await userManager.GetUserAsync(User);
+			if (useremail == null) { return NotFound("User Not found"); }
+
+			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == useremail.Email);
+			if (data == null)
+			{
+				return NotFound();
+			}
+			//Suposedly get the role of a user using ID
+			var Roles = await app.UserRoles.FindAsync(data);
+			if (Roles == null)
+			{
+				return NotFound();
+			}
+			ViewBag.EmployeeID = data.Id;
+			ViewBag.Employee = $"{Roles.RoleId} {data.LastName}";
+
+			//returns the first and last name of the patient combined into 1 
+			var listPatients = app.Patients.Select(p => new SelectListItem
+			{
+				Value = p.Id.ToString(),
+				Text = p.FirstName + " " + p.LastName
+			}).ToList();
+			ViewBag.Patient = listPatients;
+			return View();
+		}
+        [HttpPost]
+        public async Task<IActionResult> AddPrescription(MedicineSchedule schedule)
+        {
+            try
+            {
+                app.Add(schedule);
+                await app.SaveChangesAsync();
+                return RedirectToAction(nameof(Prescription));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+        }
+
+       
+    }
+}

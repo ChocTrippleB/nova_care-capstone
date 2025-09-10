@@ -8,7 +8,7 @@ namespace WebApplicationMVC.Models
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
         public string? DosageForm { get; set; } // e.g., "Tablet", "Syrup", "Injection"
-        public string? Strength { get; set; } // e.g., "500mg", "10ml"
+        public int? Strength { get; set; } // e.g., "500mg", "10ml"
         public bool IsDiscontinued { get; set; } = false;
 
         public ICollection<PrescriptionItem> PrescriptionItems { get; set; } = new List<PrescriptionItem>();

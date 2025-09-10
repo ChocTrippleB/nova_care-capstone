@@ -1,0 +1,159 @@
+﻿using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
+using WebApplicationMVC.Models.Kananelo;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using System.Transactions;
+
+namespace WebApplicationMVC.Controllers.Kananelo
+{
+    
+    public class PatientTreatmentController : Controller
+    {
+        private readonly AppDbContext app;
+        private readonly UserManager<IdentityUser> userManager;
+
+		public PatientTreatmentController(AppDbContext app, UserManager<IdentityUser> userManager)
+		{
+			this.app = app;
+			this.userManager = userManager;
+		}
+
+		public async Task<IActionResult> PatientTreatmentIndex(int? patientid,Guid? employeeid, string? treatment, DateOnly? treatmentdate)
+        {
+            //var data = await app.PatientTreatments.Include(e => e.Employee).Include(p => p.Patient).ToListAsync();
+            var data = app.treatPatients.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
+            if (patientid.HasValue)
+            {
+                data = data.Where(p => p.patienId == patientid);
+            }
+			if (employeeid.HasValue)
+			{
+				data = data.Where(e=> e.EmployeeID == employeeid);
+			}
+			if (treatment!= null)
+			{
+				data = data.Where(t=> t.TreatmentType == treatment);
+			}
+			if (treatmentdate.HasValue)
+			{
+				data = data.Where(td=> td.TreatmentDate == treatmentdate);
+			}
+
+			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
+			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
+			ViewBag.treatmenttype = new SelectList(app.treatPatients, "TreatmentId", "TreatmentType", treatment);
+			ViewBag.treatmentdate = new SelectList(app.treatPatients, "TreatmentId", "TreatmentDate", treatmentdate);
+			return View(data.ToList());
+        }
+        // add treatment
+        public async Task<IActionResult> Addtreatment()
+        {
+            var useremail = await userManager.GetUserAsync(User);
+            if (useremail == null) { return NotFound("User Not found"); }
+			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == useremail.Email);
+			if (data == null)
+			{
+				return NotFound();
+			}
+			//Suposedly get the role of a user using ID
+			var Roles = await app.UserRoles.FindAsync(data);
+			if (Roles == null)
+			{
+				return NotFound();
+			}
+			ViewBag.EmployeeID = data.Id;
+			ViewBag.Employee = $"{Roles.RoleId} {data.LastName}";
+
+			//returns the first and last name of the patient combined into 1 
+			var listPatients = app.Patients.Select(p => new SelectListItem
+            {
+                Value = p.Id.ToString(),
+                Text = p.FirstName + " " + p.LastName
+			}).ToList();
+            ViewBag.Patient = listPatients;
+
+            var treatmenttypes = new List<string>
+            { "ChangeIvDrip", "Give medication", "Monitoring side effects",
+                "Monitoring vital signs", "Blood transfutions", "Physical theraphy assistance",
+                "Providing oxygen","Patient hygine and personal care","Pain management",
+                "Health education and counseling"
+            };
+            ViewBag.TreatmentType = new SelectList( treatmenttypes);
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> Addtreatment(TreatPatient treatment)
+        {
+            try
+            {
+                app.Add(treatment);
+                await app.SaveChangesAsync();
+                return RedirectToAction(nameof(PatientTreatmentIndex));
+
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+        }
+        // edit treatment
+        public async Task<IActionResult> EditTreatment(int?id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var listEmployees = app.Users.Select(e => new SelectListItem
+            {
+                // code converts the role and the employee into 1 select so confusion is not made making choosing easy
+                // helped by chatgpt to apply it well
+                Value = e.Id.ToString(),
+                Text = e.Role + " " + e.LastName//Get roles somehow
+            }).ToList();
+            ViewBag.Employee = listEmployees;
+
+            //returns the first and last name of the patient combined into 1 
+            var listPatients = app.Patients.Select(p => new SelectListItem
+            {
+                Value = p.Id.ToString(),
+                Text = p.FirstName + " " + p.LastName
+            }).ToList();
+            ViewBag.Patient = listPatients;
+
+            var treatmenttypes = new List<string>
+            { "ChangeIvDrip", "Give medication", "Monitoring side effects",
+                "Monitoring vital signs", "Blood transfutions", "Physical theraphy assistance",
+                "Providing oxygen","Patient hygine and personal care","Pain management",
+                "Health education and counseling"
+            };
+            ViewBag.TreatmentType = new SelectList(treatmenttypes);
+
+
+            var data = await app.treatPatients.Include(e => e.ApplicationUser).Include(p => p.Patient).FirstOrDefaultAsync(p=> p.TreatmentId == id);
+            return View(data);
+
+        }
+        [HttpPost]
+        public async Task<IActionResult> EditTreatment(int? id,TreatPatient treatment)
+        {
+            if(id == null)
+            {
+                return NotFound("Treatment not found!");
+            }
+            try
+            {
+                app.Update(treatment);
+                await app.SaveChangesAsync();
+                return RedirectToAction(nameof(PatientTreatmentIndex));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw;
+            }
+        }
+    }
+}
