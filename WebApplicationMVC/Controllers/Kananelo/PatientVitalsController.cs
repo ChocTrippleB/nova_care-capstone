@@ -66,15 +66,15 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			if (data == null)
 			{
 				return NotFound();
-			} 
+			}
 			//Suposedly get the role of a user using ID
-			var Roles = await app.UserRoles.FindAsync(data);
+			var Roles = await app.Roles.FindAsync(data);
 			if (Roles == null)
 			{
 				return NotFound();
 			}
 			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.RoleId} {data.LastName}";
+			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
 
 			//returns the first and last name of the patient combined into 1 
 
@@ -104,12 +104,12 @@ namespace WebApplicationMVC.Controllers.Kananelo
             }
             var data = await app.PatientVitals.Include(e=> e.ApplicationUser).FirstOrDefaultAsync(d=> d.VitalsID == id);
 
-			var listEmployees = app.Users.Select(e => new SelectListItem
+			var listEmployees = app.PatientVitals.Select(e => new SelectListItem
 			{
 				// code converts the role and the employee into 1 select so confusion is not made making choosing easy
 				// helped by chatgpt to apply it well
-				Value = e.Id.ToString(),
-				Text = e.Role + " " + e.LastName//get the role somehow 
+				Value = e.ApplicationUser.Id.ToString(),
+				Text = e.Role.Name + " " + e.ApplicationUser.LastName//get the role somehow 
 			}).ToList();
 			ViewBag.Employee = listEmployees;
 

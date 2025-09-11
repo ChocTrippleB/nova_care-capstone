@@ -20,6 +20,11 @@ namespace WebApplicationMVC.Models.Kananelo
 		[ForeignKey("Medication")]
 		public string MedicationId { get; set; }
 
+		//Test Roles
+		[Required]
+		[ForeignKey("Role")]
+		public Guid RoleId { get; set; }
+
 		[Required]
 		//Date issued
 		public DateOnly Date { get; set; }
@@ -28,5 +33,8 @@ namespace WebApplicationMVC.Models.Kananelo
 		public virtual Patient Patient { get; set; }
 		public virtual ApplicationUser ApplicationUser { get; set; }
 		public virtual Medication Medication { get; set; }
+
+		//Test Role
+		public virtual ApplicationRole Role { get; set; }
 	}
 }

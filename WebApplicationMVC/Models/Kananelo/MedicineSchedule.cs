@@ -13,6 +13,10 @@ namespace WebApplicationMVC.Models.Kananelo
 		public Guid EmployeeID { get; set; }
 		// Checks if a is a nurse or nursing sister if its true then its limited to schedule 4 if false its unlimited
 		[Required]
+		[ForeignKey("Roles")]
+		public Guid RoleId { get; set; }
+
+		[Required]
 		[ForeignKey("Patient")]
 		public int PatientId { get; set; }
 
@@ -31,6 +35,8 @@ namespace WebApplicationMVC.Models.Kananelo
 		public virtual PrescriptionItem PrescriptionItem { get; set; }
 		public virtual PatientInstruction PatientInstruction { get; set; }
 
+		//Test roles
+		public virtual ApplicationRole Role { get; set; }
 
 	}
 }

@@ -1,0 +1,75 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Kananelo.MedicationTime>
+@{
+    ViewData["Title"] = "Medicine TimeTable";
+}
+<h1>Medicine Dispense Times for Patients</h1>
+
+<a asp-action="AddMedicinetime" class="btn btn-outline-info">Add New Time</a>
+<br />
+<br />
+<input type="text" placeholder="Search Patient..." id="searchBox" class="form-control" />
+<br />
+<h2>Sort The Table</h2>
+<form class="form-box" method="get">
+    <div class="row mb-3">
+        <div class="col">
+            <label>Patient</label>
+            <select name="patientid" asp-items="ViewBag.patients" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Patients --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Employee</label>
+            <select name="employeeid" asp-items="ViewBag.employees" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Employees --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Ward</label>
+            <select name="wardid" asp-items="ViewBag.ward" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Wards --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Time</label>
+            <select name="time" asp-items="ViewBag.time" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Time --</option>
+            </select>
+        </div>
+
+    </div>
+
+</form>
+<br />
+<table id="people-table" class="frosted-table table table-bordered table-striped w-100">
+    <thead>
+        <tr>
+            <th>Role</th>
+            <th>Last Name</th>
+            <th>Patient First Name</th>
+            <th>Patient Last Name</th>
+            <th>Ward Name</th>
+            <th>time of Medicine</th>
+            <th>Controls</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var data in Model)
+        {
+            <tr>
+                <td>@data.Role.Name</td>
+                <td>@data.ApplicationUser.LastName</td>
+                <td>@data.Patient.FirstName</td>
+                <td>@data.Patient.LastName</td>
+                <td>@data.Ward?.Name</td>
+                <td>@data.PillsTime</td>
+                <td><a asp-action="EditMedicineTime" asp-controller="MedicineTime" asp-route-id="@data.TimeID" class="btn btn-outline-success">Edit</a></td>
+            </tr>
+        }
+    </tbody>
+</table>
+<br />
+<a asp-action="Index" asp-controller="Home" class="btn btn-danger">Close</a>

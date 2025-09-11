@@ -1,0 +1,38 @@
+﻿@model WebApplicationMVC.Models.Kananelo.MedicineSchedule
+@{
+    ViewData["Title"] = "View the Allowed Medical dispencement";
+}
+
+<h1>@Model.ApplicationUser.LastName 's Allowed Medicine Dispencement</h1>
+
+<br />
+
+<div class="ContainerSchedule">
+
+    <img src="~/Imagine/round-icons-YAmi3UrsiwU-unsplash.jpg" />
+    <br />
+
+
+    <h2>Role: </h2>
+    <p>@Model.Role.NormalizedName</p><!--Should be Role so have to map roles somehow and connect them to signed in person-->
+    <h2>Names : </h2>
+    <p>@Model.ApplicationUser.LastName @Model.ApplicationUser.FirstName</p>
+    <h2>Allowed Medicine Schedule: </h2>
+    @if (Model.Role.NormalizedName == "NURSE")
+    {
+        <text>Limited to Distributed Medicine Till Schedule 4</text>
+        <br />
+        <a asp-action="IndexNurse" asp-controller="User" class="btn btn-danger">Close</a>
+    }
+    else if (Model.Role.NormalizedName == "MATRON")
+    {
+        <text>Can Dispense any Medicine</text>
+        <br />
+        <a asp-action="IndexMatron" asp-controller="User" class="btn btn-danger">Close</a>
+    }
+
+</div>
+
+
+
+

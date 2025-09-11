@@ -1,0 +1,74 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Kananelo.TreatPatient>
+@{
+    ViewData["Title"] = "Patient Treatment";
+}
+<h1>View Patient Treatment</h1>
+<a class="btn btn-success" asp-action="Addtreatment">Add New Treatment</a>
+<br />
+<br />
+<input type="text" placeholder="Search Patient..." id="searchBox" class="form-control" />
+<br />
+<h2>Sort The Table</h2>
+<form class="form-box" method="get">
+    <div class="row mb-3">
+        <div class="col">
+            <label>Patient</label>
+            <select name="patientid" asp-items="ViewBag.patients" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Patients --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Employee</label>
+            <select name="employeeid" asp-items="ViewBag.employees" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Employees --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Treatment Type</label>
+            <select name="treatment" asp-items="ViewBag.treatmenttype" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Treatment Types --</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label>Treatment Date</label>
+            <select name="treatmentdate" asp-items="ViewBag.emergency" class="form-control" onchange="this.form.submit()">
+                <option value="">-- All Dates --</option>
+            </select>
+        </div>
+
+    </div>
+
+</form>
+<br />
+<table id="people-table" class="frosted-table table table-bordered table-striped w-100">
+    <thead>
+        <tr>
+            <th>Patient Names</th>
+            <th>Employee Names</th>
+            <th>Treatment Types</th>
+            <th>Treatment Dates</th>
+            <th>Controls</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var data in Model)
+        {
+            <tr>
+                <td>@data.Patient.FirstName @data.Patient.LastName</td>
+                <td>@data.Role.Name @data.ApplicationUser.LastName</td>
+                <td>@data.TreatmentType</td>
+                <td>@data.TreatmentDate</td>
+                <td>
+                    <a asp-action="EditTreatment" asp-controller="PatientTreatment" asp-route-id="@data.TreatmentId" class="btn btn-warning">Edit</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>
+<br />
+<br />
+<a asp-action="Index" asp-controller="Home" class="btn btn-danger">Close</a>

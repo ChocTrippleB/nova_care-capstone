@@ -46,13 +46,13 @@ namespace WebApplicationMVC.Controllers.Kananelo
                 return NotFound();
             }
             //Suposedly get the role of a user using ID
-            var Roles = await app.UserRoles.FindAsync(data);
+            var Roles = await app.Roles.FindAsync(data);
             if (Roles == null)
             {
                 return NotFound();
             }
 			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.RoleId} {data.LastName}";
+			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
 			return View();
         }
         [HttpPost]
@@ -121,13 +121,13 @@ namespace WebApplicationMVC.Controllers.Kananelo
 				return NotFound();
 			}
 			//Suposedly get the role of a user using ID
-			var Roles = await app.UserRoles.FindAsync(data);
+			var Roles = await app.Roles.FindAsync(data);
 			if (Roles == null)
 			{
 				return NotFound();
 			}
 			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.RoleId} {data.LastName}";
+			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
 
 			//returns the first and last name of the patient combined into 1 
 			var listPatients = app.Patients.Select(p => new SelectListItem

@@ -11,6 +11,11 @@ namespace WebApplicationMVC.Models.Kananelo
         [Required]
         [ForeignKey("ApplicationUser")]
         public Guid EmployeeID { get; set; }
+        //Access employee Role
+        [Required]
+        [ForeignKey("Role")]
+        public Guid RoleId { get; set; }
+
         // Gets Patient Name And ward Number Through PAtientID
         [Required]
         [ForeignKey("Patient")]
@@ -27,6 +32,9 @@ namespace WebApplicationMVC.Models.Kananelo
         public virtual ApplicationUser ApplicationUser {  get; set; }
         public virtual Patient Patient { get; set; }
         public virtual Ward Ward { get; set; }
+
+        //Test Roles
+        public virtual ApplicationRole Role { get; set; }
         
     }
 }
