@@ -14,7 +14,7 @@ public partial class PatientVisit
     public string? Notes { get; set; }
     public bool? IsFollowUp { get; set; }
 
-    public virtual ApplicationUser Doctor { get; set; }
+    public virtual ApplicationUser Doctor { get; set; } = null!;
     public virtual Patient Patient { get; set; } = null!;
     public virtual ICollection<PatientInstruction> PatientInstructions { get; set; } = new List<PatientInstruction>();
     public virtual ICollection<VisitProcedure> VisitProcedures { get; set; } = new List<VisitProcedure>();

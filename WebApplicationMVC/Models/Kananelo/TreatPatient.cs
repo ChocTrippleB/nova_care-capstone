@@ -9,7 +9,7 @@ namespace WebApplicationMVC.Models.Kananelo
         [Key]
         public int TreatmentId { get; set; }
         [ForeignKey("Patient")]
-        public int patienId { get; set; }
+        public int PatienId { get; set; }
         [Required]
         [ForeignKey("ApplicationUser")]
         public Guid EmployeeID { get; set; }
@@ -17,15 +17,15 @@ namespace WebApplicationMVC.Models.Kananelo
         [ForeignKey("Role")]
         public Guid RoleId { get; set; }
         [Required]
-        public string TreatmentType { get; set; }
+        public string TreatmentType { get; set; } = string.Empty;
         [Required]
         public DateOnly TreatmentDate { get; set; }
 
-        public virtual Patient Patient { get; set; }
-        public virtual ApplicationUser ApplicationUser { get; set; }
+        public virtual Patient Patient { get; set; } = null!;
+        public virtual ApplicationUser ApplicationUser { get; set; } = null!;
 
         //Test role
-        public virtual ApplicationRole Role { get; set; }
+        public virtual ApplicationRole Role { get; set; } = null!;
 
 
     }

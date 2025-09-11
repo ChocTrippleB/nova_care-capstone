@@ -20,14 +20,14 @@
 	</div>
 
 	<div class="form-group col-md-6">
-		<label asp-for="patienId">Patient</label>
-		<select asp-for="patienId" class="form-control mb-2" readonly style="pointer-events: none; background-color: #eee;">
+		<label asp-for="PatienId">Patient</label>
+		<select asp-for="PatienId" class="form-control mb-2" readonly style="pointer-events: none; background-color: #eee;">
 			<option value="">--Select Patient--</option>
 			@foreach (var item in ListPatients)
 			{
 				<option value="@item.Value">@item.Text</option>
 			}
-			<span asp-validation-for="patienId" class="text-danger"></span>
+			<span asp-validation-for="PatienId" class="text-danger"></span>
 		</select>
 	</div>
 	<div class="form-group col-md-6">

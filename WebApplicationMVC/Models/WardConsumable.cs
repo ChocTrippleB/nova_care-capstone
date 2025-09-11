@@ -7,10 +7,10 @@ namespace WebApplicationMVC.Models
         [Key]
         public int Id { get; set; }
         public int ConsumableId { get; set; }
-        public Consumable Consumable { get; set; }
+        public Consumable Consumable { get; set; } = null!;
 
         public int WardId { get; set; }
-        public Ward Ward { get; set; }
+        public Ward Ward { get; set; } = null!;
 
         public int Quantity { get; set; } = 0;
         public int ReorderLevel { get; set; }

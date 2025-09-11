@@ -7,9 +7,9 @@ namespace WebApplicationMVC.Models
         [Key]
         public int Id { get; set; }                 // FK to Ward
         [Required]
-        public string Name { get; set; }       // e.g. "Gloves", "IV Bag"
-        public string Description { get; set; }  // e.g. "Sterile latex gloves", "500ml IV saline bag"
-        public string UnitOfMeasure { get; set; }               // e.g. "box", "pack", "unit"
+        public string Name { get; set; } = string.Empty;      // e.g. "Gloves", "IV Bag"
+        public string Description { get; set; } = string.Empty;  // e.g. "Sterile latex gloves", "500ml IV saline bag"
+        public string UnitOfMeasure { get; set; } = string.Empty;              // e.g. "box", "pack", "unit"
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 

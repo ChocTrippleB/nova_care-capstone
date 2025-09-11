@@ -30,13 +30,13 @@ namespace WebApplicationMVC.Models.Kananelo
 		[ForeignKey("PatientInstruction")]
 		public int InstructionID { get; set; }
 
-		public virtual ApplicationUser ApplicationUser { get; set; }
-		public virtual Patient Patient { get; set; }
-		public virtual PrescriptionItem PrescriptionItem { get; set; }
-		public virtual PatientInstruction PatientInstruction { get; set; }
+		public virtual ApplicationUser ApplicationUser { get; set; } = null!;
+		public virtual Patient Patient { get; set; } = null!;
+		public virtual PrescriptionItem PrescriptionItem { get; set; } = null!;
+		public virtual PatientInstruction PatientInstruction { get; set; } = null!;
 
 		//Test roles
-		public virtual ApplicationRole Role { get; set; }
+		public virtual ApplicationRole Role { get; set; } = null!;
 
 	}
 }

@@ -22,7 +22,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
 
 		//Return all the patients together with their vitals(change second employee to be patient Names)
-		public async Task<IActionResult> IndexVitals(Guid? employeeid, int? patientid, int? painlevel, int? heartrate,int? temperature)
+		public async Task<IActionResult> IndexVitals(Guid? employeeid, int? patientid, int? painlevel, int? heartrate, int? temperature)
         {
             //var data = await app.vitals.Include(e => e.Employee).Include(p => p.Patient).ToListAsync();
             var data = app.PatientVitals.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
@@ -50,7 +50,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
 			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
 
-			return View(data.ToList());
+			return View(await data.ToListAsync());
         }
         //record patient vitals
         public async Task<IActionResult> RecordPatientVitals()

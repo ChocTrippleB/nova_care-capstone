@@ -209,7 +209,7 @@ namespace WebApplicationMVC.Data
 			modelBuilder.Entity<TreatPatient>()
 				.HasOne(p => p.Patient)
 				.WithMany(t => t.TreatPatients)
-				.HasForeignKey(p => p.patienId)
+				.HasForeignKey(p => p.PatienId)
 				.OnDelete(DeleteBehavior.Restrict);
 
 			modelBuilder.Entity<TreatPatient>()

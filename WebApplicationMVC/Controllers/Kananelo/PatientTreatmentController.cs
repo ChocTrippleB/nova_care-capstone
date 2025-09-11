@@ -21,32 +21,32 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			this.userManager = userManager;
 		}
 
-		public async Task<IActionResult> PatientTreatmentIndex(int? patientid,Guid? employeeid, string? treatment, DateOnly? treatmentdate)
+		public async Task<IActionResult> PatientTreatmentIndex(int? patientid, Guid? employeeid, string? treatment, DateOnly? treatmentdate)
         {
             //var data = await app.PatientTreatments.Include(e => e.Employee).Include(p => p.Patient).ToListAsync();
             var data = app.treatPatients.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
             if (patientid.HasValue)
             {
-                data = data.Where(p => p.patienId == patientid);
+                data = data.Where(p => p.PatienId == patientid);
             }
-			if (employeeid.HasValue)
-			{
-				data = data.Where(e=> e.EmployeeID == employeeid);
-			}
-			if (treatment!= null)
-			{
-				data = data.Where(t=> t.TreatmentType == treatment);
-			}
-			if (treatmentdate.HasValue)
-			{
-				data = data.Where(td=> td.TreatmentDate == treatmentdate);
-			}
+            if (employeeid.HasValue)
+            {
+                data = data.Where(e => e.EmployeeID == employeeid);
+            }
+            if (treatment != null)
+            {
+                data = data.Where(t => t.TreatmentType == treatment);
+            }
+            if (treatmentdate.HasValue)
+            {
+                data = data.Where(td => td.TreatmentDate == treatmentdate);
+            }
 
-			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
-			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
-			ViewBag.treatmenttype = new SelectList(app.treatPatients, "TreatmentId", "TreatmentType", treatment);
-			ViewBag.treatmentdate = new SelectList(app.treatPatients, "TreatmentId", "TreatmentDate", treatmentdate);
-			return View(data.ToList());
+            ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
+            ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
+            ViewBag.treatmenttype = new SelectList(app.treatPatients, "TreatmentId", "TreatmentType", treatment);
+            ViewBag.treatmentdate = new SelectList(app.treatPatients, "TreatmentId", "TreatmentDate", treatmentdate);
+            return View(await data.ToListAsync());
         }
         // add treatment
         public async Task<IActionResult> Addtreatment()

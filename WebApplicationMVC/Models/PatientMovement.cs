@@ -12,7 +12,7 @@ namespace WebApplicationMVC.Models
         public int PatientId { get; set; }
 
         [ForeignKey("PatientId")]
-        public Patient Patient { get; set; }
+        public Patient Patient { get; set; } = null!;
 
         [Required, StringLength(100)]
         [Display(Name = "From Location")]

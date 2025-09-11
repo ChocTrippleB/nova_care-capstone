@@ -10,7 +10,7 @@ namespace WebApplicationMVC.Models
 
         [Required]
         public int WardId { get; set; }
-        public Ward Ward { get; set; }
+        public Ward Ward { get; set; } = null!;
 
         public bool IsOccupied{ get; set; } = false;
         //bed can be empty hence nullable

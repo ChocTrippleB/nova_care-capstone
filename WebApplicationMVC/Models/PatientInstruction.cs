@@ -19,5 +19,5 @@ public partial class PatientInstruction
     public virtual PatientVisit Visit { get; set; } = null!;
 
     //Kananelo
-    public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; }
+    public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; } = new List<MedicineSchedule>();
 }

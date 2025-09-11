@@ -29,12 +29,12 @@ namespace WebApplicationMVC.Models.Kananelo
 		[Required]
         public TimeOnly PillsTime { get; set; }
 
-        public virtual ApplicationUser ApplicationUser {  get; set; }
-        public virtual Patient Patient { get; set; }
-        public virtual Ward Ward { get; set; }
+        public virtual ApplicationUser ApplicationUser { get; set; } = null!;
+        public virtual Patient Patient { get; set; } = null!;
+        public virtual Ward Ward { get; set; } = null!;
 
         //Test Roles
-        public virtual ApplicationRole Role { get; set; }
+        public virtual ApplicationRole Role { get; set; } = null!;
         
     }
 }

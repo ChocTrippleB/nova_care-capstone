@@ -32,25 +32,25 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 data = data.Where(p => p.PatientID == patientid);
             }
-			if (employeeid.HasValue)
-			{
-				data = data.Where(e=> e.EmployeeID == employeeid);
-			}
-			if (wardid.HasValue)
-			{
-				data = data.Where(w => w.WardId == wardid);
-			}
-			if (time.HasValue)
-			{
-				data = data.Where(t=> t.PillsTime == time);
-			}
+            if (employeeid.HasValue)
+            {
+                data = data.Where(e => e.EmployeeID == employeeid);
+            }
+            if (wardid.HasValue)
+            {
+                data = data.Where(w => w.WardId == wardid);
+            }
+            if (time.HasValue)
+            {
+                data = data.Where(t => t.PillsTime == time);
+            }
 			//var data = await app.mediceniTimes.Include(e=> e.Employee).Include(p=> p.Patient).ThenInclude(w=> w.Ward).ToListAsync();
-			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
-			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
-			ViewBag.ward = new SelectList(app.Ward, "WardId", "Name", wardid);
+            ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
+            ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
+            ViewBag.ward = new SelectList(app.Ward, "WardId", "Name", wardid);
             ViewBag.time = new SelectList(app.MedicationTime, "TimeID", "PillsTime", time);
 
-			return View(data.ToList());
+            return View(await data.ToListAsync());
         }
         //Edit and add the given time slot only by admin
 

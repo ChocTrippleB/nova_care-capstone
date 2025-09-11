@@ -93,11 +93,6 @@ namespace WebApplicationMVC.Controllers
 
         public async Task<IActionResult> Delete(int id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
             var consumable = await _context.Consumable.FirstOrDefaultAsync(m => m.Id == id);
             if (consumable == null)
             {

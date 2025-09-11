@@ -72,30 +72,35 @@ namespace WebApplicationMVC.Controllers.Kananelo
         // check the level of medication schedule to see if it needs to be a prescription or not 
         public async Task<IActionResult> Prescription(Guid? employeeId, int? patientId, string? prescriptions)
         {
-            var info = app.medicineSchedules.Include(e => e.ApplicationUser)
-                .Include(p => p.Patient).AsQueryable();
-			if (patientId.HasValue)
-			{
-				info = info.Where(p => p.PatientId == patientId.Value);
-			}
-			if (employeeId.HasValue)
-			{
-				info = info.Where(e => e.EmployeeID == employeeId.Value);
-			}
-			if (prescriptions!= null)
-			{
-				info = info.Where(p=> p.PrescriptionItem.Medication.Name == prescriptions);
-			}
+            var info = app.medicineSchedules
+                .Include(e => e.ApplicationUser)
+                .Include(p => p.Patient)
+                .AsQueryable();
+
+            if (patientId.HasValue)
+            {
+                info = info.Where(p => p.PatientId == patientId.Value);
+            }
+            if (employeeId.HasValue)
+            {
+                info = info.Where(e => e.EmployeeID == employeeId.Value);
+            }
+            if (prescriptions != null)
+            {
+                info = info.Where(p => p.PrescriptionItem.Medication.Name == prescriptions);
+            }
 
 			//var info = await app.schedules
 			//    .Include(e => e.Employee)
 			//    .Include(i => i.DoctorsInstructions)
 			//    .Include(p => p.Patient)
 			//    .ToListAsync();
-			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientId);
-			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeId);
+            ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientId);
+            ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeId);
             ViewBag.prescriptions = new SelectList(app.PrescriptionItem, "Id", "Frequency", prescriptions);
-			return View(info.ToList());
+
+            var infoList = await info.ToListAsync();
+            return View(infoList);
         }
          public async Task<IActionResult> ViewPrescription(int? id)
         {

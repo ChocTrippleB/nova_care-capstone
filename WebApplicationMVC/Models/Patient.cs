@@ -23,7 +23,7 @@ namespace WebApplicationMVC.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public int WardId { get; set; }
-        public Ward Ward { get; set; } // optional: navigation to Ward
+        public Ward Ward { get; set; } = null!; // optional: navigation to Ward
         public bool IsActive { get; set; } = true;
 
         // Navigation
@@ -32,10 +32,10 @@ namespace WebApplicationMVC.Models
         public ICollection<Prescription>? Prescriptions { get; set; }
 
         //Kananelo
-        public virtual ICollection<TreatPatient> TreatPatients { get; set; }
-        public virtual ICollection<PatientVitals> PatientVitals { get; set; }
-        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; }
-        public virtual ICollection<MedicationTime> MedicationTimes { get; set; }
-        public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; }
+        public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
+        public virtual ICollection<PatientVitals> PatientVitals { get; set; } = new List<PatientVitals>();
+        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
+        public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();
+        public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; } = new List<MedicineSchedule>();
     }
 }

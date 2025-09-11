@@ -21,25 +21,29 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
         public async Task< IActionResult> AdministerIndex(Guid? employeeId, int? patientId, string? medication)
         {
-            //var data = await app.Administer.Include(e => e.Employee).Include(p => p.Patient).ToListAsync();
-            var data = app.AdministerMedications.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
+            var data = app.AdministerMedications
+                .Include(e => e.ApplicationUser)
+                .Include(p => p.Patient)
+                .AsQueryable();
+
             if (employeeId.HasValue)
             {
                 data = data.Where(e => e.EmployeeID == employeeId);
             }
-			if (patientId.HasValue)
-			{
-				data = data.Where(p=> p.PatientId == patientId);
-			}
-			if (medication!= null)
-			{
-				data = data.Where(m=> m.Medication.Name == medication);
-			}
-			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientId);
-			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeId);
-            //add mediaction table there
+            if (patientId.HasValue)
+            {
+                data = data.Where(p => p.PatientId == patientId);
+            }
+            if (medication != null)
+            {
+                data = data.Where(m => m.Medication.Name == medication);
+            }
+            ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientId);
+            ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeId);
             ViewBag.medications = new SelectList(app.Medication, "Id", "Name", medication);
-            return View(data.ToList());
+
+            var result = await data.ToListAsync();
+            return View(result);
         }
 
 

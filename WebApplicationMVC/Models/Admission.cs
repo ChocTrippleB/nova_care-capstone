@@ -31,8 +31,9 @@ namespace WebApplicationMVC.Models
         public string? AdmittingDiagnosis { get; set; }
 
         // Navigation Properties
-        public Patient Patient { get; set; }
-        public ApplicationUser AssignedDoctor { get; set; }
-        public Bed Bed { get; set; }
+        public Patient Patient { get; set; } = null!;
+        public ApplicationUser AssignedDoctor { get; set; } = null!;
+        public Bed Bed { get; set; } = null!;
     }
 }
+        
