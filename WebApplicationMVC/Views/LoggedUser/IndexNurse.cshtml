@@ -1,0 +1,91 @@
+﻿@model WebApplicationMVC.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Nurse Dashboard";
+}
+<div class="Nursecontainer">
+    <div class="NurseHeader">
+        <!-- From Uiverse.io by abrahamcalsin -->
+        <div class="card-client">
+            <div class="user-picture">
+                <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M224 256c70.7 0 128-57.31 128-128s-57.3-128-128-128C153.3 0 96 57.31 96 128S153.3 256 224 256zM274.7 304H173.3C77.61 304 0 381.6 0 477.3c0 19.14 15.52 34.67 34.66 34.67h378.7C432.5 512 448 496.5 448 477.3C448 381.6 370.4 304 274.7 304z"></path>
+                </svg>
+            </div>
+            <p class="name-client">
+                <h1>Nurse DashBoard</h1>
+                @if (ViewBag.LastName != null)
+                {
+                    <span>
+                        Nurse, @ViewBag.LastName is Logged In
+                    </span>
+                }
+            </p>
+        </div>
+
+    </div>
+    <div class="NurseContent">
+        <div class="InsideNurseContent">
+            <!-- From Uiverse.io by Quer3000 -->
+            <!--First-->
+            <div class="card">
+                <div class="image_container">
+                    <img src="" alt="View Instructions" class="image" />
+                </div>
+                <div class="title">
+                    <span>View Doctors Instructions</span>
+                </div>
+                <div class="action">
+                    <a asp-action="IndexInstructions" asp-controller="DoctorsInstructions" class="btn btn-success">View Instructions</a>
+                </div>
+            </div>
+            <!--Second-->
+            <div class="card">
+                <div class="image_container">
+                    <img src="" alt="Add Vitals" class="image" />
+                </div>
+                <div class="title">
+                    <span>Add Patient Vitals</span>
+                </div>
+                <div class="action">
+                    <a asp-action="RecordPatientVitals" asp-controller="PatientVitals" class="btn btn-success">Add Vitals</a>
+                </div>
+            </div>
+            <!--Third-->
+            <div class="card">
+                <div class="image_container">
+                    <img src="" alt="Dispence times" class="image" />
+                </div>
+                <div class="title">
+                    <span>View Medication Times</span>
+                </div>
+                <div class="action">
+                    <a asp-action="IndexTime" asp-controller="MedicineTime" class="btn btn-success">Check Medicine Dispence Times</a>
+                </div>
+            </div>
+            <!--Forth-->
+            <div class="card">
+                <div class="image_container">
+                    <img src="" alt="View schedule" class="image" />
+                </div>
+                <div class="title">
+                    <span>View Worker Allowed Schedule</span>
+                </div>
+                <div class="action">
+                    <a asp-action="IndexSchedule" asp-controller="MedicineSchedule" class="btn btn-success">View Schedule</a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+    <div class="NurseFooter">
+        <p>
+            Created by ByteForge Memember & CEO Kananelo Martin Moloi
+
+        </p>
+        <br />
+        <br />
+        <a class="btn btn-danger" asp-action="Login" asp-controller="Login">Log Out</a>
+    </div>
+</div>
+
