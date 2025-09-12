@@ -1,0 +1,156 @@
+﻿@model WebApplicationMVC.ViewModels.WardStockTake.WardStockTakeViewModel
+@{
+    ViewBag.Title = "Stock Take";
+}
+
+<div class="container mt-4">
+    <h3>Stock Take</h3>
+    <form asp-action="SubmitStockTake" method="post">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label>Stock Take Date</label>
+                <input type="date" asp-for="StockTakeDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label>Ward</label>
+                <select id="wardSelect" asp-for="WardId" class="form-select" required>
+                    <option selected disabled>Choose ward</option>
+                    @foreach (var ward in ViewBag.Wards)
+                    {
+                        <option value="@ward.WardId">@ward.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-light mb-3" id="addRowBtn">+ Add Item</button>
+
+        <table class="table table-bordered" id="stockTable">
+            <thead>
+                <tr>
+                    <th>Consumable</th>
+                    <th>System Quantity</th>
+                    <th>Counted Quantity</th>
+                    <th>Difference</th>
+                    <th>Remarks</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Dynamic rows added here -->
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-dark">Submit Stock Take</button>
+    </form>
+</div>
+
+<!-- Embed consumables in hidden spans -->
+@foreach (var c in ViewBag.WardConsumables)
+{
+    <span class="d-none ward-consumable"
+          data-ward="@c.WardId"
+          data-id="@c.Id"
+          data-name="@c.Consumable.Name"
+          data-qty="@c.Quantity"
+          data-reorder="@c.ReorderLevel"></span>
+}
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let selectedConsumables = [];
+    let currentConsumables = [];
+
+    // Load consumables when ward selected
+    $('#wardSelect').on('change', function(){
+        const wardId = $(this).val();
+        selectedConsumables = [];
+        $('#stockTable tbody').empty();
+
+        currentConsumables = [];
+        $('.ward-consumable').each(function(){
+            if($(this).data('ward') == wardId){
+                currentConsumables.push({
+                    id: $(this).data('id'),
+                    name: $(this).data('name'),
+                    qty: $(this).data('qty'),
+                    reorder: $(this).data('reorder')
+                });
+            }
+        });
+    });
+
+    // Create a new row
+    function createRow(){
+        let options = '<option selected disabled>Select consumable</option>';
+        currentConsumables.forEach(c => {
+            if(!selectedConsumables.includes(c.id)){
+                options += `<option value="${c.id}" data-qty="${c.qty}" data-reorder="${c.reorder}">${c.name}</option>`;
+            }
+        });
+
+        return `<tr>
+            <td><select class="form-select consumableSelect" name="Items[].WardConsumableId" required>${options}</select></td>
+            <td><input type="number" class="form-control system-qty" readonly></td>
+            <td><input type="number" class="form-control counted-qty" name="Items[].CountedQuantity" required></td>
+            <td><input type="number" class="form-control difference" readonly></td>
+            <td><input type="text" class="form-control remarks" name="Items[].Remarks"></td>
+            <td><button type="button" class="btn btn-danger btn-sm removeRowBtn">Remove</button></td>
+        </tr>`;
+    }
+
+    // Add row button
+    $('#addRowBtn').on('click', function(){
+        if($('#wardSelect').val()){
+            $('#stockTable tbody').append(createRow());
+        } else {
+            alert('Select a ward first.');
+        }
+    });
+
+    // When consumable selected → fill system quantity, prevent duplicates
+    $('#stockTable').on('change', '.consumableSelect', function(){
+        const row = $(this).closest('tr');
+        const selectedId = parseInt($(this).val());
+        const systemQty = parseInt($(this).find(':selected').data('qty'));
+
+        row.find('.system-qty').val(systemQty);
+        selectedConsumables.push(selectedId);
+
+        // Disable selected in other rows
+        $('#stockTable .consumableSelect').each(function(){
+            $(this).find('option').each(function(){
+                if(selectedConsumables.includes(parseInt($(this).val()))){
+                    $(this).prop('disabled', true);
+                }
+            });
+        });
+    });
+
+    // Counted quantity → difference
+    $('#stockTable').on('input', '.counted-qty', function(){
+        const row = $(this).closest('tr');
+        const systemQty = parseInt(row.find('.system-qty').val()) || 0;
+        const countedQty = parseInt($(this).val()) || 0;
+        row.find('.difference').val(countedQty - systemQty);
+    });
+
+    // Remove row
+    $('#stockTable').on('click', '.removeRowBtn', function(){
+        const row = $(this).closest('tr');
+        const selectedId = parseInt(row.find('.consumableSelect').val());
+        row.remove();
+        selectedConsumables = selectedConsumables.filter(id => id !== selectedId);
+
+        // Re-enable remaining options
+        $('#stockTable .consumableSelect').each(function(){
+            $(this).find('option').prop('disabled', false);
+            $(this).find('option').each(function(){
+                if(selectedConsumables.includes(parseInt($(this).val()))){
+                    $(this).prop('disabled', true);
+                }
+            });
+        });
+    });
+</script>
