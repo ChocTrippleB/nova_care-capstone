@@ -11,8 +11,6 @@ namespace WebApplicationMVC.Models
         public string? LastName { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public DateTime? LastLogin { get; set; }
-        public int? WardId { get; set; } = null!; // optional: assign to a ward
-        public Ward? Ward { get; set; } = null!; // optional: navigation to Ward
         public bool IsActive { get; set; }
 
         //Audit Columns

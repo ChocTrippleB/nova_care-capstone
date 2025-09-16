@@ -90,12 +90,6 @@ namespace WebApplicationMVC.Data
                 .HasForeignKey(p => p.WardId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Ward - Employee (1:many)
-            modelBuilder.Entity<Ward>()
-                .HasMany(w => w.Employee)
-                .WithOne(emp => emp.Ward)
-                .HasForeignKey(emp => emp.WardId)
-                .OnDelete(DeleteBehavior.SetNull);
 
             
 
