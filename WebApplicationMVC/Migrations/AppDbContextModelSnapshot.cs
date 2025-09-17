@@ -371,9 +371,6 @@ namespace WebApplicationMVC.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
-                    b.Property<int?>("WardId")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")
@@ -383,8 +380,6 @@ namespace WebApplicationMVC.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
-
-                    b.HasIndex("WardId");
 
                     b.ToTable("Users", (string)null);
                 });
@@ -1311,16 +1306,6 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("Patient");
                 });
 
-            modelBuilder.Entity("WebApplicationMVC.Models.ApplicationUser", b =>
-                {
-                    b.HasOne("WebApplicationMVC.Models.Ward", "Ward")
-                        .WithMany("Employee")
-                        .HasForeignKey("WardId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Ward");
-                });
-
             modelBuilder.Entity("WebApplicationMVC.Models.Bed", b =>
                 {
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
@@ -1914,8 +1899,6 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.Ward", b =>
                 {
-                    b.Navigation("Employee");
-
                     b.Navigation("MedicationTimes");
 
                     b.Navigation("PatientVisits");
