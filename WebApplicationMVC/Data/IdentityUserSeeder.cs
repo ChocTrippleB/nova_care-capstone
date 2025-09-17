@@ -13,7 +13,7 @@ namespace WebApplicationMVC.Data
         {
             ["Admin"] = new List<(string, string, string, DateTime)>
         {
-            ("Pranav", "Sharma", "9876543210", new DateTime(1985, 5, 12)),
+            ("Admin", "Forge", "9876543210", new DateTime(1985, 5, 12)),
             ("Aditi", "Verma", "9123456789", new DateTime(1990, 3, 8)),
             ("Rohan", "Iyer", "9988776655", new DateTime(1988, 7, 21)),
             ("Neha", "Chopra", "9012345678", new DateTime(1992, 11, 15)),
@@ -44,7 +44,7 @@ namespace WebApplicationMVC.Data
             {
                 foreach (var (firstName, lastName, phone, dob) in RoleUsers[role])
                 {
-                    var email = $"{firstName.ToLower()}.{lastName.ToLower()}@dotnettutorials.net";
+                    var email = $"{firstName.ToLower()}.{lastName.ToLower()}@byteforge.com";
                     await EnsureUserInRoleAsync(userManager, firstName, lastName, email, phone, dob, role, DefaultPassword);
                 }
             }
