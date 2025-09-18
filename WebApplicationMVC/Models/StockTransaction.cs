@@ -15,7 +15,7 @@ namespace WebApplicationMVC.Models
         public int TransactionId { get; set; }
 
         public int StockItemId { get; set; } // FK to StockItem
-        public StockItem StockItem { get; set; } = null!; // Navigation to StockItem
+        public StockTake StockItem { get; set; } = null!; // Navigation to StockItem
 
         public int Quantity { get; set; }
 

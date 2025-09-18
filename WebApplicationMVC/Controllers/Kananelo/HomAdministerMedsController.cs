@@ -36,7 +36,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             }
             if (medication != null)
             {
-                data = data.Where(m => m.Medication.Name == medication);
+                data = data.Where(m => m.WardMedication.Medication.Name == medication);
             }
             ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientId);
             ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeId);

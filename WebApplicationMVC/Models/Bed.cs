@@ -17,7 +17,5 @@ namespace WebApplicationMVC.Models
         public int? PatientId { get; set; }
         public Patient? Patient { get; set; }
 
-        [NotMapped]
-        public bool IsAvailable => !IsOccupied;
     }
 }

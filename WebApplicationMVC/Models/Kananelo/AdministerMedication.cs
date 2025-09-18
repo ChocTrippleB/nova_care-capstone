@@ -17,8 +17,8 @@ namespace WebApplicationMVC.Models.Kananelo
 		public Guid EmployeeID { get; set; }
 
 		[Required]
-		[ForeignKey("Medication")]
-		public int MedicationId { get; set; }
+		[ForeignKey("WardMedication")]
+		public int WardMedicationId { get; set; }
 
 		//Test Roles
 		[Required]
@@ -32,7 +32,7 @@ namespace WebApplicationMVC.Models.Kananelo
 
 		public virtual Patient Patient { get; set; } = null!;
 		public virtual ApplicationUser ApplicationUser { get; set; } = null!;	
-		public virtual Medication Medication { get; set; } = null!;
+		public virtual WardMedication WardMedication { get; set; } = null!;
 
 		//Test Role
 		public virtual ApplicationRole Role { get; set; } = null!;

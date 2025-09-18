@@ -50,7 +50,7 @@
             <tr>
                 <td>@data.Patient.FirstName @data.Patient.LastName</td>
                 <td>@data.Role.Name @data.ApplicationUser.LastName</td>
-                <td>@data.Medication.Name</td>
+                <td>@data.WardMedication.Medication.Name</td>
                 <td>
                     <a asp-action="EditAdministered" asp-controller="HomAdministerMeds" class="btn btn-danger" asp-route-id="@data.AdMinisterID">Edit</a>
                 </td>

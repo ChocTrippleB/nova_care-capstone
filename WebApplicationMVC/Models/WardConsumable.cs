@@ -16,9 +16,10 @@ namespace WebApplicationMVC.Models
         public int ReorderLevel { get; set; }
         public DateTime LastUpdated { get; set; } = DateTime.Now;
 
-
+        public ICollection<StockAlert> StockAlerts { get; set; } = new List<StockAlert>();
         public ICollection<StockRequest> StockRequests { get; set; } = new List<StockRequest>();
-        public ICollection<StockItem> StockItems { get; set; } = new List<StockItem>();
+        public ICollection<StockTake> StockItems { get; set; } = new List<StockTake>();
         public ICollection<StockRequestItem> StockRequestItems { get; set; } = new List<StockRequestItem>();
+        public ICollection<PrescriptionItem> PrescriptionItems { get; set; } = new List<PrescriptionItem>();
     }
 }

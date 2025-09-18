@@ -28,7 +28,7 @@ namespace WebApplicationMVC.Data
         public DbSet<StockRequest> StockRequest { get; set; }
         public DbSet<StockRequestItem> StockRequestItem { get; set; }
 
-        public DbSet<StockItem> StockItem { get; set; }
+        public DbSet<StockTake> StockItem { get; set; }
         public DbSet<StockTransaction> StockTransaction { get; set; }
         public DbSet<DispenseRecord> DispenseRecord { get; set; }
         public DbSet<PatientVisit> PatientVisit { get; set; }
@@ -42,8 +42,8 @@ namespace WebApplicationMVC.Data
 		//Kananelo
 		public DbSet<PatientVitals> PatientVitals { get; set; }
 		public DbSet<AdministerMedication> AdministerMedications { get; set; }
-		public DbSet<MedicineSchedule> medicineSchedules { get; set; }
-		public DbSet<TreatPatient> treatPatients { get; set; }
+		public DbSet<MedicineSchedule> MedicineSchedules { get; set; }
+		public DbSet<TreatPatient> TreatPatients { get; set; }
 		public DbSet<MedicationTime> MedicationTime { get; set; }
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -94,7 +94,7 @@ namespace WebApplicationMVC.Data
             
 
             // StockItem - StockTransaction (1:many)
-            modelBuilder.Entity<StockItem>()
+            modelBuilder.Entity<StockTake>()
                 .HasMany(si => si.StockTransactions)
                 .WithOne(st => st.StockItem)
                 .HasForeignKey(st => st.StockItemId);
@@ -137,10 +137,10 @@ namespace WebApplicationMVC.Data
                 .HasForeignKey(pi => pi.PrescriptionId);
 
             // Medication - PrescriptionItems (1:many)
-            modelBuilder.Entity<Medication>()
+            modelBuilder.Entity<WardMedication>()
                 .HasMany(med => med.PrescriptionItems)
-                .WithOne(pi => pi.Medication)
-                .HasForeignKey(pi => pi.MedicationId);
+                .WithOne(pi => pi.WardMedication)
+                .HasForeignKey(pi => pi.WardMedicationId);
 
             // Employee - DispenseRecords (1:many)
             modelBuilder.Entity<ApplicationUser>()
@@ -169,9 +169,9 @@ namespace WebApplicationMVC.Data
 				.OnDelete(DeleteBehavior.Cascade);
 
 			modelBuilder.Entity<AdministerMedication>()
-				.HasOne(m => m.Medication)
+				.HasOne(m => m.WardMedication)
 				.WithMany(a => a.AdministerMedications)
-				.HasForeignKey(m => m.MedicationId)
+				.HasForeignKey(m => m.WardMedicationId)
 				.OnDelete(DeleteBehavior.Restrict);
 			////Test Roles
 			modelBuilder.Entity<AdministerMedication>()

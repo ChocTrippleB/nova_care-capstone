@@ -24,7 +24,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
 		public async Task<IActionResult> PatientTreatmentIndex(int? patientid, Guid? employeeid, string? treatment, DateOnly? treatmentdate)
         {
             //var data = await app.PatientTreatments.Include(e => e.Employee).Include(p => p.Patient).ToListAsync();
-            var data = app.treatPatients.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
+            var data = app.TreatPatients.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
             if (patientid.HasValue)
             {
                 data = data.Where(p => p.PatienId == patientid);
@@ -44,8 +44,8 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
             ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
             ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
-            ViewBag.treatmenttype = new SelectList(app.treatPatients, "TreatmentId", "TreatmentType", treatment);
-            ViewBag.treatmentdate = new SelectList(app.treatPatients, "TreatmentId", "TreatmentDate", treatmentdate);
+            ViewBag.treatmenttype = new SelectList(app.TreatPatients, "TreatmentId", "TreatmentType", treatment);
+            ViewBag.treatmentdate = new SelectList(app.TreatPatients, "TreatmentId", "TreatmentDate", treatmentdate);
             return View(await data.ToListAsync());
         }
         // add treatment
@@ -107,7 +107,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
                 return NotFound();
             }
             // returns the comnabination of the role plus lastname of an employee so no confusion is made
-            var listEmployees = app.treatPatients.Select(e => new SelectListItem
+            var listEmployees = app.TreatPatients.Select(e => new SelectListItem
             {
                 // code converts the role and the employee into 1 select so confusion is not made making choosing easy
                 // helped by chatgpt to apply it well
@@ -133,7 +133,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             ViewBag.TreatmentType = new SelectList(treatmenttypes);
 
 
-            var data = await app.treatPatients.Include(e => e.ApplicationUser).Include(p => p.Patient).FirstOrDefaultAsync(p=> p.TreatmentId == id);
+            var data = await app.TreatPatients.Include(e => e.ApplicationUser).Include(p => p.Patient).FirstOrDefaultAsync(p=> p.TreatmentId == id);
             return View(data);
 
         }

@@ -72,7 +72,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
         // check the level of medication schedule to see if it needs to be a prescription or not 
         public async Task<IActionResult> Prescription(Guid? employeeId, int? patientId, string? prescriptions)
         {
-            var info = app.medicineSchedules
+            var info = app.MedicineSchedules
                 .Include(e => e.ApplicationUser)
                 .Include(p => p.Patient)
                 .AsQueryable();
@@ -87,7 +87,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             }
             if (prescriptions != null)
             {
-                info = info.Where(p => p.PrescriptionItem.Medication.Name == prescriptions);
+                info = info.Where(p => p.PrescriptionItem.WardMedication.Medication.Name == prescriptions);
             }
 
 			//var info = await app.schedules
@@ -108,7 +108,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 return NotFound("Prescription Does Not exist");
             }
-            var data = await app.medicineSchedules.Include(p => p.Patient).Include(e => e.ApplicationUser).Include(i=> i.PatientInstruction).FirstOrDefaultAsync(e => e.ScheduleID == id);
+            var data = await app.MedicineSchedules.Include(p => p.Patient).Include(e => e.ApplicationUser).Include(i=> i.PatientInstruction).FirstOrDefaultAsync(e => e.ScheduleID == id);
             if(data== null)
             {
                 return NotFound("Prescription of this Patient Not found");
