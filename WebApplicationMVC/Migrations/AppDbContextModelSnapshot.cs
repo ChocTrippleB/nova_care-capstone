@@ -395,6 +395,10 @@ namespace WebApplicationMVC.Migrations
                     b.Property<bool>("IsOccupied")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("PatientId")
                         .HasColumnType("int");
 

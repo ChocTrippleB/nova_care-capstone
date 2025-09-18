@@ -7,7 +7,8 @@ namespace WebApplicationMVC.Models
     {
         [Key]
         public int BedId { get; set; }
-
+        [Required]
+        public string? Name { get; set; }
         [Required]
         public int WardId { get; set; }
         public Ward Ward { get; set; } = null!;
