@@ -17,7 +17,7 @@ namespace WebApplicationMVC.Models
         [Required]
         public int? PatientdID { get; set; }
         [ForeignKey(nameof(PatientdID))]
-        public virtual? Patient Patient { get; set; }
+        public virtual Patient? Patient { get; set; }
         public string Street { get; set; } = null!;
         public string City { get; set; } = null!;
         public string State { get; set; } = null!;
