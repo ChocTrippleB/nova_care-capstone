@@ -15,13 +15,15 @@ namespace WebApplicationMVC.Models
         public string FullName => $"{FirstName} {LastName}";
         public DateTime DateOfBirth { get; set; }
         public string? Gender { get; set; }
-
-        [DataType(DataType.PhoneNumber)]
+        [StringLength(13)]
+		public string? IDNo { get; set; }
+		[DataType(DataType.PhoneNumber)]
         public string? ContactNumber { get; set; }
         [DataType(DataType.EmailAddress)]
         public string? Email { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        
         public int WardId { get; set; }
         public Ward Ward { get; set; } = null!; // optional: navigation to Ward
         public bool IsActive { get; set; } = true;
