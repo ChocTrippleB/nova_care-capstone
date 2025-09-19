@@ -762,6 +762,10 @@ namespace WebApplicationMVC.Migrations
                     b.Property<string>("Gender")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("IDNo")
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
