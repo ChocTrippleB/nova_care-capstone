@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Migrations;
 using WebApplicationMVC.Models;
+using WebApplicationMVC.ViewModels.StockAlert;
 using WebApplicationMVC.ViewModels.WardConsumables;
 
 namespace WebApplicationMVC.Controllers
@@ -34,6 +35,32 @@ namespace WebApplicationMVC.Controllers
                     LastUpdated = wc.LastUpdated
                 })
                 .ToListAsync();
+
+            //I am check if the alert exists before doing one.
+            var alertsToAdd = new List<StockAlert>();
+
+            foreach (var item in items.Where(i => i.Quantity < i.ReorderLevel))
+            {
+                bool alertExists = await _context.StockAlerts
+                    .AnyAsync(a => a.WardConsumableId == item.Id && !a.IsResolved); // or a.IsActive
+
+                if (!alertExists)
+                {
+                    alertsToAdd.Add(new StockAlert
+                    {
+                        WardConsumableId = item.Id,
+                        CurrentQuantity = item.Quantity,
+                        ReorderLevel = item.ReorderLevel
+                    });
+                }
+            }
+
+            if (alertsToAdd.Any())
+            {
+                _context.StockAlerts.AddRange(alertsToAdd);
+                await _context.SaveChangesAsync();
+            }
+
 
             var vm = new WardConsumableIndexViewModel
             {

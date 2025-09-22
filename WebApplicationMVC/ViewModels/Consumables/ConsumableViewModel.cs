@@ -9,4 +9,9 @@
         public bool IsActive { get; init; }
         public DateTime? CreatedOn { get; init; }
     }
+
+    public class ConsumableListViewModel
+    {
+        public List<ConsumableViewModel> Items { get; set; }
+    }
 }

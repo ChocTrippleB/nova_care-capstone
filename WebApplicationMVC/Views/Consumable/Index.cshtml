@@ -1,4 +1,4 @@
-﻿@model IEnumerable<WebApplicationMVC.Models.Consumable>
+﻿@model WebApplicationMVC.ViewModels.Consumables.ConsumableListViewModel
 
 @{
     ViewData["Title"] = "Insert";
@@ -9,7 +9,7 @@
     <div class="row mb-3">
         <div class="form-group row">
             <a class="btn btn-primary btn-xs py-2 col-md-2" asp-action="Create"><span class="bi bi-plus-circle px"></span> Create New</a>
-            <div class="col-sm-6">
+            <div class="col-sm-4">
                 <form class="d-flex">
                     <input id="myInput" class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
                 </form>
@@ -19,27 +19,48 @@
     </div>
 </div>
 
-<table class="table-striped table">
-    <thead>
+<table class="table align-middle mb-0">
+    <thead class="table-primary">
         <tr>
-            <th>Id</th>
             <th>Name</th>
+            <th>Description</th>
             <th>Unit Of Measure</th>
             <th>Status</th>
             <th>Actions</th>
         </tr>
     </thead>
     <tbody id="myTable">
-        @foreach (var item in Model)
+        @foreach (var item in Model.Items)
         {
             <tr>
-                <td>@item.Id</td>
                 <td>@item.Name</td>
+                <td>@item.Description</td>
                 <td>@item.UnitOfMeasure</td>
-                <td>@item.IsActive</td>
                 <td>
-                    <a class="btn btn-success btn-sm" asp-action="Edit" asp-route-id="@item.Id"><span class="bi bi-pencil-square"></span></a>
-                    <a onclick="showInPopup('@Url.Action("Delete", "Consumables", new { id = item.Id }, Context.Request.Scheme)', 'Delete Consumable: @item.Name')" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#form-modal"><span class="bi bi-trash"></span></a>
+                    @if (item.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactive</span>
+                    }
+                </td>
+
+                <td class="">
+
+                    <a asp-action="Edit"
+                       asp-route-wardId="@item.Id"
+                       class="btn btn-sm btn-outline-info me-1">
+                        <i class="bi bi-card-list me-1"></i> Edit
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-wardId="@item.Id"
+                       class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i> Delete
+                    </a>
+
                 </td>
             </tr>
         }

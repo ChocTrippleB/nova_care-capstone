@@ -18,6 +18,7 @@ namespace WebApplicationMVC.Data
         public DbSet<WardConsumable> WardConsumable { get; set; }
         public DbSet<Admission> Admission { get; set; }
         public DbSet<Bed> Beds { get; set; }
+        public DbSet<StockAlert> StockAlerts { get; set; }
 
         public DbSet<Consumable> Consumable { get; set; }
         public DbSet<Medication> Medication { get; set; }

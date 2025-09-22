@@ -1,0 +1,17 @@
+﻿using WebApplicationMVC.Models;
+
+namespace WebApplicationMVC.ViewModels.StockAlert
+{
+    public class StockAlertViewModel
+    {
+        public int Id { get; set; }
+        public int? MedicationId { get; set; }
+        public WardMedication? Medication { get; set; }
+        public int? ConsumableId { get; set; }
+        public WardConsumable? Consumable { get; set; }
+        public int CurrentQuantity { get; set; }
+        public int ReorderLevel { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public bool IsResolved { get; set; } = false;
+    }
+}
