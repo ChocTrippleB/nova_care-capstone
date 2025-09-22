@@ -11,7 +11,7 @@ namespace WebApplicationMVC.Models
         public string Description { get; set; } = string.Empty;  // e.g. "Sterile latex gloves", "500ml IV saline bag"
         public string UnitOfMeasure { get; set; } = string.Empty;              // e.g. "box", "pack", "unit"
         public bool IsActive { get; set; } = true;
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime CreatedOn { get; set; } = DateTime.Now;
 
         // Navigation
         public ICollection<WardConsumable> WardConsumables { get; set; } = new List<WardConsumable>();

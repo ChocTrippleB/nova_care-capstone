@@ -1,0 +1,38 @@
+﻿@model WebApplicationMVC.ViewModels.WardConsumables.WardConsumableViewModel
+
+@{
+    ViewData["Title"] = "Delete Assignment";
+}
+
+<div class="container mt-4">
+    <h4 class="mb-3 text-danger">Confirm Deletion</h4>
+
+    <div class="alert alert-warning">
+        Are you sure you want to delete this consumable assignment from <strong>@Model.WardName</strong>?
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">Ward</dt>
+        <dd class="col-sm-9">@Model.WardName</dd>
+
+        <dt class="col-sm-3">Consumable</dt>
+        <dd class="col-sm-9">@Model.ConsumableName</dd>
+
+        <dt class="col-sm-3">Quantity</dt>
+        <dd class="col-sm-9">@Model.Quantity</dd>
+
+        <dt class="col-sm-3">Reorder Level</dt>
+        <dd class="col-sm-9">@Model.ReorderLevel</dd>
+
+        <dt class="col-sm-3">Last Updated</dt>
+        <dd class="col-sm-9">@Model.LastUpdated.ToString("yyyy-MM-dd")</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="wardId" value="@Model.WardId" />
+        <input type="hidden" name="consumableId" value="@Model.ConsumableId" />
+
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+</div>

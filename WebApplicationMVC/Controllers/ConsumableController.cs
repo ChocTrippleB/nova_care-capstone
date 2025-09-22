@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Models;
+using WebApplicationMVC.ViewModels.Consumables;
 
 namespace WebApplicationMVC.Controllers
 {
@@ -17,9 +18,24 @@ namespace WebApplicationMVC.Controllers
         public async Task<IActionResult> Index()
         {
             var consumables = await _context.Consumable
+                .Where(c => c.IsActive == true)
                 .ToListAsync();
 
-            return View(consumables);
+            var viewModel = new ConsumableListViewModel
+            {
+                Items = consumables.Select(c => new ConsumableViewModel
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Description = c.Description,
+                    UnitOfMeasure = c.UnitOfMeasure,
+                    IsActive = c.IsActive,
+                    CreatedOn = c.CreatedOn
+                    // Add other relevant properties here
+                }).ToList()
+            };
+
+            return View(viewModel);
         }
 
         public IActionResult Create()
@@ -30,12 +46,21 @@ namespace WebApplicationMVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Consumable consumable)
+        public async Task<IActionResult> Create(ConsumableCreateViewModel consumable)
         {
-            if(ModelState.IsValid)
+            
+            if (ModelState.IsValid)
                 try
                 {
-                    _context.Consumable.Add(consumable);
+                    Consumable newConsumable = new Consumable
+                    {
+                        Name = consumable.Name,
+                        Description = consumable.Description,
+                        UnitOfMeasure = consumable.UnitOfMeasure,
+                        IsActive = consumable.IsActive
+                    };
+
+                    _context.Consumable.Add(newConsumable);
                     await _context.SaveChangesAsync();
                     return RedirectToAction(nameof(Index));
                 }
@@ -55,16 +80,26 @@ namespace WebApplicationMVC.Controllers
             }
 
             var consumable = await _context.Consumable.FindAsync(id);
+            ConsumableEditViewModel conview = new();
             if (consumable == null)
             {
                 return NotFound();
             }
-            return View(consumable);
+            conview = new ConsumableEditViewModel
+            {
+                Id = consumable.Id,
+                Name = consumable.Name,
+                Description = consumable.Description,
+                UnitOfMeasure = consumable.UnitOfMeasure,
+                IsActive = consumable.IsActive
+            };
+
+            return View(conview);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Consumable consumable)
+        public async Task<IActionResult> Edit(int id, ConsumableEditViewModel consumable)
         {
             if (id != consumable.Id)
             {
@@ -75,7 +110,15 @@ namespace WebApplicationMVC.Controllers
             {
                 try
                 {
-                    _context.Consumable.Update(consumable);
+                    Consumable updatedConsumable = new Consumable
+                    {
+                        Id = consumable.Id,
+                        Name = consumable.Name,
+                        Description = consumable.Description,
+                        UnitOfMeasure = consumable.UnitOfMeasure,
+                        IsActive = consumable.IsActive
+                    };
+                    _context.Consumable.Update(updatedConsumable);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
@@ -113,7 +156,8 @@ namespace WebApplicationMVC.Controllers
                 var item = await _context.Consumable.FindAsync(id);
                 if (item != null)
                 {
-                    _context.Consumable.Remove(item);
+                    consumable.IsActive = false;
+                    _context.Consumable.Update(item);
                     await _context.SaveChangesAsync();
                 }
             }

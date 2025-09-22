@@ -1,0 +1,30 @@
+﻿@model WebApplicationMVC.ViewModels.WardConsumables.WardConsumableViewModel
+
+<h4>Edit Assignment</h4>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" name="WardId" value="@Model.WardId" />
+    <input type="hidden" name="ConsumableId" value="@Model.ConsumableId" />
+    <div class="mb-3">
+        <label asp-for="WardId" class="form-label">Ward</label>
+        <select asp-for="WardId" class="form-select" asp-items="Model.AvailableWards"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ConsumableId" class="form-label">Consumable</label>
+        <select asp-for="ConsumableId" class="form-select" asp-items="Model.AvailableConsumables"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Quantity" class="form-label">Quantity</label>
+        <input asp-for="Quantity" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="ReorderLevel" class="form-label">Reorder Level</label>
+        <input asp-for="ReorderLevel" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="LastUpdated" class="form-label">Last Updated</label>
+        <input asp-for="LastUpdated" type="date" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
