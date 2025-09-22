@@ -20,10 +20,10 @@ namespace WebApplicationMVC.Services
                     <p style='text-align:center;'>
                       <a href='{confirmationLink}' style='background:#0d6efd; color:#fff; padding:12px 24px; border-radius:6px; text-decoration:none; font-weight:bold;'>Confirm Your Email</a>
                     </p>
-                    <p style='font-size:12px; color:#999; margin-top:30px;'>&copy; {DateTime.UtcNow.Year} Dot Net Tutorials. All rights reserved.</p>
+                    <p style='font-size:12px; color:#999; margin-top:30px;'>&copy; {DateTime.UtcNow.Year} CarePulse - ByteForge Pty (Ltd). All rights reserved.</p>
                   </div>
                 </body></html>";
-            await SendEmailAsync(toEmail, "Email Confirmation - Dot Net Tutorials", htmlContent, true);
+            await SendEmailAsync(toEmail, "Email Confirmation - CarePulse - ByteForge Pty (Ltd)", htmlContent, true);
         }
         public async Task SendAccountCreatedEmailAsync(string toEmail, string firstName, string loginLink)
         {
@@ -35,10 +35,10 @@ namespace WebApplicationMVC.Services
                     <p style='text-align:center;'>
                       <a href='{loginLink}' style='background:#198754; color:#fff; padding:12px 24px; border-radius:6px; text-decoration:none; font-weight:bold;'>Login to Your Account</a>
                     </p>
-                    <p style='font-size:12px; color:#999; margin-top:30px;'>&copy; {DateTime.UtcNow.Year} Dot Net Tutorials. All rights reserved.</p>
+                    <p style='font-size:12px; color:#999; margin-top:30px;'>&copy; {DateTime.UtcNow.Year} CarePulse - ByteForge Pty (Ltd). All rights reserved.</p>
                   </div>
                 </body></html>";
-            await SendEmailAsync(toEmail, "Account Created - Dot Net Tutorials", htmlContent, true);
+            await SendEmailAsync(toEmail, "Account Created - CarePulse - ByteForge Pty (Ltd)", htmlContent, true);
         }
         public async Task SendResendConfirmationEmailAsync(string toEmail, string firstName, string confirmationLink)
         {
@@ -50,10 +50,10 @@ namespace WebApplicationMVC.Services
                     <p style='text-align:center;'>
                       <a href='{confirmationLink}' style='background:#0d6efd; color:#fff; padding:12px 24px; border-radius:6px; text-decoration:none; font-weight:bold;'>Confirm Your Email</a>
                     </p>
-                    <p style='font-size:12px; color:#999; margin-top:30px;'>&copy; {DateTime.UtcNow.Year} Dot Net Tutorials. All rights reserved.</p>
+                    <p style='font-size:12px; color:#999; margin-top:30px;'>&copy; {DateTime.UtcNow.Year} CarePulse - ByteForge Pty (Ltd) All rights reserved.</p>
                   </div>
                 </body></html>";
-            await SendEmailAsync(toEmail, "Email Confirmation - Dot Net Tutorials", htmlContent, true);
+            await SendEmailAsync(toEmail, "Email Confirmation - CarePulse - ByteForge Pty (Ltd)", htmlContent, true);
         }
         private async Task SendEmailAsync(string toEmail, string subject, string body, bool isBodyHtml = false)
         {

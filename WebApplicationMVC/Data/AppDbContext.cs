@@ -71,8 +71,8 @@ namespace WebApplicationMVC.Data
                 new ApplicationRole { Id = guestRoleId, Name = "Guest", NormalizedName = "GUEST", Description = "Guest role with limited access.", IsActive = true, CreatedOn = new DateTime(2025, 8, 4), ModifiedOn = new DateTime(2025, 8, 4) }
             );
 
-            modelBuilder.Entity<WardConsumable>()
-                .HasKey(wc => new { wc.WardId, wc.ConsumableId });
+            //modelBuilder.Entity<WardConsumable>()
+            //    .HasKey(wc => new { wc.WardId, wc.ConsumableId });
 
             modelBuilder.Entity<WardConsumable>()
                 .HasOne(wc => wc.Ward)

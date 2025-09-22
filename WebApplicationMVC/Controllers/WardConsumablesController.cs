@@ -37,29 +37,29 @@ namespace WebApplicationMVC.Controllers
                 .ToListAsync();
 
             //I am check if the alert exists before doing one.
-            var alertsToAdd = new List<StockAlert>();
+            //var alertsToAdd = new List<StockAlert>();
 
-            foreach (var item in items.Where(i => i.Quantity < i.ReorderLevel))
-            {
-                bool alertExists = await _context.StockAlerts
-                    .AnyAsync(a => a.WardConsumableId == item.Id && !a.IsResolved); // or a.IsActive
+            //foreach (var item in items.Where(i => i.Quantity < i.ReorderLevel))
+            //{
+            //    bool alertExists = await _context.StockAlerts
+            //        .AnyAsync(a => a.WardConsumableId == item.Id && !a.IsResolved); // or a.IsActive
 
-                if (!alertExists)
-                {
-                    alertsToAdd.Add(new StockAlert
-                    {
-                        WardConsumableId = item.Id,
-                        CurrentQuantity = item.Quantity,
-                        ReorderLevel = item.ReorderLevel
-                    });
-                }
-            }
+            //    if (!alertExists)
+            //    {
+            //        alertsToAdd.Add(new StockAlert
+            //        {
+            //            WardConsumableId = item.Id,
+            //            CurrentQuantity = item.Quantity,
+            //            ReorderLevel = item.ReorderLevel
+            //        });
+            //    }
+            //}
 
-            if (alertsToAdd.Any())
-            {
-                _context.StockAlerts.AddRange(alertsToAdd);
-                await _context.SaveChangesAsync();
-            }
+            //if (alertsToAdd.Any())
+            //{
+            //    _context.StockAlerts.AddRange(alertsToAdd);
+            //    await _context.SaveChangesAsync();
+            //}
 
 
             var vm = new WardConsumableIndexViewModel
@@ -110,6 +110,7 @@ namespace WebApplicationMVC.Controllers
 
             var entity = new WardConsumable
             {
+               
                 ConsumableId = vm.ConsumableId,
                 WardId = vm.WardId,
                 Quantity = vm.Quantity,

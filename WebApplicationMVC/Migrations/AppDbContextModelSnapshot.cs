@@ -951,13 +951,7 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("PrescriptionId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("WardConsumableConsumableId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("WardConsumableId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WardConsumableWardId")
                         .HasColumnType("int");
 
                     b.Property<int?>("WardMedicationId")
@@ -967,9 +961,9 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PrescriptionId");
 
-                    b.HasIndex("WardMedicationId");
+                    b.HasIndex("WardConsumableId");
 
-                    b.HasIndex("WardConsumableWardId", "WardConsumableConsumableId");
+                    b.HasIndex("WardMedicationId");
 
                     b.ToTable("PrescriptionItem");
                 });
@@ -994,13 +988,7 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("ReorderLevel")
                         .HasColumnType("int");
 
-                    b.Property<int?>("WardConsumableConsumableId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("WardConsumableId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WardConsumableWardId")
                         .HasColumnType("int");
 
                     b.Property<int?>("WardMedicationId")
@@ -1008,11 +996,11 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("WardConsumableId");
+
                     b.HasIndex("WardMedicationId");
 
-                    b.HasIndex("WardConsumableWardId", "WardConsumableConsumableId");
-
-                    b.ToTable("StockAlert");
+                    b.ToTable("StockAlerts");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockRequest", b =>
@@ -1038,10 +1026,7 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<int?>("WardConsumableConsumableId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WardConsumableWardId")
+                    b.Property<int?>("WardConsumableId")
                         .HasColumnType("int");
 
                     b.Property<int?>("WardMedicationId")
@@ -1053,9 +1038,9 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("RequestedById");
 
-                    b.HasIndex("WardMedicationId");
+                    b.HasIndex("WardConsumableId");
 
-                    b.HasIndex("WardConsumableWardId", "WardConsumableConsumableId");
+                    b.HasIndex("WardMedicationId");
 
                     b.ToTable("StockRequest");
                 });
@@ -1080,13 +1065,7 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("StockRequestId")
                         .HasColumnType("int");
 
-                    b.Property<int>("WardConsumableConsumableId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("WardConsumableId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("WardConsumableWardId")
                         .HasColumnType("int");
 
                     b.Property<int?>("WardMedicationId")
@@ -1096,9 +1075,9 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("StockRequestId");
 
-                    b.HasIndex("WardMedicationId");
+                    b.HasIndex("WardConsumableId");
 
-                    b.HasIndex("WardConsumableWardId", "WardConsumableConsumableId");
+                    b.HasIndex("WardMedicationId");
 
                     b.ToTable("StockRequestItem");
                 });
@@ -1120,13 +1099,7 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("QuantityCounted")
                         .HasColumnType("int");
 
-                    b.Property<int>("WardConsumableConsumableId")
-                        .HasColumnType("int");
-
                     b.Property<int>("WardConsumableId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("WardConsumableWardId")
                         .HasColumnType("int");
 
                     b.Property<int?>("WardMedicationId")
@@ -1136,9 +1109,9 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PerformedById");
 
-                    b.HasIndex("WardMedicationId");
+                    b.HasIndex("WardConsumableId");
 
-                    b.HasIndex("WardConsumableWardId", "WardConsumableConsumableId");
+                    b.HasIndex("WardMedicationId");
 
                     b.ToTable("StockItem");
                 });
@@ -1259,13 +1232,13 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.WardConsumable", b =>
                 {
-                    b.Property<int>("WardId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ConsumableId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Id")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("LastUpdated")
@@ -1277,9 +1250,14 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("ReorderLevel")
                         .HasColumnType("int");
 
-                    b.HasKey("WardId", "ConsumableId");
+                    b.Property<int>("WardId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("ConsumableId");
+
+                    b.HasIndex("WardId");
 
                     b.ToTable("WardConsumable");
                 });
@@ -1743,14 +1721,14 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
+                        .WithMany("PrescriptionItems")
+                        .HasForeignKey("WardConsumableId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("WebApplicationMVC.Models.WardMedication", "WardMedication")
                         .WithMany("PrescriptionItems")
                         .HasForeignKey("WardMedicationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
-                        .WithMany("PrescriptionItems")
-                        .HasForeignKey("WardConsumableWardId", "WardConsumableConsumableId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Prescription");
@@ -1762,14 +1740,14 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockAlert", b =>
                 {
+                    b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
+                        .WithMany("StockAlerts")
+                        .HasForeignKey("WardConsumableId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("WebApplicationMVC.Models.WardMedication", "WardMedication")
                         .WithMany("StockAlerts")
                         .HasForeignKey("WardMedicationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
-                        .WithMany("StockAlerts")
-                        .HasForeignKey("WardConsumableWardId", "WardConsumableConsumableId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("WardConsumable");
@@ -1790,14 +1768,14 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("WebApplicationMVC.Models.WardConsumable", null)
+                        .WithMany("StockRequests")
+                        .HasForeignKey("WardConsumableId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("WebApplicationMVC.Models.WardMedication", null)
                         .WithMany("StockRequests")
                         .HasForeignKey("WardMedicationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("WebApplicationMVC.Models.WardConsumable", null)
-                        .WithMany("StockRequests")
-                        .HasForeignKey("WardConsumableWardId", "WardConsumableConsumableId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("ProcessedBy");
@@ -1813,16 +1791,15 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
+                        .WithMany("StockRequestItems")
+                        .HasForeignKey("WardConsumableId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("WebApplicationMVC.Models.WardMedication", "WardMedication")
                         .WithMany("StockRequestItems")
                         .HasForeignKey("WardMedicationId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
-                        .WithMany("StockRequestItems")
-                        .HasForeignKey("WardConsumableWardId", "WardConsumableConsumableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
 
                     b.Navigation("StockRequest");
 
@@ -1839,16 +1816,16 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
+                        .WithMany("StockItems")
+                        .HasForeignKey("WardConsumableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("WebApplicationMVC.Models.WardMedication", null)
                         .WithMany("StockTakes")
                         .HasForeignKey("WardMedicationId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
-                        .WithMany("StockItems")
-                        .HasForeignKey("WardConsumableWardId", "WardConsumableConsumableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
 
                     b.Navigation("PerformedBy");
 
