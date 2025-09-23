@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using WebApplicationMVC.Models;
 
-namespace ByteForge_Ward_Management_System.Models.Kananelo
+namespace WebApplicationMVC.Models.Kananelo
 {
 	public class DoctorNotifications
 	{
@@ -22,13 +22,15 @@ namespace ByteForge_Ward_Management_System.Models.Kananelo
 		public string Message { get; set; } = null!;
 		[Required]
 		public DateTime CreatedAt { get; set; } = DateTime.Now;
-
-		public bool IsRead { get; set; } = false;
+		[Required]
+		[ForeignKey("Role")]
+		public int RolesId { get; set; }
 
 		// date holders 
 
 		public virtual Patient Patient { get; set; } = null!;
 		public virtual ApplicationUser ApplicationUser { get; set; } = null!;
 		public virtual Ward Ward { get; set; } = null!;
+		public virtual ApplicationRole Role { get; set; } = null!;
 	}
 }

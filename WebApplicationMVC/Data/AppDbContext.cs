@@ -296,6 +296,12 @@ namespace WebApplicationMVC.Data
 				.OnDelete(DeleteBehavior.Restrict);
 
 			modelBuilder.Entity<DoctorNotifications>()
+				.HasOne(r => r.Role)
+				.WithMany(n=> n.DoctorNotifications)
+				.HasForeignKey(r => r.RolesId)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<DoctorNotifications>()
 				.HasOne(a=> a.ApplicationUser)
 				.WithMany(dn => dn.DoctorNotifications)
 				.HasForeignKey(a=> a.EmployeeID)
