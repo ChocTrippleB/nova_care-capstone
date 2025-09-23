@@ -21,5 +21,7 @@ namespace WebApplicationMVC.Models
 
         public virtual ICollection<PatientVitals> PatientVitals { get; set; } = new List<PatientVitals>();
         public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
+
+        public virtual ICollection<CalenderNotifications> CalenderNotifications { get; set; } = new List<CalenderNotifications>();
     }
 }

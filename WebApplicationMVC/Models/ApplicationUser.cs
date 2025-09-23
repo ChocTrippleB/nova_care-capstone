@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using ByteForge_Ward_Management_System.Models.Kananelo;
+using Microsoft.AspNetCore.Identity;
 using System.Net;
 using WebApplicationMVC.Models.Kananelo;
 
@@ -37,5 +38,6 @@ namespace WebApplicationMVC.Models
         public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; } = new List<MedicineSchedule>();
         public virtual ICollection<PatientVitals> PatientVitals { get; set; } = new List<PatientVitals>();
 		public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
+        public virtual ICollection<DoctorNotifications> DoctorNotifications { get; set; } = new List<DoctorNotifications>();
 	}
 }

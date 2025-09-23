@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ByteForge_Ward_Management_System.Models.Kananelo;
+using PatientManagmentSubsystem.Models;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using WebApplicationMVC.Models.Kananelo;
 
@@ -33,8 +35,9 @@ namespace WebApplicationMVC.Models
         public virtual List<Address>? Addresses { get; set; }
         public ICollection<PatientVisit>? PatientVisits { get; set; }
         public ICollection<Prescription>? Prescriptions { get; set; }
-        public ICollection<Admission> Admissions { get; set; }
-        public ICollection<DischargeInstruction> DischargeInstructions { get; set; }
+        public ICollection<Admission>? Admissions { get; set; }
+        public ICollection<DischargeInstruction>? DischargeInstructions { get; set; }
+        public ICollection<MedicalHistory>? medicalHistories { get; set; }
 
 		//Kananelo
 		public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
@@ -42,5 +45,6 @@ namespace WebApplicationMVC.Models
         public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
         public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();
         public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; } = new List<MedicineSchedule>();
+        public virtual ICollection<DoctorNotifications> DoctorNotifications { get; set; } = new List<DoctorNotifications>();
     }
 }
