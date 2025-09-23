@@ -12,11 +12,13 @@ namespace WebApplicationMVC.Controllers.Kananelo
     public class PatientVitalsController : Controller
     {
         private readonly AppDbContext app;
+		private readonly RoleManager<ApplicationRole>roleManager;
         private readonly UserManager<IdentityUser> userManager;
 
-		public PatientVitalsController(AppDbContext app, UserManager<IdentityUser> userManager)
+		public PatientVitalsController(AppDbContext app, UserManager<IdentityUser> userManager,RoleManager<ApplicationRole> role)
 		{
 			this.app = app;
+			this.roleManager = role;
 			this.userManager = userManager;
 		}
 

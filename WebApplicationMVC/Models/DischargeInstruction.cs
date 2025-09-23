@@ -12,7 +12,11 @@ public partial class DischargeInstruction
 
     public Guid DoctorId { get; set; }
 
-    public DateTime? DischargeDate { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public bool IsDeleted{get;set;}=true;
+
+	public DateTime? DischargeDate { get; set; }
 
     public string? DiagnosisSummary { get; set; }
 

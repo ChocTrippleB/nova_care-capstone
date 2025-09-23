@@ -1,0 +1,138 @@
+﻿@model WebApplicationMVC.Models.Patient
+@{
+	ViewData["Title"] = "Patient Folder";
+}
+}
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<h1>Patient Folder</h1>
+
+<div class="container mt-5">
+	<!--Back Button-->
+	<div class="container mt-5">
+		<div class="row mb-3">
+			<div class="col">
+				<a asp-action="Index" class="btn btn-outline-primary">
+					<i class="fas fa-arrow-left"></i> Back 
+				</a>
+			</div>
+		</div>
+
+
+		<div class="row">
+			<!--Patient info Card-->
+			<div class="col-md-4">
+				<div class="card shadow-sm mb-4">
+					<div class="card-body">
+						<div class="d-flex align-items-end mb-3">
+							<i class="fas fa-user-circle fa-3x text-primary me-3"></i>
+							<h2 class="mb-0">@Model.FirstName @Model.LastName</h2>
+						</div>
+					</div>
+					<p><strong>Date of Birth:</strong>@Model.DateOfBirth</p>
+					<p><strong>Gender:</strong>@Model.Gender</p>
+					<p><strong>ID NO:</strong>@Model.IDNo</p>
+					<p><strong>Contact Number:</strong>@Model.ContactNumber</p>
+					<p><strong>Email:</strong>@Model.Email</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-md-8">
+			<!--Admission Card-->
+
+			<div class="card shadow-sm mb-4">
+				
+					<div class="card-body">
+						<h4 class="card-title">Admission Details</h4>
+						@if(Model.Admissions != null && Model.Admissions.Any())
+						{
+							<ul class="list-group">
+								@foreach(var admission in Model.Admissions)
+								{
+									<li class="list-group-item">
+										<strong>Admission Date:</strong> @admission.AdmissionDate.ToShortDateString() <br />
+										<strong>Reason for Admission:</strong> @admission.ReasonForAdmission <br />
+										<strong>Diagnosis: </strong>@admission.AdmittingDiagnosis <br />
+									</li>
+								}
+	)
+							</ul>
+						}
+						else
+						{
+							<p>No admission records found.</p>
+						}
+
+					</div>
+				
+			</div>
+
+			<!--Treatment Care-->
+
+			<div class="card shadow-sm mb-4">
+				<div class="card-body">
+					<h4 class="card-title">Treatment</h4>
+					@if (Model.TreatPatients != null && Model.TreatPatients.Any())
+					{
+						<ul class="list-group">
+							@foreach (var treatment in Model.TreatPatients)
+							{
+								<li class="list-group-item">
+									<strong>Treatment Date:</strong> @treatment.TreatmentDate.ToShortDateString() <br />
+									<strong>Treatment Type:</strong> @treatment.TreatmentType <br />
+									
+								</li>
+							}
+						</ul>
+					}
+					else
+					{
+						<p>No treatment records found.</p>
+					}
+)
+				</div>
+			</div>
+
+			<!--Vitals Card-->
+
+			<div class="card shadow-sm mb-4">
+				<div class="card-body">
+					<h4 class="card-title">Patient Vitals</h4>
+					@if(Model.PatientVitals !=null && Model.PatientVitals.Any())
+					{
+						<ul class="list-group">
+							@foreach(var vitals in Model.PatientVitals)
+							{
+								<li class="list-group-item">
+									<strong>Temperature:</strong>@vitals.Temperature<br/>
+									<strong>Heart Rate:</strong>@vitals.HeartRate<br />
+									<strong>Raspiratory Rate:</strong>@vitals.RaspiratoryRate<br />
+									<strong>Systolic Bp:</strong>@vitals.SystolicBp<br />
+									<strong>Diastolic Bp:</strong>@vitals.DiastolicBp<br />
+									<strong>Oxygen Saturation:</strong>@vitals.OxygenSaturation<br />
+									<strong>Pain Level:</strong>@vitals.PainLevel<br />
+									<strong>Blood Glucose:</strong>@vitals.BloodGlueCose<br />
+
+								</li>
+							}
+						</ul>
+					}
+					else
+					{
+						<p>No vitals records found.</p>
+					}
+
+					
+
+				</div>
+			</div>
+
+		</div>
+
+
+	</div>
+</div>
