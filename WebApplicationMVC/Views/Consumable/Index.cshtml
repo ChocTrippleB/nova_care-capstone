@@ -2,13 +2,26 @@
 
 @{
     ViewData["Title"] = "Insert";
+    Layout = "~/Views/Shared/_Dashboard.cshtml";
 }
 
-<h1 class="fs-3">List of Consumables</h1>
+<div class="container mt-1">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-primary">Consumables</h1>
+            <p class="text-muted mb-0">Search, filter, and manage consumables.</p>
+        </div>
+        @* Create (Admin only) *@
+        
+        <div>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Add New Consumable
+            </a>
+        </div>
+    </div>
 <div class="container-fluid">
     <div class="row mb-3">
         <div class="form-group row">
-            <a class="btn btn-primary btn-xs py-2 col-md-2" asp-action="Create"><span class="bi bi-plus-circle px"></span> Create New</a>
             <div class="col-sm-4">
                 <form class="d-flex">
                     <input id="myInput" class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
@@ -19,53 +32,59 @@
     </div>
 </div>
 
-<table class="table align-middle mb-0">
-    <thead class="table-primary">
-        <tr>
-            <th>Name</th>
-            <th>Description</th>
-            <th>Unit Of Measure</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody id="myTable">
-        @foreach (var item in Model.Items)
-        {
-            <tr>
-                <td>@item.Name</td>
-                <td>@item.Description</td>
-                <td>@item.UnitOfMeasure</td>
-                <td>
-                    @if (item.IsActive)
+<div class="card shadow border-0 rounded">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Unit Of Measure</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="myTable">
+                    @foreach (var item in Model.Items)
                     {
-                        <span class="badge bg-success">Active</span>
+                        <tr class="fs-6">
+                            <td class="fw-bold">@item.Name</td>
+                            <td>@item.Description</td>
+                            <td>@item.UnitOfMeasure</td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Inactive</span>
+                                }
+                            </td>
+
+                            <td class="">
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-info me-1">
+                                    <i class="bi bi-card-list me-1"></i> Edit
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i> Delete
+                                </a>
+
+                            </td>
+                        </tr>
                     }
-                    else
-                    {
-                        <span class="badge bg-danger">Inactive</span>
-                    }
-                </td>
-
-                <td class="">
-
-                    <a asp-action="Edit"
-                       asp-route-wardId="@item.Id"
-                       class="btn btn-sm btn-outline-info me-1">
-                        <i class="bi bi-card-list me-1"></i> Edit
-                    </a>
-
-                    <a asp-action="Delete"
-                       asp-route-wardId="@item.Id"
-                       class="btn btn-sm btn-outline-danger">
-                        <i class="bi bi-trash me-1"></i> Delete
-                    </a>
-
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
 <script>
     $(document).ready(function(){
