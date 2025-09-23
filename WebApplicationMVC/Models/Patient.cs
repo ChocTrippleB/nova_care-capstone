@@ -15,6 +15,7 @@ namespace WebApplicationMVC.Models
         public string FullName => $"{FirstName} {LastName}";
         public DateTime DateOfBirth { get; set; }
         public string? Gender { get; set; }
+        //patient identification number
         [StringLength(13)]
 		public string? IDNo { get; set; }
 		[DataType(DataType.PhoneNumber)]
