@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ByteForge_Ward_Management_System.Models.Kananelo;
+using System.ComponentModel.DataAnnotations;
 using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models
@@ -21,6 +22,7 @@ namespace WebApplicationMVC.Models
 
         //Kananelo
         public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();
+        public virtual ICollection<DoctorNotifications> DoctorNotifications { get; set; } = new List<DoctorNotifications>();
 
     }
 }

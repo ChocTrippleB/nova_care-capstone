@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using WebApplicationMVC.Controllers.Kananelo;
 using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models
@@ -21,5 +22,8 @@ namespace WebApplicationMVC.Models
 
         public virtual ICollection<PatientVitals> PatientVitals { get; set; } = new List<PatientVitals>();
         public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
+        public virtual ICollection<DoctorNotifications> DoctorNotifications { get; set; } = new List<DoctorNotifications>();
+
+        public virtual ICollection<CalenderNotifications> CalenderNotifications { get; set; } = new List<CalenderNotifications>();
     }
 }

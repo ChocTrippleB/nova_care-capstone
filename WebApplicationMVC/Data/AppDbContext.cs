@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using ByteForge_Ward_Management_System.Models.Kananelo;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using PatientManagmentSubsystem.Models;
 using WebApplicationMVC.Models;
 using WebApplicationMVC.Models.Kananelo;
 
@@ -22,6 +24,7 @@ namespace WebApplicationMVC.Data
 
         public DbSet<Consumable> Consumable { get; set; }
         public DbSet<Medication> Medication { get; set; }
+        public DbSet<MedicalHistory> MedicalHistory { get; set; }
 
         public DbSet<Prescription> Prescription { get; set; }
         public DbSet<PrescriptionItem> PrescriptionItem { get; set; }
@@ -40,12 +43,15 @@ namespace WebApplicationMVC.Data
         public DbSet<Bed> Bed { get; set; }
         public DbSet<DischargeInstruction> DischargeInstruction { get; set; }
 
+        public DbSet<CalenderNotifications> CalenderNotifications { get; set; }
+
 		//Kananelo
 		public DbSet<PatientVitals> PatientVitals { get; set; }
 		public DbSet<AdministerMedication> AdministerMedications { get; set; }
 		public DbSet<MedicineSchedule> MedicineSchedules { get; set; }
 		public DbSet<TreatPatient> TreatPatients { get; set; }
 		public DbSet<MedicationTime> MedicationTime { get; set; }
+        public DbSet<DoctorNotifications> AskForAssistance { get; set; }
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -275,6 +281,32 @@ namespace WebApplicationMVC.Data
 				.WithMany(s => s.MedicationTimes)
 				.HasForeignKey(r => r.RoleId)
 				.OnDelete(DeleteBehavior.Restrict);
+
+            //Ask For Doctors Assistance
+            modelBuilder.Entity<DoctorNotifications>()
+                .HasOne(p => p.Patient)
+                .WithMany(dn => dn.DoctorNotifications)
+                .HasForeignKey(p => p.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<DoctorNotifications>()
+				.HasOne(w=> w.Ward)
+				.WithMany(dn => dn.DoctorNotifications)
+				.HasForeignKey(w=> w.WardId)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<DoctorNotifications>()
+				.HasOne(r => r.Role)
+				.WithMany(n=> n.DoctorNotifications)
+				.HasForeignKey(r => r.RolesId)
+				.OnDelete(DeleteBehavior.Restrict);
+
+			modelBuilder.Entity<DoctorNotifications>()
+				.HasOne(a=> a.ApplicationUser)
+				.WithMany(dn => dn.DoctorNotifications)
+				.HasForeignKey(a=> a.EmployeeID)
+				.OnDelete(DeleteBehavior.Cascade);
+
 
 			// Disable cascade delete on all relationships to avoid cycles
 			foreach (var foreignKey in modelBuilder.Model.GetEntityTypes()
