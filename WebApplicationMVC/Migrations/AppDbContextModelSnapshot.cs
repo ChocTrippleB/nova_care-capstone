@@ -17,7 +17,7 @@ namespace WebApplicationMVC.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.8")
+                .HasAnnotation("ProductVersion", "9.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -453,6 +453,9 @@ namespace WebApplicationMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("DiagnosisSummary")
                         .HasColumnType("nvarchar(max)");
 
@@ -467,6 +470,9 @@ namespace WebApplicationMVC.Migrations
 
                     b.Property<string>("Instructions")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
@@ -1373,7 +1379,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
-                        .WithMany()
+                        .WithMany("Admissions")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1412,7 +1418,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
-                        .WithMany()
+                        .WithMany("DischargeInstructions")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1984,6 +1990,10 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("Addresses");
 
                     b.Navigation("AdministerMedications");
+
+                    b.Navigation("Admissions");
+
+                    b.Navigation("DischargeInstructions");
 
                     b.Navigation("MedicationTimes");
 
