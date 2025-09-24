@@ -1,0 +1,19 @@
+﻿@model WebApplicationMVC.Models.PatientVisit
+@{
+    ViewData["Title"] = "Delete Visit";
+}
+
+<div class="container mt-5">
+    <h4>Are you sure you want to delete this visit?</h4>
+    <p><strong>Patient:</strong> @Model.Patient.FirstName @Model.Patient.LastName</p>
+    <p><strong>Date:</strong> @Model.VisitDate.ToShortDateString()</p>
+    <p><strong>Type:</strong> @Model.VisitType</p>
+
+    <form asp-action="SoftDelete" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+

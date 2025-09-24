@@ -1,0 +1,122 @@
+﻿@model WebApplicationMVC.ViewModels.PatientView
+@{
+    ViewData["Title"] = "Visit Details";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div class="container mt-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["DeleteMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["DeleteMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!--Back Button-->
+    <div class="mb-3">
+        <a asp-action="Index" asp-controller="Visit" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left"></i> Back to Patient List
+        </a>
+
+
+        <div class="row">
+            <!--Patient Info  Card-->
+            <!--Patient info Card-->
+            <div class="col-md-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="d-flex align-items-end mb-3">
+                            <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
+                            <h2 class="mb-0">@Model.Patient.FirstName @Model.Patient.LastName</h2>
+                        </div>
+                    </div>
+                    <p><strong>Date of Birth:</strong>@Model.Patient.DateOfBirth</p>
+                    <p><strong>Gender:</strong>@Model.Patient.Gender</p>
+                    <p><strong>ID NO:</strong>@Model.Patient.IDNo</p>
+                    <p><strong>Contact Number:</strong>@Model.Patient.ContactNumber</p>
+                    <p><strong>Email:</strong>@Model.Patient.Email</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-shadow-sm mb-4">
+            <div class="card-body">
+                <!--Add Visit Button-->
+                <div class="mb-3">
+                    <a asp-action="Create" asp-controller="Visit" asp-route-patientId="@Model.Patient.Id" class="btn btn-outline-success" title="Add Visit">
+                        <i class="fas fa-plus"></i> 
+                    </a>
+
+                </div>
+
+                <!--Table Header-->
+                <h4 class="card-title text-center">Visit List</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Visit Date</th>
+                                <th>Visit Type</th>
+                                <th>Notes</th>
+                                <th>Follow Up</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Visits != null && Model.Visits.Any())
+                            {
+                                foreach (var visit in Model.Visits)
+                                {
+                                    <tr>
+                                        <td>@visit.VisitDate.ToShortDateString()</td>
+                                        <td>@visit?.VisitType</td>
+                                        <td>@visit?.Notes</td>
+                                        <td>
+                                            @if (visit?.IsFollowUp == true)
+                                            {
+                                                <span class="badge bg-warning text-dark">Follow-up</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary">Initial Visit</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a asp-action="Edit" asp-controller="Edit" asp-route-id="@visit.Id" class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-controller="Visit" asp-route-id="@visit.Id" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this visit?');">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center">No visits found for this patient.</td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

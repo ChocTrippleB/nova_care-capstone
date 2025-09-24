@@ -13,6 +13,7 @@ public partial class PatientVisit
     public string? VisitType { get; set; }
     public string? Notes { get; set; }
     public bool? IsFollowUp { get; set; }
+    public bool IsDeleted = true;
 
     public virtual ApplicationUser Doctor { get; set; } = null!;
     public virtual Patient Patient { get; set; } = null!;
