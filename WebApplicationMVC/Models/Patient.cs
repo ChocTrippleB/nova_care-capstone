@@ -1,5 +1,4 @@
-﻿
-using PatientManagmentSubsystem.Models;
+﻿using PatientManagmentSubsystem.Models;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using WebApplicationMVC.Models.Kananelo;

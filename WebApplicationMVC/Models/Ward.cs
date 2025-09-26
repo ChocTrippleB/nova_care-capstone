@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models
