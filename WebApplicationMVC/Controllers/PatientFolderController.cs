@@ -35,6 +35,7 @@ namespace WebApplicationMVC.Controllers
 		public async Task<IActionResult>Details(int id)
 		{
 			var patient = await _context.Patients
+				.Include(p=>p.medicalHistories)
 				.Include(p=>p.TreatPatients)
 				.Include(p=>p.PatientVitals)
 				.Include(p=>p.Admissions)

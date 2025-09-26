@@ -1,4 +1,4 @@
-﻿using ByteForge_Ward_Management_System.Models.Kananelo;
+﻿
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

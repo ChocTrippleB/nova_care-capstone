@@ -96,6 +96,9 @@
                                             }
                                         </td>
                                         <td>
+                                            <a asp-action="Index" asp-controller="VisitProcedure" asp-route-id="@visit.Id" class="btn btn-primary btn-outline-light" title="Manage Procedures">
+                                                <i class="fas fa-stethoscope"></i>
+                                            </a>
                                             <a asp-action="Edit" asp-controller="Edit" asp-route-id="@visit.Id" class="btn btn-sm btn-outline-primary" title="Edit">
                                                 <i class="fas fa-edit"></i>
                                             </a>

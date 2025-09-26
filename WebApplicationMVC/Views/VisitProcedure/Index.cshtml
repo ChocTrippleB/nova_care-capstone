@@ -1,0 +1,91 @@
+﻿@model WebApplicationMVC.ViewModels.VisitProcedureViewModel
+@{
+    ViewData["Title"] = "Visit Procedures";
+}
+<div class="container mt-5">
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">Procedure Summary</h5>
+            <p>Total Procedures: <strong>@Model.Procedures.Count()</strong></p>
+            <p>
+                Time Range:
+                <strong>
+                    @Model.Procedures.Min(p => p.TimePerformed)?.ToShortDateString()
+                    –
+                    @Model.Procedures.Max(p => p.TimePerformed)?.ToShortDateString()
+                </strong>
+            </p>
+        </div>
+    </div>
+
+
+
+    <h4>Procedures for @Model.PatientName (@Model.VisitDate.ToShortDateString())</h4>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Details</th>
+                <th>Time Performed</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var proc in Model.Procedures)
+            {
+                <tr>
+                    <td>@proc.ProcedureType</td>
+                    <td>@proc.Details</td>
+                    <td>@proc.TimePerformed?.ToString("g")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@proc.Id" class="btn btn-sm btn-warning">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@proc.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Trigger Button -->
+    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProcedureModal">
+        Add Procedure
+    </button>
+
+    <!-- Modal -->
+    <div class="modal fade" id="addProcedureModal" tabindex="-1" aria-labelledby="addProcedureLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form asp-action="CreateProcedure" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addProcedureLabel">New Procedure</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="VisitId" value="@Model.VisitId" />
+                        <div class="mb-3">
+                            <label class="form-label">Procedure Type</label>
+                            <input name="ProcedureType" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Details</label>
+                            <textarea name="Details" class="form-control"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Time Performed</label>
+                            <input name="TimePerformed" type="datetime-local" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

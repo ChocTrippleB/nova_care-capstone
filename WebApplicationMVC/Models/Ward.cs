@@ -1,5 +1,4 @@
-﻿using ByteForge_Ward_Management_System.Models.Kananelo;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models

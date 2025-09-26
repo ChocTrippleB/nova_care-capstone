@@ -1,4 +1,4 @@
-﻿using ByteForge_Ward_Management_System.Models.Kananelo;
+﻿
 using PatientManagmentSubsystem.Models;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
