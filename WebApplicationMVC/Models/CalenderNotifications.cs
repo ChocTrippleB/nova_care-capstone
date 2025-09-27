@@ -25,7 +25,7 @@ namespace WebApplicationMVC.Models
 
 		[Required]
 		[ForeignKey("Role")]
-		public int Roles { get; set; }
+		public Guid Roles { get; set; }
 
 		public virtual ApplicationRole Role { get; set; } = null!;
 	}

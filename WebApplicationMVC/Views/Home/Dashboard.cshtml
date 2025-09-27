@@ -1,0 +1,116 @@
+﻿@{
+    ViewData["Title"] = "Ward Management Dashboard";
+}
+
+<div class="container-fluid py-4">
+    <!-- Quick Action Cards -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="section-title">Quick Actions</h2>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card action-card card-admit text-center p-4">
+                <div class="card-body">
+                    <i class="bi bi-person-plus-fill card-icon"></i>
+                    <h5 class="card-title fw-bold">Admit New Patient</h5>
+                    <p class="card-text text-muted">Register a new patient and assign to available bed</p>
+                    <a href="@Url.Action("Create", "Patient")" class="btn btn-outline-success btn-sm px-4">
+                        <i class="bi bi-plus-circle me-2"></i>Admit Patient
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card action-card card-folder text-center p-4">
+                <div class="card-body">
+                    <i class="bi bi-folder2-open card-icon"></i>
+                    <h5 class="card-title fw-bold">Patient Folder</h5>
+                    <p class="card-text text-muted">View and manage all current patient records</p>
+                    <a href="@Url.Action("Index", "Patient")" class="btn btn-outline-primary btn-sm px-4">
+                        <i class="bi bi-folder-open me-2"></i>View Patients
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card action-card card-bed text-center p-4">
+                <div class="card-body">
+                    <i class="bi bi-grid-3x3-gap-fill card-icon"></i>
+                    <h5 class="card-title fw-bold">Bed Grid</h5>
+                    <p class="card-text text-muted">Monitor bed occupancy and availability status</p>
+                    <a href="@Url.Action("Index", "Beds")" class="btn btn-outline-warning btn-sm px-4">
+                        <i class="bi bi-grid me-2"></i>View Beds
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card action-card card-discharged text-center p-4">
+                <div class="card-body">
+                    <i class="bi bi-archive-fill card-icon"></i>
+                    <h5 class="card-title fw-bold">Discharged Patients</h5>
+                    <p class="card-text text-muted">Access archived patient records and history</p>
+                    <a href="@Url.Action("RecycleBin", "Patient")" class="btn btn-outline-danger btn-sm px-4">
+                        <i class="bi bi-archive me-2"></i>View Archive
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="section-title">Ward Statistics</h2>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="info-box p-4">
+                <div class="d-flex align-items-center">
+                    <div class="me-4"><i class="bi bi-people-fill info-box-icon"></i></div>
+                    <div>
+                        <div class="info-number">@ViewBag.TotalPatients</div>
+                        <h6 class="text-muted mb-0">Total Patients</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="info-box p-4">
+                <div class="d-flex align-items-center">
+                    <div class="me-4"><i class="bi bi-bed-fill info-box-icon"></i></div>
+                    <div>
+                        <div class="info-number">@ViewBag.AvailableBeds</div>
+                        <h6 class="text-muted mb-0">Available Beds</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-md-12 mb-4">
+            <div class="info-box p-4">
+                <div class="d-flex align-items-center">
+                    <div class="me-4"><i class="bi bi-shield-check info-box-icon"></i></div>
+                    <div>
+                        <div class="info-number text-success">@ViewBag.CleaningStatus</div>
+                        <h6 class="text-muted mb-0">Cleaning Status</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="~/css/dashboard.css" rel="stylesheet" /> <!-- optional: move CSS to /wwwroot/css/dashboard.css -->
+}
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+}

@@ -1,0 +1,53 @@
+﻿@model WebApplicationMVC.Models.PatientMovement
+@{
+    ViewData["Title"] = "Create Patient Movement";
+}
+
+<h2 class="mb-4">Create Patient Movement</h2>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <!-- Patient -->
+    <div class="mb-3">
+        <label asp-for="PatientId" class="form-label"></label>
+        <select asp-for="PatientId" class="form-select" asp-items="ViewBag.PatientId" required>
+            <option value="">-- Select Patient --</option>
+        </select>
+        <span asp-validation-for="PatientId" class="text-danger"></span>
+    </div>
+
+    <!-- From Location -->
+    <div class="mb-3">
+        <label asp-for="FromLocation" class="form-label"></label>
+        <select asp-for="FromLocation" class="form-select" asp-items="ViewBag.Locations" required>
+            <option value="">-- Select Location --</option>
+        </select>
+        <span asp-validation-for="FromLocation" class="text-danger"></span>
+    </div>
+
+    <!-- To Location -->
+    <div class="mb-3">
+        <label asp-for="ToLocation" class="form-label"></label>
+        <select asp-for="ToLocation" class="form-select" asp-items="ViewBag.Locations" required>
+            <option value="">-- Select Location --</option>
+        </select>
+        <span asp-validation-for="ToLocation" class="text-danger"></span>
+    </div>
+
+    <!-- Date & Time -->
+    <div class="mb-3">
+        <label asp-for="MovedAt" class="form-label"></label>
+        <input asp-for="MovedAt" type="datetime-local" class="form-control" required />
+        <span asp-validation-for="MovedAt" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Movement</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

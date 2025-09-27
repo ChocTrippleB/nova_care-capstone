@@ -24,7 +24,7 @@ namespace WebApplicationMVC.Models.Kananelo
 		public DateTime CreatedAt { get; set; } = DateTime.Now;
 		[Required]
 		[ForeignKey("Role")]
-		public int RolesId { get; set; }
+		public Guid RolesId { get; set; }
 
 		// date holders 
 

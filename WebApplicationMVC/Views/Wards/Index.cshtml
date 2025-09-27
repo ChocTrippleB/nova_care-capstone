@@ -1,0 +1,32 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Ward>
+@{
+    ViewData["Title"] = "Wards";
+}
+
+<h2 class="mb-4">Hospital Wards</h2>
+
+<table class="table table-striped table-hover shadow-sm">
+    <thead class="table-primary">
+        <tr>
+            <th>Name</th>
+            <th>Total Beds</th>
+            <th>Available Beds</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ward in Model)
+        {
+            <tr>
+                <td>@ward.Name</td>
+                <td>@ward.Beds.Count()</td>
+                <td>@ward.Beds.Count(b => !b.IsOccupied)</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@ward.WardId" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> Details
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
