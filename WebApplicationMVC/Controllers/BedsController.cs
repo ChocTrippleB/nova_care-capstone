@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -20,12 +18,24 @@ namespace WebApplicationMVC.Controllers
         }
 
         // GET: Beds
-        public async Task<IActionResult> Index()
+        // Optional query params: ?wardId=1&onlyAvailable=true
+        public async Task<IActionResult> Index(int? wardId, bool onlyAvailable = false)
         {
-            var beds = _context.Beds
+            var bedsQuery = _context.Beds
                 .Include(b => b.Patient)
-                .Include(b => b.Ward);
-            return View(await beds.ToListAsync());
+                .Include(b => b.Ward)
+                .AsQueryable();
+
+            if (wardId.HasValue)
+                bedsQuery = bedsQuery.Where(b => b.WardId == wardId);
+
+            if (onlyAvailable)
+                bedsQuery = bedsQuery.Where(b => !b.IsOccupied);
+
+            ViewBag.Wards = new SelectList(_context.Ward, "WardId", "Name", wardId);
+            ViewBag.OnlyAvailable = onlyAvailable;
+
+            return View(await bedsQuery.ToListAsync());
         }
 
         // GET: Beds/Details/5
@@ -46,7 +56,7 @@ namespace WebApplicationMVC.Controllers
         // GET: Beds/Create
         public IActionResult Create()
         {
-            ViewData["PatientId"] = new SelectList(_context.Patients, "PatientId", "FirstName");
+            ViewData["PatientId"] = new SelectList(_context.Patients.Where(p => p.IsActive), "PatientId", "FirstName");
             ViewData["WardId"] = new SelectList(_context.Ward, "WardId", "Name");
             return View();
         }
@@ -54,7 +64,7 @@ namespace WebApplicationMVC.Controllers
         // POST: Beds/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("BedId,WardId,IsOccupied,PatientId")] Bed bed)
+        public async Task<IActionResult> Create([Bind("BedId,Name,WardId,IsOccupied,PatientId")] Bed bed)
         {
             if (ModelState.IsValid)
             {
@@ -63,7 +73,7 @@ namespace WebApplicationMVC.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["PatientId"] = new SelectList(_context.Patients, "PatientId", "FirstName", bed.PatientId);
+            ViewData["PatientId"] = new SelectList(_context.Patients.Where(p => p.IsActive), "PatientId", "FirstName", bed.PatientId);
             ViewData["WardId"] = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
             return View(bed);
         }
@@ -76,7 +86,7 @@ namespace WebApplicationMVC.Controllers
             var bed = await _context.Beds.FindAsync(id);
             if (bed == null) return NotFound();
 
-            ViewData["PatientId"] = new SelectList(_context.Patients, "PatientId", "FirstName", bed.PatientId);
+            ViewData["PatientId"] = new SelectList(_context.Patients.Where(p => p.IsActive), "PatientId", "FirstName", bed.PatientId);
             ViewData["WardId"] = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
             return View(bed);
         }
@@ -84,7 +94,7 @@ namespace WebApplicationMVC.Controllers
         // POST: Beds/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("BedId,WardId,IsOccupied,PatientId")] Bed bed)
+        public async Task<IActionResult> Edit(int id, [Bind("BedId,Name,WardId,IsOccupied,PatientId")] Bed bed)
         {
             if (id != bed.BedId) return NotFound();
 
@@ -105,7 +115,7 @@ namespace WebApplicationMVC.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["PatientId"] = new SelectList(_context.Patients, "PatientId", "FirstName", bed.PatientId);
+            ViewData["PatientId"] = new SelectList(_context.Patients.Where(p => p.IsActive), "PatientId", "FirstName", bed.PatientId);
             ViewData["WardId"] = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
             return View(bed);
         }
@@ -136,7 +146,6 @@ namespace WebApplicationMVC.Controllers
                 _context.Beds.Remove(bed);
                 await _context.SaveChangesAsync();
             }
-
             return RedirectToAction(nameof(Index));
         }
 
