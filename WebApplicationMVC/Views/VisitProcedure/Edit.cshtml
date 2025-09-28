@@ -1,0 +1,31 @@
+﻿@model WebApplicationMVC.Models.VisitProcedure
+@{
+    ViewData["Title"] = "Edit Procedures";
+}
+<div class="container mt-5">
+    <h4>Edit Procedure</h4>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="VisitId" />
+
+        <div class="mb-3">
+            <label asp-for="ProcedureType" class="form-label">Type</label>
+            <input asp-for="ProcedureType" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Details" class="form-label">Details</label>
+            <textarea asp-for="Details" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="TimePerformed" class="form-label">Time</label>
+            <input asp-for="TimePerformed" type="datetime-local" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a asp-action="Index" asp-route-visitId="@Model.VisitId" class="btn btn-secondary">Cancel</a>
+    </form>
+
+
+</div>

@@ -20,7 +20,7 @@
 		<div class="col-md-10 mx-auto">
 			<div class="card">
 				<div class="card-body">
-					<h4 class="card-title text-danger mb-4">Patient Table</h4>
+					<h4 class="card-title mb-4">Patient Table</h4>
 
 					<div class="table-responsive">
 						<table class="table table-bordered ">
@@ -49,7 +49,7 @@
 										<td>@item.ContactNumber</td>
 										<td>@item.Email</td>
 										<td>
-											<a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary btn-sm">
+											<a asp-action="Details" asp-controller="Visit" asp-route-id="@item.Id" class="btn btn-primary btn-sm">
 												<i class="fas fa-folder-open"></i>Manage
 											</a>
 

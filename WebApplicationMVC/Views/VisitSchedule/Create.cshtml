@@ -1,0 +1,113 @@
+﻿@model WebApplicationMVC.Models.VisitSchedule
+@{
+    ViewData["Title"] = "Create Patient Visit";
+    
+}
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+<div class="container mt-5">
+
+
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card-shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title mb-4 text-center">
+                        Add Schedule
+                    </h4>
+                    <hr />
+
+                    <form id="appointForm" asp-action="Create" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="PatientId" />
+
+                       
+
+                        <!-- Date -->
+                        <div class="mb-3">
+                            <label asp-for="ScheduledDate" class="form-label fw-semibold">Date & Time</label>
+                            <input asp-for="ScheduledDate" type="datetime"
+                                   class="form-control"
+                                   value="@Model.ScheduledDate.ToString("yyyy-MM-ddTHH:mm")" />
+
+                            <span asp-validation-for="ScheduledDate" class="text-danger"></span>
+                        </div>
+                        <!-- Reason -->
+                        <div class="mb-3">
+                            <label asp-for="Reason" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+
+                        </div>
+                        <div class="form-check mb-3">
+                            <input asp-for="IsCompleted" class="form-check-input" type="checkbox" />
+                            <label asp-for="IsCompleted" class="form-check-label">Completed?</label>
+                        </div>
+
+                        
+
+                        <!-- Submit -->
+                        <div class="d-flex justify-content-end">
+                            <a asp-action="Details" asp-controller="Appointment" asp-route-id="@Model.PatientId"
+                               class="btn btn-outline-secondary me-2">Cancel</a>
+                            <button type="button" class="btn btn-success" id="saveAppBtn">
+                                <i class="bi bi-save"></i> Save Appointment
+                            </button>
+                        </div>
+                    </form>
+
+
+                    <!-- Confirmation Modal -->
+                    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="confirmModalLabel">Confirm Save</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    Are you sure you want to save this schedule?
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+                                    <button type="button" class="btn btn-success" id="confirmSaveBtn">Save</button>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Show modal when Save Visit button is clicked
+    const saveBtn = document.getElementById('saveAppBtn');
+    const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    const confirmSaveBtn = document.getElementById('confirmSaveBtn');
+    const appointForm = document.getElementById('appointForm');
+
+    saveBtn.addEventListener('click', () => {
+      confirmModal.show();
+    });
+
+    // Submit form when Confirm Save is clicked
+    confirmSaveBtn.addEventListener('click', () => {
+      appointForm.submit();
+    });
+</script>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
