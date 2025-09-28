@@ -13,8 +13,8 @@ public partial class VisitProcedure
     public string ProcedureType { get; set; } = null!;
 
     public string? Details { get; set; }
-
-    public DateTime? TimePerformed { get; set; }
+    public bool IsDeleted { get; set; } = true;
+	public DateTime? TimePerformed { get; set; }
 
     public virtual PatientVisit Visit { get; set; } = null!;
 }

@@ -1,0 +1,134 @@
+﻿@model WebApplicationMVC.ViewModels.PatientView
+@{
+    ViewData["Title"] = "Visit Schedule Details";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<div class="container mt-5">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["DeleteMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["DeleteMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <!--Back Button-->
+    <div class="mb-3">
+        <a asp-action="Index" asp-controller="VisitSchedule"class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left"></i> Back to Schedule List
+        </a>
+    </div>
+    <div class="row">
+        <!--Patient Info  Card-->
+        <!--Patient info Card-->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-end mb-3">
+                        <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
+                        <h2 class="mb-0">@Model.Patient.FirstName @Model.Patient.LastName</h2>
+                    </div>
+                </div>
+                <p><strong>Date of Birth:</strong>@Model.Patient.DateOfBirth</p>
+                <p><strong>Gender:</strong>@Model.Patient.Gender</p>
+                <p><strong>ID NO:</strong>@Model.Patient.IDNo</p>
+                <p><strong>Contact Number:</strong>@Model.Patient.ContactNumber</p>
+                <p><strong>Email:</strong>@Model.Patient.Email</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-shadow-sm mb-4">
+        <div class="card-body">
+            
+            <h4 class="card-title mb-4">Visit Schedule Table</h4>
+
+            <div>
+                <a href="@Url.Action("Calendar","VisitSchedule", new {id = Model.Patient.Id})"
+                     class="btn btn-outline-primary mb-3">
+                    <i class="fas fa-calendar-alt"></i> View Calendar
+                </a>
+                <a href="@Url.Action("Create","VisitSchedule", new {id=Model.Patient.Id})">
+                     class="btn btn-outline-success mb-3">
+                        <i class="fas fa-plus"></i> Add Schedule
+                    
+
+                </a>
+            </div>
+                <div class="table-responsive">
+                <table class="table table-striped">
+
+                    <thead class="table-light">
+                        <tr>
+                                <th>Schedule Date</th>
+                                <th>Reason</th>
+                                <th>Is Completed</th>
+                                <th>Reports</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                     <tbody>
+                    @if (Model.VisitSchedules != null && Model.VisitSchedules.Any())
+                    {
+                        foreach (var visit in Model.VisitSchedules)
+                        {
+                            <tr>
+                                <td>@visit.ScheduledDate.ToShortDateString()</td>
+                                <td>@visit?.Reason</td>
+                               
+                                <td>
+                                    @if (visit?.IsCompleted == true)
+                                    {
+                                        <span class="badge bg-success ">Completed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning ">Pending</span>
+                                    }
+                                </td>
+                                    <td class="text-center">
+                                        <a href="@Url.Action("DownloadReport", "VisitSchedule", new { id = visit.Id })" title="Download Report">
+                                            <img src="~/assets/img/docsub/pdf.png" />alt="PDF" style="width:32px; height:auto;" />
+                                        </a>
+
+
+                                    </td>
+                                <td>
+                                    
+                                    <a asp-action="Edit" asp-controller="Edit" asp-route-id="@visit.Id" class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-controller="Visit" asp-route-id="@visit.Id" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this visit?');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center">No visits found for this patient.</td>
+                        </tr>
+                    }
+                  </tbody>
+
+                </table>
+           </div>
+        </div>
+            
+            
+   </div>
+</div>

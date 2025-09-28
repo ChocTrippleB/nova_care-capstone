@@ -18,6 +18,8 @@ public partial class VisitSchedule
 
     public bool? IsCompleted { get; set; }
 
+    public bool IsDeleted { get; set; }=true;
+
     public virtual ApplicationUser Doctor { get; set; } = null!;
 
     public virtual Patient Patient { get; set; } = null!;

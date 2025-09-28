@@ -4,6 +4,14 @@
 }
 <div class="container mt-5">
 
+
+    @* @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    } *@
+
+
+
     <div class="card mb-3">
         <div class="card-body">
             <h5 class="card-title">Procedure Summary</h5>
@@ -22,6 +30,11 @@
 
 
     <h4>Procedures for @Model.PatientName (@Model.VisitDate.ToShortDateString())</h4>
+
+    <!-- Trigger Button -->
+    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProcedureModal">
+        Add Procedure
+    </button>
 
     <table class="table">
         <thead>
@@ -45,15 +58,39 @@
                             <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                         </form>
                     </td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal-@proc.Id">
+                            Delete
+                        </button>
+
+                        <!-- Modal scoped to this row -->
+                        <div class="modal fade" id="confirmDeleteModal-@proc.Id" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form asp-action="Delete" asp-route-id="@proc.Id" method="post">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Confirm Delete</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Are you sure you want to delete <strong>@proc.ProcedureType</strong>?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
                 </tr>
             }
         </tbody>
     </table>
 
-    <!-- Trigger Button -->
-    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProcedureModal">
-        Add Procedure
-    </button>
+   
 
     <!-- Modal -->
     <div class="modal fade" id="addProcedureModal" tabindex="-1" aria-labelledby="addProcedureLabel" aria-hidden="true">
@@ -87,5 +124,10 @@
             </div>
         </div>
     </div>
+
+
+
+
+
 </div>
 
