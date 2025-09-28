@@ -18,7 +18,9 @@ namespace WebApplicationMVC.Models
         public ICollection<Patient> Patients { get; set; } = new List<Patient>();
         
         public ICollection<PatientVisit> PatientVisits { get; set; } = new List<PatientVisit>();
-        public ICollection<WardConsumable> WardConsumables { get; set; } = new List<WardConsumable>();
+        public ICollection<WardConsumable> Consumables { get; set; } = new List<WardConsumable>();
+        public ICollection<WardMedication> Medications { get; set; } = new List<WardMedication>();
+
 
         //Kananelo
         public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();
