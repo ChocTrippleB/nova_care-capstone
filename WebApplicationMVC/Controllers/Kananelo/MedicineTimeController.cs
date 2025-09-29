@@ -12,9 +12,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
     public class MedicineTimeController : Controller
     {
         private readonly AppDbContext app;
-        private readonly UserManager<IdentityUser> userManager;
+        private readonly UserManager<ApplicationUser> userManager;
 
-		public MedicineTimeController(AppDbContext app, UserManager<IdentityUser> userManager)
+		public MedicineTimeController(AppDbContext app, UserManager<ApplicationUser> userManager)
 		{
 			this.app = app;
 			this.userManager = userManager;

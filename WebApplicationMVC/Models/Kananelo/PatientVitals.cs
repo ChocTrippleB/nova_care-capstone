@@ -16,10 +16,6 @@ public class PatientVitals
     [ForeignKey("ApplicationUser")]
 	public Guid EmployeeID { get; set; }
 
-    [Required]
-    [ForeignKey("Role")]
-    public Guid RoleId { get; set; }
-
 	//Patients Temperature
 	[Required]
     [Range(35,38,ErrorMessage ="Temperature must be between 35c and 38c")]

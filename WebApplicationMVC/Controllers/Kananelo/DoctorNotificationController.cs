@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
 using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Controllers.Kananelo
@@ -10,9 +11,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
 	public class DoctorNotificationController : Controller
 	{
 		private readonly AppDbContext app;
-		private readonly UserManager<IdentityUser> userManager;
+		private readonly UserManager<ApplicationUser> userManager;
 
-		public DoctorNotificationController(AppDbContext app, UserManager<IdentityUser> userManager)
+		public DoctorNotificationController(AppDbContext app, UserManager<ApplicationUser> userManager)
 		{
 			this.app = app;
 			this.userManager = userManager;

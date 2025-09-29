@@ -13,9 +13,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
     {
         private readonly AppDbContext app;
 		private readonly RoleManager<ApplicationRole>roleManager;
-        private readonly UserManager<IdentityUser> userManager;
+        private readonly UserManager<ApplicationUser> userManager;
 
-		public PatientVitalsController(AppDbContext app, UserManager<IdentityUser> userManager,RoleManager<ApplicationRole> role)
+		public PatientVitalsController(AppDbContext app, UserManager<ApplicationUser> userManager,RoleManager<ApplicationRole> role)
 		{
 			this.app = app;
 			this.roleManager = role;
@@ -64,23 +64,23 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			{
 				return NotFound();
 			}
+			var role = await userManager.GetRolesAsync(user);
+			if (role == null) { return NotFound(); }
+			var roleName = role?.FirstOrDefault();
 			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
 			if (data == null)
 			{
 				return NotFound();
 			}
-			//Suposedly get the role of a user using ID
-			var Roles = await app.Roles.FindAsync(data);
-			if (Roles == null)
-			{
-				return NotFound();
-			}
-			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
+
+			ViewBag.EmployeeID = data?.Id;
+			ViewBag.Employee = $"{roleName} {data?.LastName}";
 
 			//returns the first and last name of the patient combined into 1 
 
-			ViewBag.Patient = new SelectList(app.Patients.ToList(), "PatientId", "FirstName", "LastName");
+			ViewBag.Patient = new SelectList(app.Patients
+				.Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
+				, "Id", "FullName");
 			return View();
         }
         [HttpPost]

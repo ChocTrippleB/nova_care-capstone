@@ -5,15 +5,16 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using WebApplicationMVC.Models;
 
 namespace WebApplicationMVC.Controllers.Kananelo
 {
     public class HomAdministerMedsController : Controller
     {
         private readonly AppDbContext app;
-        private readonly UserManager<IdentityUser> userManager;
+        private readonly UserManager<ApplicationUser> userManager;
 
-        public HomAdministerMedsController(AppDbContext app, UserManager<IdentityUser> userManager)
+        public HomAdministerMedsController(AppDbContext app, UserManager<ApplicationUser> userManager)
         {
             this.app = app;
             this.userManager = userManager;

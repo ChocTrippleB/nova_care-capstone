@@ -11,9 +11,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
     public class MedicineScheduleController : Controller
     {
         private readonly AppDbContext app;
-        private readonly UserManager<IdentityUser> userManager;
+        private readonly UserManager<ApplicationUser> userManager;
 
-        public MedicineScheduleController(AppDbContext app, UserManager<IdentityUser> userManager)
+        public MedicineScheduleController(AppDbContext app, UserManager<ApplicationUser> userManager)
         {
             this.app = app;
             this.userManager = userManager;
