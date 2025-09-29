@@ -7,6 +7,7 @@ namespace WebApplicationMVC.ViewModels
 		public Patient Patient { get; set; }
 		public List<PatientVisit> Visits { get; set; }	
 		public List<VisitSchedule> VisitSchedules { get; set; }
+		public List<DischargeInstruction> DischargeInstructions { get; set; }
 
 	}
 }

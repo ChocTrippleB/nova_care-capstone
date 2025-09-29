@@ -1,0 +1,21 @@
+﻿@model WebApplicationMVC.Models.DischargeInstruction
+@{
+    ViewData["Title"] = "Delete Discharge Instruction";
+}
+
+<h4>Are you sure you want to delete this instruction?</h4>
+
+<div class="card">
+    <div class="card-body">
+        <p><strong>Diagnosis Summary:</strong>@Model.DiagnosisSummary</p>
+        <p><strong>Instructions:</strong> @Model.Instructions</p>
+        <p><strong>Discharge Date:</strong> @Model.DischargeDate?.ToShortDateString()</p>
+        <p><strong>Follow-Up Date:</strong> @Model.FollowUpDate?.ToShortDateString()</p>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Confirm Delete</button>
+    <a asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-secondary">Cancel</a>
+</form>

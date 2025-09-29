@@ -25,8 +25,10 @@ namespace WebApplicationMVC.Models
         public string? Email { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        
-        public int WardId { get; set; }
+		public string Status { get; set; } // "Admitted", "ReadyForDischarge", "Discharged"
+
+
+		public int WardId { get; set; }
         public Ward Ward { get; set; } = null!; // optional: navigation to Ward
         public bool IsActive { get; set; } = true;
 
