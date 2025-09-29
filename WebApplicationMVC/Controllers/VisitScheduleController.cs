@@ -14,9 +14,9 @@ namespace WebApplicationMVC.Controllers
 	public class VisitScheduleController : Controller
 	{
 		private readonly AppDbContext _context;
-		private readonly UserManager<IdentityUser> _userManager;
+		private readonly UserManager<ApplicationUser> _userManager;
 
-		public VisitScheduleController(AppDbContext context, UserManager<IdentityUser> userManager)
+		public VisitScheduleController(AppDbContext context, UserManager<ApplicationUser> userManager)
 		{
 			_context = context;
 			_userManager = userManager;
@@ -122,11 +122,25 @@ namespace WebApplicationMVC.Controllers
 				ModelState.AddModelError("", "You must be logged in.");
 				return View(schedule);
 			}
-			// Convert string user.Id to Guid for DoctorId assignment
-			if (Guid.TryParse(user.Id, out Guid doctorGuid))
-			{
-				schedule.DoctorId = doctorGuid;
-			}
+			//// Convert string user.Id to Guid for DoctorId assignment
+			//if (Guid.TryParse(user.Id, out Guid doctorGuid))
+			//{
+   //             // Replace this block in the Create(VisitSchedule schedule) POST method:
+
+   //             // if (Guid.TryParse(user.Id, out Guid doctorGuid))
+   //             // {
+   //             //     schedule.DoctorId = doctorGuid;
+   //             // }
+   //             // else
+   //             // {
+   //             //     ModelState.AddModelError("", "Invalid user ID format.");
+   //             //     return View(schedule);
+   //             // }
+
+   //             // With this:
+   //             schedule.DoctorId = user.Id;
+			//	//schedule.DoctorId = doctorGuid;
+			//}
 			else
 			{
 				ModelState.AddModelError("", "Invalid user ID format.");

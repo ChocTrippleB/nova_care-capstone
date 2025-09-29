@@ -3,6 +3,7 @@
     bool isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
     bool isAdmin = User?.IsInRole("Admin") ?? false;
     bool isManager = User?.IsInRole("Manager") ?? false;
+    bool isDoctor = User?.IsInRole("Doctor") ?? false;
     bool isPatient = User?.IsInRole("Patients") ?? false;
     bool isStock = User?.IsInRole("Stock") ?? false;
     bool isStaff = isAdmin || isManager; // Admin OR Manager
@@ -21,7 +22,7 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     <!-- Dark Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-xl navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand fw-bold" href="@Url.Action("Index", "Home")">byteforge Auth</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
@@ -82,6 +83,60 @@
                             </ul>
                         </li>
                     }
+                    <!-- Doctor - Rembu-->
+                    @if (isDoctor)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Dashboard" asp-action="Index">
+                                <i class="ti-dashboard menu-icon"></i>
+                                <span class="menu-title">Dashboard</span>
+                            </a>
+                        </li>
+                        <!-- View Patient Folder -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Index", "PatientFolder")">
+                                <i class="ti-folder menu-icon"></i>
+                                <span class="menu-title">Patient Folder</span>
+                            </a>
+                        </li>
+                        <!-- Visit Patient  -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Index", "Visit")">
+                                <i class="ti-user menu-icon"></i>
+                                <span class="menu-title">Visit Patient</span>
+                            </a>
+                        </li>
+                        <!-- Write Patient Instructions -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("SelectType", "Instructions")">
+                                <i class="ti-file menu-icon"></i>
+                                <span class="menu-title">Patient Instructions</span>
+                            </a>
+                        </li>
+                        <!-- Write Prescribe medication -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Index", "Prescription")">
+                                <i class="ti-pulse menu-icon"></i>
+                                <span class="menu-title">Prescribe Medication</span>
+                            </a>
+                        </li>
+                        <!-- Write Patient Discharge Instructions -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Index", "DischargeInstruction")">
+                                <i class="ti-clipboard menu-icon"></i>
+                                <span class="menu-title">Discharge Instructions</span>
+                            </a>
+                        </li>
+                        <!-- Create Patient Schedule -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="@Url.Action("Index", "Appointment")">
+                                <i class="ti-calendar menu-icon"></i>
+                                <span class="menu-title">Patient Schedule</span>
+                            </a>
+                        </li>
+
+                    }
+                    <!-- Angie -->
                     @if (isPatient)
                     {
                        <li class="nav-item">
