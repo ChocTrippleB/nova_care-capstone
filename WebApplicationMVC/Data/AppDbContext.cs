@@ -82,7 +82,7 @@ namespace WebApplicationMVC.Data
 
             modelBuilder.Entity<WardConsumable>()
                 .HasOne(wc => wc.Ward)
-                .WithMany(w => w.WardConsumables)
+                .WithMany(w => w.Consumables)
                 .HasForeignKey(wc => wc.WardId);
 
             modelBuilder.Entity<WardConsumable>()

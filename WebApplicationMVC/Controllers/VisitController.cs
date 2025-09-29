@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Models;
 using WebApplicationMVC.ViewModels; // Add this using directive if AppDbContext is in this namespace
@@ -10,8 +11,8 @@ namespace WebApplicationMVC.Controllers
 	public class VisitController : Controller
 	{
 		private readonly AppDbContext _context;
-		private readonly UserManager<IdentityUser> _userManager;
-		public VisitController(AppDbContext context, UserManager<IdentityUser> userManager)
+		private readonly UserManager<ApplicationUser> _userManager;
+		public VisitController(AppDbContext context, UserManager<ApplicationUser> userManager)
 		{
 			_context = context;
 			_userManager = userManager;
@@ -99,12 +100,12 @@ namespace WebApplicationMVC.Controllers
 			var visit = new PatientVisit
 			{
 				PatientId = model.PatientId,
-				DoctorId = Guid.Parse(user.Id), // Automatically assign logged-in doctor
+				DoctorId = GetCurrentDoctorId(),  //Guid.Parse(users.Id), // Automatically assign logged-in doctor
 				VisitDate = model.VisitDate,
 				VisitType = model.VisitType,
 				Notes = model.Notes,
 				IsFollowUp = model.IsFollowUp
-			};
+			};  
 
 			try
 			{
@@ -177,5 +178,16 @@ namespace WebApplicationMVC.Controllers
 			TempData["DeleteMessage"] = "Visit successfully deleted!";
 			return RedirectToAction("Details", new { id = visit.PatientId });
 		}
-	}
+
+        // Helper method to get the current logged-in doctor's ID
+        private Guid GetCurrentDoctorId()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (Guid.TryParse(userId, out var doctorId))
+            {
+                return doctorId;
+            }
+            throw new InvalidOperationException("Unable to determine current doctor ID.");
+        }
+    }
 }
