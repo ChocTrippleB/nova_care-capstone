@@ -48,7 +48,7 @@
                         </li>
                     }
                     <!-- Any authenticated user -->
-                    @if (isAuthenticated)
+                    @if (isAdmin)
                     {
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="SecureMethod">
@@ -103,21 +103,21 @@
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "Visit")">
                                 <i class="ti-user menu-icon"></i>
-                                <span class="menu-title">Visit Patient</span>
+                                <span class="menu-title">Visit</span>
                             </a>
                         </li>
                         <!-- Write Patient Instructions -->
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("SelectType", "Instructions")">
                                 <i class="ti-file menu-icon"></i>
-                                <span class="menu-title">Patient Instructions</span>
+                                <span class="menu-title">Instructions</span>
                             </a>
                         </li>
                         <!-- Write Prescribe medication -->
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "Prescription")">
                                 <i class="ti-pulse menu-icon"></i>
-                                <span class="menu-title">Prescribe Medication</span>
+                                <span class="menu-title">Prescribe</span>
                             </a>
                         </li>
                         <!-- Write Patient Discharge Instructions -->
@@ -146,33 +146,27 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Patient" asp-action="Index">
-                                    <i class="bi bi-folder2-open"></i> Patients
-                                </a>
+                                    <i class="bi bi-folder2-open"></i> Patients</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Beds" asp-action="Index">
-                                    <i class="bi bi-grid-3x3-gap-fill"></i> Beds
-                                </a>
+                                    <i class="bi bi-grid-3x3-gap-fill"></i> Beds</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Patient" asp-action="RecycleBin">
-                                    <i class="bi bi-archive-fill"></i> Discharged
-                                </a>
+                                    <i class="bi bi-archive-fill"></i> Discharged</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Patient" asp-action="Index">
-                                    <i class="bi bi-person-badge"></i> Doctors
-                                </a>
+                                    <i class="bi bi-person-badge"></i> Doctors</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Wards" asp-action="Index">
-                                    <i class="bi bi-building"></i> Wards
-                                </a>
+                                    <i class="bi bi-building"></i> Wards</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="PatientMovements" asp-action="Index">
-                                    <i class="bi bi-arrows-move"></i> Movements
-                                </a>
+                                    <i class="bi bi-arrows-move"></i> Movements</a>
                             </li> 
                     }
 
