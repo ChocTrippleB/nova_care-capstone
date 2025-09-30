@@ -4,7 +4,7 @@
     bool isAdmin = User?.IsInRole("Admin") ?? false;
     bool isManager = User?.IsInRole("Manager") ?? false;
     bool isDoctor = User?.IsInRole("Doctor") ?? false;
-    bool isPatient = User?.IsInRole("Patients") ?? false;
+    bool isPatient = User?.IsInRole("Patient") ?? false;
     bool isStock = User?.IsInRole("Stock") ?? false;
     bool isNurse = User?.IsInRole("Nurse") ?? false;
     bool isStaff = isAdmin || isManager; // Admin OR Manager
