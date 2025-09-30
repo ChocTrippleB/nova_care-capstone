@@ -8,10 +8,15 @@ namespace WebApplicationMVC.Models
     {
         [Key]
         public int WardId { get; set; }
-        public string Name { get; set; } = null!;
+        [Required, StringLength(100)]
+        public string? Name { get; set; }
 
-        public int TotalBeds => Beds.Count;
-        public int AvailableBeds => Beds.Count(b => !b.IsOccupied);
+        [Range(1, 1000)]
+        public int TotalBeds { get; set; }
+
+        [Range(0, 1000)]
+        [Display(Name = "Available Beds")]
+        public int AvailableBeds { get; set; }
 
         public ICollection<Bed> Beds { get; set; } = new List<Bed>();
 

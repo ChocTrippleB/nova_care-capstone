@@ -1,15 +1,15 @@
 ﻿using WebApplicationMVC.Models;
 
-namespace WebApplicationMVC.ViewModels.WardStockTake
+namespace WebApplicationMVC.ViewModels.WardtockTake
 {
-    public class WardStockTakeViewModel
+    public class WardtockTakeViewModel
     {
         public int WardId { get; set; }
         public DateTime StockTakeDate { get; set; } = DateTime.Now;
-        public List<WardStockTakeItem> Items { get; set; } = new List<WardStockTakeItem>();
+        public List<WardtockTakeItem> Items { get; set; } = new List<WardtockTakeItem>();
     }
 
-    public class WardStockTakeItem
+    public class WardtockTakeItem
     {
         public int WardConsumableId { get; set; }
         public int SystemQuantity { get; set; }

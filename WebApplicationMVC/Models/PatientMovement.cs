@@ -8,28 +8,48 @@ namespace WebApplicationMVC.Models
         [Key]
         public int PatientMovementId { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Patient is required.")]
         public int PatientId { get; set; }
 
         [ForeignKey("PatientId")]
         public Patient Patient { get; set; } = null!;
 
-        [Required, StringLength(100)]
+        [Required(ErrorMessage = "Please select a starting location.")]
+        [StringLength(100)]
         [Display(Name = "From Location")]
         public int FromLocationId { get; set; }
         public virtual Ward? FromLocation { get; set; } = null!;
 
-        [Required, StringLength(100)]
+        [Required(ErrorMessage = "Please select a destination.")]
+        [StringLength(100)]
         [Display(Name = "To Location")]
         public int? ToLocationId { get; set; }
         public virtual Ward? ToLocation { get; set; }
 
-        [Required]
+
+        public int? ToBedId { get; set; }
+        [ForeignKey(nameof(ToBedId))]
+        public Bed? ToBed { get; set; }
+
+
         [Display(Name = "Date & Time Moved")]
+        [Required(ErrorMessage = "Movement date/time is required.")]
         public DateTime MovedAt { get; set; } = DateTime.Now;
 
         public Guid MovedById { get; set; }
         public virtual ApplicationUser? MovedBy { get; set; }
 
+        public MovementType Type { get; set; } = MovementType.Transfer;
+
+        public string? Notes { get; set; }
+
+    }
+
+    public enum MovementType
+    {
+        Admission,
+        Transfer,
+        Discharge,
+        Temporary     // Temporary movement (surgery, radiology, etc.)
     }
 }

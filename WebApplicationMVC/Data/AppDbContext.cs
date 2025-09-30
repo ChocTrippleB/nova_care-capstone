@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using PatientManagmentSubsystem.Models;
+using WebApplicationMVC.Models;
 using WebApplicationMVC.Models;
 using WebApplicationMVC.Models.Kananelo;
 

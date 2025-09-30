@@ -18,7 +18,7 @@ namespace WebApplicationMVC.ViewModels.WardConsumables
 
         // For dropdowns in Create/Edit
         public IEnumerable<SelectListItem> AvailableConsumables { get; set; } = new List<SelectListItem>();
-        public IEnumerable<SelectListItem> AvailableWards { get; set; } = new List<SelectListItem>();
+        public IEnumerable<SelectListItem> AvailableWard { get; set; } = new List<SelectListItem>();
     }
 
 

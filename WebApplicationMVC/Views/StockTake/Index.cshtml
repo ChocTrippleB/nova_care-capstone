@@ -1,4 +1,4 @@
-﻿@model WebApplicationMVC.ViewModels.WardStockTake.WardStockTakeViewModel
+﻿@model WebApplicationMVC.ViewModels.WardtockTake.WardtockTakeViewModel
 @{
     ViewBag.Title = "Stock Take";
 }
@@ -13,9 +13,9 @@
             </div>
             <div class="col-md-6">
                 <label>Ward</label>
-                <select id="wardSelect" asp-for="WardId" class="form-select" required>
+                <select id="Wardelect" asp-for="WardId" class="form-select" required>
                     <option selected disabled>Choose ward</option>
-                    @foreach (var ward in ViewBag.Wards)
+                    @foreach (var ward in ViewBag.Ward)
                     {
                         <option value="@ward.WardId">@ward.Name</option>
                     }
@@ -63,7 +63,7 @@
     let currentConsumables = [];
 
     // Load consumables when ward selected
-    $('#wardSelect').on('change', function(){
+    $('#Wardelect').on('change', function(){
         const wardId = $(this).val();
         selectedConsumables = [];
         $('#stockTable tbody').empty();
@@ -102,7 +102,7 @@
 
     // Add row button
     $('#addRowBtn').on('click', function(){
-        if($('#wardSelect').val()){
+        if($('#Wardelect').val()){
             $('#stockTable tbody').append(createRow());
         } else {
             alert('Select a ward first.');

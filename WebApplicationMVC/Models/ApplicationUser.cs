@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 using System.Net;
 using WebApplicationMVC.Models.Kananelo;
 
@@ -17,6 +18,9 @@ namespace WebApplicationMVC.Models
         //Audit Columns
         public DateTime? CreatedOn { get; set; }
         public DateTime? ModifiedOn { get; set; }
+        [StringLength(100)]
+        public string? Specialty { get; set; }
+        [Display(Name = "Medical Speciality")]
 
         // Navigation property for one-to-many relationsip
         public virtual List<Address>? Addresses { get; set; }
@@ -29,7 +33,7 @@ namespace WebApplicationMVC.Models
         public ICollection<PatientVisit> PatientVisits { get; set; } = new List<PatientVisit>();
         public ICollection<PatientInstruction> PatientInstructions { get; set; } = new List<PatientInstruction>();
         public ICollection<VisitProcedure> VisitProcedures { get; set; } = new List<VisitProcedure>();
-        public ICollection<PatientMovement> PatientMovements { get; set; } = new List<PatientMovement>();
+        public ICollection<PatientMovement> PatientMovement { get; set; } = new List<PatientMovement>();
         public ICollection<VisitSchedule> VisitSchedules { get; set; } = new List<VisitSchedule>();
 
         //Kananelo
