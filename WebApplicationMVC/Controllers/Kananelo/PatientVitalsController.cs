@@ -51,8 +51,16 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
 			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
 			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            ViewBag.RoleName = role?.FirstOrDefault();
 
-			return View(await data.ToListAsync());
+            return View(await data.ToListAsync());
         }
         //record patient vitals
         public async Task<IActionResult> RecordPatientVitals()
@@ -105,18 +113,27 @@ namespace WebApplicationMVC.Controllers.Kananelo
                 return NotFound();
             }
             var data = await app.PatientVitals.Include(e=> e.ApplicationUser).FirstOrDefaultAsync(d=> d.VitalsID == id);
+            //Role getting
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var listEmployees = app.MedicationTime.Select(e => new SelectListItem
+            {
+                // code converts the role and the employee into 1 select so confusion is not made making choosing easy
+                // helped by chatgpt to apply it well
+                Value = e.ApplicationUser.Id.ToString(),
+                Text = roleName + " " + e.ApplicationUser.LastName // need to map Role
+            }).ToList();
+            ViewBag.Employee = listEmployees;
 
-			var listEmployees = app.PatientVitals.Select(e => new SelectListItem
-			{
-				// code converts the role and the employee into 1 select so confusion is not made making choosing easy
-				// helped by chatgpt to apply it well
-				Value = e.ApplicationUser.Id.ToString(),
-				Text = e.Role.Name + " " + e.ApplicationUser.LastName//get the role somehow 
-			}).ToList();
-			ViewBag.Employee = listEmployees;
-
-			//returns the first and last name of the patient combined into 1 
-			var listPatients = app.Patients.Select(p => new SelectListItem
+            //returns the first and last name of the patient combined into 1 
+            var listPatients = app.Patients.Select(p => new SelectListItem
 			{
 				Value = p.Id.ToString(),
 				Text = p.FirstName + " " + p.LastName

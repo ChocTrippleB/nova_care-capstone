@@ -46,34 +46,45 @@ namespace WebApplicationMVC.Controllers.Kananelo
             ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
             ViewBag.treatmenttype = new SelectList(app.TreatPatients, "TreatmentId", "TreatmentType", treatment);
             ViewBag.treatmentdate = new SelectList(app.TreatPatients, "TreatmentId", "TreatmentDate", treatmentdate);
+
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            ViewBag.RoleName = role?.FirstOrDefault();
+
             return View(await data.ToListAsync());
         }
         // add treatment
         public async Task<IActionResult> Addtreatment()
         {
-            var useremail = await userManager.GetUserAsync(User);
-            if (useremail == null) { return NotFound("User Not found"); }
-			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == useremail.Email);
-			if (data == null)
-			{
-				return NotFound();
-			}
-			//Suposedly get the role of a user using ID
-			var Roles = await app.Roles.FindAsync(data);
-			if (Roles == null)
-			{
-				return NotFound();
-			}
-			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
-
-			//returns the first and last name of the patient combined into 1 
-			var listPatients = app.Patients.Select(p => new SelectListItem
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
             {
-                Value = p.Id.ToString(),
-                Text = p.FirstName + " " + p.LastName
-			}).ToList();
-            ViewBag.Patient = listPatients;
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
+            if (data == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.EmployeeID = data?.Id;
+            ViewBag.Employee = $"{roleName} {data?.LastName}";
+
+            //returns the first and last name of the patient combined into 1 
+
+            ViewBag.Patient = new SelectList(app.Patients
+                .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
+                , "Id", "FullName");
+
 
             var treatmenttypes = new List<string>
             { "ChangeIvDrip", "Give medication", "Monitoring side effects",
@@ -107,12 +118,22 @@ namespace WebApplicationMVC.Controllers.Kananelo
                 return NotFound();
             }
             // returns the comnabination of the role plus lastname of an employee so no confusion is made
-            var listEmployees = app.TreatPatients.Select(e => new SelectListItem
+            //Role getting
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var listEmployees = app.MedicationTime.Select(e => new SelectListItem
             {
                 // code converts the role and the employee into 1 select so confusion is not made making choosing easy
                 // helped by chatgpt to apply it well
                 Value = e.ApplicationUser.Id.ToString(),
-                Text = e.Role.Name + " " + e.ApplicationUser.LastName//Get roles somehow
+                Text = roleName + " " + e.ApplicationUser.LastName // need to map Role
             }).ToList();
             ViewBag.Employee = listEmployees;
 

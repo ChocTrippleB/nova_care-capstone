@@ -62,6 +62,6 @@ public class PatientVitals
 
 	public virtual Patient Patient { get; set; } = null!;
 
-    //Test Role
-    public virtual ApplicationRole Role { get; set; } = null!;
+    ////Test Role
+    //public virtual ApplicationRole Role { get; set; } = null!;
 }

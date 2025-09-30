@@ -66,31 +66,31 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
 		public async Task<IActionResult> SendNotification()
 		{
-			var useremail = await userManager.GetUserAsync(User);
-			if (useremail == null) { return NotFound("User Not found"); }
-			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == useremail.Email);
-			if (data == null)
-			{
-				return NotFound();
-			}
-			//Suposedly get the role of a user using ID
-			var Roles = await app.Roles.FindAsync(data);
-			if (Roles == null)
-			{
-				return NotFound();
-			}
-			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
+            if (data == null)
+            {
+                return NotFound();
+            }
 
-			//returns the first and last name of the patient combined into 1 
-			var listPatients = app.Patients.Select(p => new SelectListItem
-			{
-				Value = p.Id.ToString(),
-				Text = p.FirstName + " " + p.LastName
-			}).ToList();
-			ViewBag.Patient = listPatients;
+            ViewBag.EmployeeID = data?.Id;
+            ViewBag.Employee = $"{roleName} {data?.LastName}";
 
-			ViewBag.Wards = new SelectList(app.Ward.ToList(), "WardId", "Name");
+            //returns the first and last name of the patient combined into 1 
+
+            ViewBag.Patient = new SelectList(app.Patients
+                .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
+                , "Id", "FullName");
+
+            ViewBag.Wards = new SelectList(app.Ward.ToList(), "WardId", "Name");
 			return View();
 		}
 		[HttpPost]
