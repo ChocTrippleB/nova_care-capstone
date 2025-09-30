@@ -118,11 +118,11 @@ namespace WebApplicationMVC.Controllers.Kananelo
 				await app.SaveChangesAsync();
 				if (roles.Contains("Nurse"))
 				{
-					return RedirectToAction("IndexNurse", "User");
+					return RedirectToAction("IndexNurse", "LoggedUser");
 				}
 				else if (roles.Contains("Matron"))
 				{
-					return RedirectToAction("IndexMatron", "User");
+					return RedirectToAction("IndexMatron", "LoggedUser");
 				}
 				else
 				{
