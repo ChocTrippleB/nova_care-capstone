@@ -63,8 +63,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             ViewBag.Employee = $"{roleName} {data?.LastName}";
 
             //returns the first and last name of the patient combined into 1 
-
-            ViewBag.Patient = new SelectList(app.Patients
+            var patients = await app.Patients.ToListAsync();
+            if (patients == null) { return NotFound("The patients are not retrived"); }
+            ViewBag.Patient = new SelectList(patients
                 .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
                 , "Id", "FullName");
             return View();
@@ -109,7 +110,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			//    .Include(i => i.DoctorsInstructions)
 			//    .Include(p => p.Patient)
 			//    .ToListAsync();
-            ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientId);
+            ViewBag.patients = new SelectList(app.Patients, "Id", "LastName", patientId);
             ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeId);
             ViewBag.prescriptions = new SelectList(app.PrescriptionItem, "Id", "Frequency", prescriptions);
 

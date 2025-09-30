@@ -40,8 +40,10 @@ namespace WebApplicationMVC.Models
         public ICollection<DischargeInstruction>? DischargeInstructions { get; set; }
         public ICollection<MedicalHistory>? medicalHistories { get; set; }
 
-		//Kananelo
-		public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
+        public ICollection<VisitSchedule>? VisitSchedules { get; set; }
+
+        //Kananelo
+        public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
         public virtual ICollection<PatientVitals> PatientVitals { get; set; } = new List<PatientVitals>();
         public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
         public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();

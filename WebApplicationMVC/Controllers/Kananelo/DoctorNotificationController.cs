@@ -91,8 +91,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             ViewBag.Employee = $"{roleName} {data?.LastName}";
 
             //returns the first and last name of the patient combined into 1 
-
-            ViewBag.Patient = new SelectList(app.Patients
+            var patients = await app.Patients.ToListAsync();
+            if (patients == null) { return NotFound("The patients are not retrived"); }
+            ViewBag.Patient = new SelectList(patients
                 .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
                 , "Id", "FullName");
 

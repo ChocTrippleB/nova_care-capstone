@@ -2023,7 +2023,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
-                        .WithMany()
+                        .WithMany("VisitSchedules")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2141,6 +2141,8 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("Prescriptions");
 
                     b.Navigation("TreatPatients");
+
+                    b.Navigation("VisitSchedules");
 
                     b.Navigation("medicalHistories");
                 });

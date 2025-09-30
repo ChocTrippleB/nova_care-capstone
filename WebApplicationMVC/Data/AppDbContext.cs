@@ -308,9 +308,22 @@ namespace WebApplicationMVC.Data
 				.HasForeignKey(a=> a.EmployeeID)
 				.OnDelete(DeleteBehavior.Cascade);
 
+            // VISIT SCHEDULEs
+            modelBuilder.Entity<VisitSchedule>()
+                .HasOne(p => p.Patient)
+                .WithMany(vs => vs.VisitSchedules)
+                .HasForeignKey(p => p.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-			// Disable cascade delete on all relationships to avoid cycles
-			foreach (var foreignKey in modelBuilder.Model.GetEntityTypes()
+            modelBuilder.Entity<VisitSchedule>()
+                .HasOne(a=> a.Doctor)
+                .WithMany(v=> v.VisitSchedules)
+                .HasForeignKey(a=> a.DoctorId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            // Disable cascade delete on all relationships to avoid cycles
+            foreach (var foreignKey in modelBuilder.Model.GetEntityTypes()
                          .SelectMany(e => e.GetForeignKeys()))
             {
                 foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
