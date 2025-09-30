@@ -93,6 +93,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			ViewBag.Patient = new SelectList(app.Patients
 				.Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
 				, "Id", "FullName");
+
+            var createdAt = DateTime.Now;
+            ViewBag.CreatedDate = createdAt.ToString("yyyy-MM-dd HH:mm");
 			return View();
         }
         [HttpPost]
