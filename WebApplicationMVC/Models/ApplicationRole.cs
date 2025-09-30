@@ -15,15 +15,15 @@ namespace WebApplicationMVC.Models
         public DateTime? CreatedOn { get; set; }
         public DateTime? ModifiedOn { get; set; }
 
-        //Kananelo Test Roles
-        public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; } = new List<MedicineSchedule>();
-        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
-        public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();
+        ////Kananelo Test Roles
+        //public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; } = new List<MedicineSchedule>();
+        //public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
+        //public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();
 
-        public virtual ICollection<PatientVitals> PatientVitals { get; set; } = new List<PatientVitals>();
-        public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
-        public virtual ICollection<DoctorNotifications> DoctorNotifications { get; set; } = new List<DoctorNotifications>();
+        //public virtual ICollection<PatientVitals> PatientVitals { get; set; } = new List<PatientVitals>();
+        //public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
+        //public virtual ICollection<DoctorNotifications> DoctorNotifications { get; set; } = new List<DoctorNotifications>();
 
-        public virtual ICollection<CalenderNotifications> CalenderNotifications { get; set; } = new List<CalenderNotifications>();
+        //public virtual ICollection<CalenderNotifications> CalenderNotifications { get; set; } = new List<CalenderNotifications>();
     }
 }

@@ -57,33 +57,32 @@ namespace WebApplicationMVC.Controllers.Kananelo
         //add
         public async Task<IActionResult> AddMedicinetime()
         {
-           
-			// returns the comnabination of the role plus lastname of an employee so no confusion is made
-			var user = await userManager.GetUserAsync(User);
-			if (user == null)
-			{
-				return NotFound();
-			}
-			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
-			if (data == null)
-			{
-				return NotFound();
-			}
-			//Suposedly get the role of a user using ID
-			var Roles = await app.Roles.FindAsync(data);
-			if (Roles == null)
-			{
-				return NotFound();
-			}
-			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
+            if (data == null)
+            {
+                return NotFound();
+            }
 
-			//returns the first and last name of the patient combined into 1 
+            ViewBag.EmployeeID = data?.Id;
+            ViewBag.Employee = $"{roleName} {data?.LastName}";
 
-			ViewBag.Patient = new SelectList(app.Patients.ToList(), "PatientId", "FirstName", "LastName");
+            //returns the first and last name of the patient combined into 1 
 
+            ViewBag.Patient = new SelectList(app.Patients
+                .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
+                , "Id", "FullName");
             return View();
-		}
+
+        }
         [HttpPost]
         public async Task<IActionResult> AddMedicinetime(MedicationTime mediceniTime)
         {
@@ -116,13 +115,23 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 return NotFound();
             }
-			// returns the comnabination of the role plus lastname of an employee so no confusion is made
-			var listEmployees = app.MedicationTime.Select(e => new SelectListItem
+
+            //Role getting
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var listEmployees = app.MedicationTime.Select(e => new SelectListItem
 			{
 				// code converts the role and the employee into 1 select so confusion is not made making choosing easy
 				// helped by chatgpt to apply it well
 				Value = e.ApplicationUser.Id.ToString(),
-				Text = e.Role.Name + " " + e.ApplicationUser.LastName // need to map Role
+				Text = roleName + " " + e.ApplicationUser.LastName // need to map Role
 			}).ToList();
 			ViewBag.Employee = listEmployees;
 

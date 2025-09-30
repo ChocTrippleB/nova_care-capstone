@@ -28,6 +28,12 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 return NotFound();
             }
+        
+            //roles
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            ViewBag.RoleName = role?.FirstOrDefault();
+
             var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
             if(data == null)
             {
@@ -38,22 +44,30 @@ namespace WebApplicationMVC.Controllers.Kananelo
         //Add schedule
         public async Task<IActionResult> AddScheduleLevel()
         {
-			var useremail = await userManager.GetUserAsync(User);
-			if (useremail == null) { return NotFound("User Not found"); }
-			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == useremail.Email);
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
             if (data == null)
             {
                 return NotFound();
             }
-            //Suposedly get the role of a user using ID
-            var Roles = await app.Roles.FindAsync(data);
-            if (Roles == null)
-            {
-                return NotFound();
-            }
-			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
-			return View();
+
+            ViewBag.EmployeeID = data?.Id;
+            ViewBag.Employee = $"{roleName} {data?.LastName}";
+
+            //returns the first and last name of the patient combined into 1 
+
+            ViewBag.Patient = new SelectList(app.Patients
+                .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
+                , "Id", "FullName");
+            return View();
         }
         [HttpPost]
         public async Task<IActionResult> AddScheduleLevel(MedicineSchedule schedule)
@@ -113,36 +127,44 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 return NotFound("Prescription of this Patient Not found");
             }
+            //role name
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            ViewBag.RoleName = role?.FirstOrDefault();
             return View(data);
          }
         public async Task<IActionResult> AddPrescription()
         {
-			var useremail = await userManager.GetUserAsync(User);
-			if (useremail == null) { return NotFound("User Not found"); }
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
+            if (data == null)
+            {
+                return NotFound();
+            }
 
-			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == useremail.Email);
-			if (data == null)
-			{
-				return NotFound();
-			}
-			//Suposedly get the role of a user using ID
-			var Roles = await app.Roles.FindAsync(data);
-			if (Roles == null)
-			{
-				return NotFound();
-			}
-			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
+            ViewBag.EmployeeID = data?.Id;
+            ViewBag.Employee = $"{roleName} {data?.LastName}";
 
-			//returns the first and last name of the patient combined into 1 
-			var listPatients = app.Patients.Select(p => new SelectListItem
-			{
-				Value = p.Id.ToString(),
-				Text = p.FirstName + " " + p.LastName
-			}).ToList();
-			ViewBag.Patient = listPatients;
-			return View();
-		}
+            //returns the first and last name of the patient combined into 1 
+
+            ViewBag.Patient = new SelectList(app.Patients
+                .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
+                , "Id", "FullName");
+            return View();
+        }
         [HttpPost]
         public async Task<IActionResult> AddPrescription(MedicineSchedule schedule)
         {
