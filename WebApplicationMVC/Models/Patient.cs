@@ -1,6 +1,7 @@
-﻿using PatientManagmentSubsystem.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Numerics;
+using WebApplicationMVC.Models;
 using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models
@@ -27,10 +28,38 @@ namespace WebApplicationMVC.Models
 
 		public string Status { get; set; } // "Admitted", "ReadyForDischarge", "Discharged"
 
+        [Required, ForeignKey(nameof(Doctor))]
+        public int DoctorId { get; set; }
+        public ApplicationUser? Doctor { get; set; }
 
-		public int WardId { get; set; }
+        [Required, DataType(DataType.Date)]
+        [Display(Name = "Admission Date")]
+        public DateTime AdmissionDate { get; set; }
+
+        [DataType(DataType.Date)]
+        [Display(Name = "Discharge Date")]
+        public DateTime? DischargeDate { get; set; }
+
+
+        public int WardId { get; set; }
         public Ward Ward { get; set; } = null!; // optional: navigation to Ward
         public bool IsActive { get; set; } = true;
+
+
+        [Display(Name = "Taking Medication?")]
+        public bool IsTakingMedication { get; set; }
+
+        [Display(Name = "Medication Details")]
+        [StringLength(255)]
+        public string? MedicationName { get; set; }
+        //public string? IdNo { get; set; } seyt to ID NUMBER
+        //[Display(Name = "ID Number")]
+        public MedicalHistory? MedicalHistory { get; set; }
+
+
+
+
+        public ICollection<PatientMovement> PatientMovements { get; set; } = new List<PatientMovement>();
 
         // Navigation
         public virtual List<Address>? Addresses { get; set; }
@@ -40,8 +69,10 @@ namespace WebApplicationMVC.Models
         public ICollection<DischargeInstruction>? DischargeInstructions { get; set; }
         public ICollection<MedicalHistory>? medicalHistories { get; set; }
 
-		//Kananelo
-		public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
+        public ICollection<VisitSchedule>? VisitSchedules { get; set; }
+
+        //Kananelo
+        public virtual ICollection<TreatPatient> TreatPatients { get; set; } = new List<TreatPatient>();
         public virtual ICollection<PatientVitals> PatientVitals { get; set; } = new List<PatientVitals>();
         public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
         public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();

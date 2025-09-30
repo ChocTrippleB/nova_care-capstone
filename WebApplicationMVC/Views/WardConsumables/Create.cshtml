@@ -6,8 +6,8 @@
 <div class="card mb-4 p-3">
     <form id="assignForm" class="row g-3" method="post" asp-action="Create">
         <div class="col-md-3">
-            <label for="wardSelect" class="form-label">Select Ward</label>
-            <select id="wardSelect" name="WardId" class="form-select" required>
+            <label for="Wardelect" class="form-label">Select Ward</label>
+            <select id="Wardelect" name="WardId" class="form-select" required>
                 <option value="">Choose Ward</option>
                 @foreach (var ward in Model.Select(m => new { m.WardId, m.WardName }).Distinct())
                 {

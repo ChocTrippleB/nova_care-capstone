@@ -128,7 +128,7 @@ namespace WebApplicationMVC.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("PatientManagmentSubsystem.Models.MedicalHistory", b =>
+            modelBuilder.Entity("WebApplicationMVC.Models.MedicalHistory", b =>
                 {
                     b.Property<int>("HistoryId")
                         .ValueGeneratedOnAdd()
@@ -1513,7 +1513,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PatientManagmentSubsystem.Models.MedicalHistory", b =>
+            modelBuilder.Entity("WebApplicationMVC.Models.MedicalHistory", b =>
                 {
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
                         .WithMany("medicalHistories")
@@ -1875,7 +1875,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.ApplicationUser", "MovedBy")
-                        .WithMany("PatientMovements")
+                        .WithMany("PatientMovement")
                         .HasForeignKey("MovedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2185,7 +2185,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.Navigation("PatientInstructions");
 
-                    b.Navigation("PatientMovements");
+                    b.Navigation("PatientMovement");
 
                     b.Navigation("PatientVisits");
 

@@ -1,53 +1,126 @@
 ﻿@model WebApplicationMVC.Models.PatientMovement
+
 @{
-    ViewData["Title"] = "Create Patient Movement";
+    ViewData["Title"] = "Log Patient Movement";
 }
 
-<h2 class="mb-4">Create Patient Movement</h2>
+<h2 class="mb-4">Log Patient Movement</h2>
 
 <form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
 
-    <!-- Patient -->
+    <!-- Patient Selection -->
     <div class="mb-3">
-        <label asp-for="PatientId" class="form-label"></label>
+        <label asp-for="PatientId" class="form-label">Patient *</label>
         <select asp-for="PatientId" class="form-select" asp-items="ViewBag.PatientId" required>
             <option value="">-- Select Patient --</option>
         </select>
         <span asp-validation-for="PatientId" class="text-danger"></span>
     </div>
 
-    <!-- From Location -->
-    <div class="mb-3">
-        <label asp-for="FromLocation" class="form-label"></label>
-        <select asp-for="FromLocation" class="form-select" asp-items="ViewBag.Locations" required>
-            <option value="">-- Select Location --</option>
-        </select>
-        <span asp-validation-for="FromLocation" class="text-danger"></span>
+    <div class="row">
+        <!-- From Location -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="FromLocation" class="form-label">From Location *</label>
+            <select asp-for="FromLocation" class="form-select" asp-items="ViewBag.Locations" required>
+                <option value="">-- Select Starting Location --</option>
+            </select>
+            <span asp-validation-for="FromLocation" class="text-danger"></span>
+        </div>
+
+        <!-- To Location -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="ToLocation" class="form-label">To Location *</label>
+            <select asp-for="ToLocation" class="form-select" asp-items="ViewBag.Locations" required>
+                <option value="">-- Select Destination --</option>
+            </select>
+            <span asp-validation-for="ToLocation" class="text-danger"></span>
+        </div>
     </div>
 
-    <!-- To Location -->
-    <div class="mb-3">
-        <label asp-for="ToLocation" class="form-label"></label>
-        <select asp-for="ToLocation" class="form-select" asp-items="ViewBag.Locations" required>
-            <option value="">-- Select Location --</option>
-        </select>
-        <span asp-validation-for="ToLocation" class="text-danger"></span>
+    <!-- Ward and Bed Selection (Optional) -->
+    <div class="card mb-3">
+        <div class="card-header bg-info text-white">
+            <h6 class="mb-0">Ward Transfer (Optional)</h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- Ward Selection -->
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ToLocationId" class="form-label">Transfer to Ward</label>
+                    <select asp-for="ToLocationId" class="form-select" id="wardSelect">
+                        <option value="">-- No Ward Change --</option>
+                        @foreach (var ward in ViewBag.Wards)
+                        {
+                            <option value="@ward.WardId">@ward.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ToLocationId" class="text-danger"></span>
+                </div>
+
+                <!-- Bed Selection -->
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ToBedId" class="form-label">Select Bed</label>
+                    <select asp-for="ToBedId" class="form-select" id="bedSelect" disabled>
+                        <option value="">-- Select Ward First --</option>
+                    </select>
+                    <span asp-validation-for="ToBedId" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Date & Time -->
+    <!-- Movement Date & Time -->
     <div class="mb-3">
-        <label asp-for="MovedAt" class="form-label"></label>
+        <label asp-for="MovedAt" class="form-label">Movement Date & Time *</label>
         <input asp-for="MovedAt" type="datetime-local" class="form-control" required />
         <span asp-validation-for="MovedAt" class="text-danger"></span>
+        <div class="form-text">Movement time cannot be in the future</div>
     </div>
 
-    <button type="submit" class="btn btn-primary">Save Movement</button>
-    <a asp-action="Index" class="btn btn-secondary">Back</a>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">
+            <i class="fas fa-save"></i> Log Movement
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+    </div>
 </form>
 
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const wardSelect = document.getElementById("wardSelect");
+            const bedSelect = document.getElementById("bedSelect");
+
+            wardSelect.addEventListener("change", function () {
+                const wardId = this.value;
+
+                if (wardId) {
+                    bedSelect.disabled = false;
+
+                    fetch(`/PatientMovements/GetBedsByWard?wardId=${wardId}`)
+                        .then(response => response.json())
+                        .then(beds => {
+                            bedSelect.innerHTML = '<option value="">-- Select Bed --</option>';
+                            beds.forEach(bed => {
+                                bedSelect.innerHTML += `<option value="${bed.bedId}">${bed.name}</option>`;
+                            });
+                        })
+                        .catch(error => {
+                            console.error('Error loading beds:', error);
+                            bedSelect.innerHTML = '<option value="">Error loading beds</option>';
+                        });
+                } else {
+                    bedSelect.disabled = true;
+                    bedSelect.innerHTML = '<option value="">-- Select Ward First --</option>';
+                }
+            });
+        });
+    </script>
 }

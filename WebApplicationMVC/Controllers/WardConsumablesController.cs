@@ -69,7 +69,7 @@ namespace WebApplicationMVC.Controllers
                 AvailableConsumables = _context.Consumable
                     .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name })
                     .ToList(),
-                AvailableWards = _context.Ward
+                AvailableWard = _context.Ward
                     .Select(w => new SelectListItem { Value = w.WardId.ToString(), Text = w.Name })
                     .ToList()
             };
@@ -85,7 +85,7 @@ namespace WebApplicationMVC.Controllers
                 AvailableConsumables = _context.Consumable
                     .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name })
                     .ToList(),
-                AvailableWards = _context.Ward
+                AvailableWard = _context.Ward
                     .Select(w => new SelectListItem { Value = w.WardId.ToString(), Text = w.Name })
                     .ToList()
             };
@@ -103,7 +103,7 @@ namespace WebApplicationMVC.Controllers
                 vm.AvailableConsumables = _context.Consumable
                     .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name })
                     .ToList();
-                vm.AvailableWards = _context.Ward
+                vm.AvailableWard = _context.Ward
                     .Select(w => new SelectListItem { Value = w.WardId.ToString(), Text = w.Name })
                     .ToList();
                 return View(vm);
@@ -143,7 +143,7 @@ namespace WebApplicationMVC.Controllers
                 AvailableConsumables = _context.Consumable
                     .Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Name })
                     .ToList(),
-                AvailableWards = _context.Ward
+                AvailableWard = _context.Ward
                     .Select(w => new SelectListItem { Value = w.WardId.ToString(), Text = w.Name })
                     .ToList()
             };

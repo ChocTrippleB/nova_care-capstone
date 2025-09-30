@@ -10,202 +10,298 @@ using WebApplicationMVC.Models;
 
 namespace WebApplicationMVC.Controllers
 {
-    public class PatientMovementsController : Controller
+    public class PatientMovementController : Controller
     {
         private readonly AppDbContext _context;
 
-        public PatientMovementsController(AppDbContext context)
+        public PatientMovementController(AppDbContext context)
         {
             _context = context;
         }
 
-        // GET: PatientMovements
+        // -------------------- LIST --------------------
         public async Task<IActionResult> Index()
         {
-            var applicationDbContext = _context.PatientMovement.Include(p => p.Patient);
-            return View(await applicationDbContext.ToListAsync());
+            var movements = _context.PatientMovement
+                                    .Include(p => p.Patient);
+            return View(await movements.ToListAsync());
         }
 
-        // GET: PatientMovements/Details/5
+        // -------------------- DETAILS -----------------
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var patientMovement = await _context.PatientMovement
+            var movement = await _context.PatientMovement
                 .Include(p => p.Patient)
                 .FirstOrDefaultAsync(m => m.PatientMovementId == id);
-            if (patientMovement == null)
-            {
-                return NotFound();
-            }
 
-            return View(patientMovement);
+            return movement == null ? NotFound() : View(movement);
         }
 
-        // GET: PatientMovements/Create
-        public IActionResult Create()
+        // -------------------- CREATE (GET) ------------
+        public IActionResult Create(int? patientId)
         {
-            ViewData["PatientId"] = new SelectList(_context.Patients, "PatientId", "FullName");
+            var patients = _context.Patients
+                .Where(p => p.IsActive)
+                .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName })
+                .ToList();
+            ViewData["PatientId"] = new SelectList(patients, "PatientId", "FullName", patientId);
 
-            // ✅ Locations list for dropdowns
-            var locations = new List<string>
-        {
-            "General Ward",
-            "ICU",
-            "Emergency",
-            "Pediatrics",
-            "Radiology",
-            "Operating Theatre"
-        };
-            ViewBag.Locations = new SelectList(locations);
+            ViewBag.Locations = new SelectList(new[]
+            {
+                "General Ward","ICU","Emergency","Pediatrics","Radiology","Operating Theatre"
+            });
+
+            ViewBag.Ward = _context.Ward
+                .Select(w => new { w.WardId, w.Name })
+                .ToList();
 
             return View();
         }
 
-        // GET: PatientMovements/Edit/5
-        // GET: PatientMovements/Edit/5
+        // -------------------- CREATE (POST) -----------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(
+            [Bind("PatientMovementId,PatientId,FromLocation,ToLocation,MovedAt,ToLocationId,ToBedId")] PatientMovement patientMovement,
+            int? BedId)
+        {
+            // Remove navigation property from validation
+            ModelState.Remove("Patient");
+
+            // Custom validation: If moving to a ward, bed selection is required
+            if (patientMovement.ToLocationId.HasValue && !patientMovement.ToBedId.HasValue)
+            {
+                ModelState.AddModelError("ToBedId", "Please select a bed when moving to a ward.");
+            }
+
+            // Validate FromLocation and ToLocation are different
+            //if (!string.IsNullOrEmpty(patientMovement.FromLocation) &&
+            //    !string.IsNullOrEmpty(patientMovement.ToLocation) &&
+            //    patientMovement.FromLocation.Equals(patientMovement.ToLocation, StringComparison.OrdinalIgnoreCase))
+            //{
+            //    ModelState.AddModelError("ToLocation", "Destination must be different from the starting location.");
+            //}
+
+            // Validate movement date is not in the future
+            if (patientMovement.MovedAt > DateTime.Now)
+            {
+                ModelState.AddModelError("MovedAt", "Movement date cannot be in the future.");
+            }
+
+            // Check if bed is already occupied (if specified)
+            if (patientMovement.ToBedId.HasValue)
+            {
+                var bed = await _context.Beds.FindAsync(patientMovement.ToBedId.Value);
+                if (bed != null && bed.IsOccupied && bed.PatientId != patientMovement.PatientId)
+                {
+                    ModelState.AddModelError("ToBedId", "Selected bed is already occupied.");
+                }
+            }
+
+            if (ModelState.IsValid)
+            {
+                // Handle bed reassignment if moving to a new ward/bed
+                if (patientMovement.ToLocationId.HasValue && patientMovement.ToBedId.HasValue)
+                {
+                    // Free up current bed
+                    var currentBed = await _context.Beds.FirstOrDefaultAsync(b => b.PatientId == patientMovement.PatientId);
+                    if (currentBed != null)
+                    {
+                        currentBed.IsOccupied = false;
+                        currentBed.PatientId = null;
+                        _context.Update(currentBed);
+                    }
+
+                    // Assign new bed
+                    var newBed = await _context.Beds.FindAsync(patientMovement.ToBedId.Value);
+                    if (newBed != null)
+                    {
+                        newBed.IsOccupied = true;
+                        newBed.PatientId = patientMovement.PatientId;
+                        _context.Update(newBed);
+
+                        // Update patient's ward
+                        var patient = await _context.Patients.FindAsync(patientMovement.PatientId);
+                        if (patient != null)
+                        {
+                            patient.WardId = patientMovement.ToLocationId.Value;
+                            _context.Update(patient);
+                        }
+                    }
+                }
+
+                _context.PatientMovement.Add(patientMovement);
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Repopulate dropdowns if validation fails
+            LoadDropDowns(patientMovement.PatientId, patientMovement.ToLocationId, patientMovement.ToBedId);
+            return View(patientMovement);
+        }
+
+        // -------------------- EDIT (GET) --------------
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
 
-            var patientMovement = await _context.PatientMovement.FindAsync(id);
-            if (patientMovement == null) return NotFound();
+            var movement = await _context.PatientMovement.FindAsync(id);
+            if (movement == null) return NotFound();
 
-            // Populate patients
-            ViewData["PatientId"] = new SelectList(
-                _context.Patients, "PatientId", "FullName", patientMovement.PatientId);
-
-            
-            var locations = new List<string>
-            {
-                        "General Ward",
-                        "ICU",
-                        "Emergency",
-                        "Pediatrics",
-                        "Radiology",
-                        "Operating Theatre"
-            };
-
-            ViewBag.Locations = new SelectList(locations);
-
-            return View(patientMovement);
+            LoadDropDowns(movement.PatientId, movement.ToLocationId, movement.ToBedId);
+            return View(movement);
         }
 
-
-        // POST: PatientMovements/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // -------------------- EDIT (POST) -------------
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("PatientMovementId,PatientId,FromLocation,ToLocation,MovedAt")]
-    PatientMovement patientMovement)
+            [Bind("PatientMovementId,PatientId,FromLocation,ToLocation,MovedAt,ToLocationId,ToBedId")]
+            PatientMovement movement)
         {
-            // Safety check – make sure the URL id matches the model id
-            if (id != patientMovement.PatientMovementId)
+            if (id != movement.PatientMovementId) return NotFound();
+
+            // Remove navigation property from validation
+            ModelState.Remove("Patient");
+
+            // Custom validations
+            if (movement.ToLocationId.HasValue && !movement.ToBedId.HasValue)
             {
-                return NotFound();
+                ModelState.AddModelError("ToBedId", "Please select a bed for the chosen ward.");
+            }
+
+            //if (!string.IsNullOrEmpty(movement.FromLocation) &&
+            //    !string.IsNullOrEmpty(movement.ToLocation) &&
+            //    movement.FromLocation.Equals(movement.ToLocation, StringComparison.OrdinalIgnoreCase))
+            //{
+            //    ModelState.AddModelError("ToLocation", "Destination must be different from the starting location.");
+            //}
+
+            if (movement.MovedAt > DateTime.Now)
+            {
+                ModelState.AddModelError("MovedAt", "Movement date cannot be in the future.");
             }
 
             if (ModelState.IsValid)
             {
                 try
                 {
-                    // Attach and mark as modified so EF updates only the supplied fields
-                    _context.Attach(patientMovement);
-                    _context.Entry(patientMovement).State = EntityState.Modified;
+                    // Bed reassignment only if ward/bed specified
+                    if (movement.ToLocationId.HasValue && movement.ToBedId.HasValue)
+                    {
+                        var currentBed = await _context.Beds.FirstOrDefaultAsync(b => b.PatientId == movement.PatientId);
+                        if (currentBed != null)
+                        {
+                            currentBed.IsOccupied = false;
+                            currentBed.PatientId = null;
+                        }
 
+                        var newBed = await _context.Beds.FindAsync(movement.ToBedId);
+                        if (newBed != null)
+                        {
+                            newBed.IsOccupied = true;
+                            newBed.PatientId = movement.PatientId;
+                        }
+
+                        // Update patient's ward
+                        var patient = await _context.Patients.FindAsync(movement.PatientId);
+                        if (patient != null)
+                        {
+                            patient.WardId = movement.ToLocationId.Value;
+                            _context.Update(patient);
+                        }
+                    }
+
+                    _context.Update(movement);
                     await _context.SaveChangesAsync();
                     return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!PatientMovementExists(patientMovement.PatientMovementId))
-                    {
+                    if (!PatientMovementExists(movement.PatientMovementId))
                         return NotFound();
-                    }
                     else
-                    {
-                        throw; 
-                    }
+                        throw;
                 }
             }
 
-            // If validation fails, repopulate the drop-down with full patient names
-            ViewData["PatientId"] = new SelectList(
-                _context.Patients,
-                "PatientId",
-                "FullName",           
-                patientMovement.PatientId
-            );
-
-            return View(patientMovement);
-        }
-        // POST: PatientMovements/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PatientMovementId,PatientId,FromLocation,ToLocation,MovedAt")]
-                                        PatientMovement patientMovement)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Add(patientMovement);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-
-            // repopulate on validation error
-            ViewData["PatientId"] = new SelectList(_context.Patients, "PatientId", "FullName", patientMovement.PatientId);
-            ViewBag.Locations = new SelectList(new[]
-            {
-        "General Ward","ICU","Emergency","Pediatrics","Radiology","Operating Theatre"
-    });
-
-            return View(patientMovement);
+            LoadDropDowns(movement.PatientId, movement.ToLocationId, movement.ToBedId);
+            return View(movement);
         }
 
-
-        // GET: PatientMovements/Delete/5
+        // -------------------- DELETE ------------------
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var patientMovement = await _context.PatientMovement
+            var movement = await _context.PatientMovement
                 .Include(p => p.Patient)
                 .FirstOrDefaultAsync(m => m.PatientMovementId == id);
-            if (patientMovement == null)
-            {
-                return NotFound();
-            }
 
-            return View(patientMovement);
+            return movement == null ? NotFound() : View(movement);
         }
 
-        // POST: PatientMovements/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var patientMovement = await _context.PatientMovement.FindAsync(id);
-            if (patientMovement != null)
+            var movement = await _context.PatientMovement.FindAsync(id);
+            if (movement != null)
             {
-                _context.PatientMovement.Remove(patientMovement);
+                _context.PatientMovement.Remove(movement);
+                await _context.SaveChangesAsync();
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpGet]
+        public IActionResult GetBedsByWard(int wardId)
+        {
+            var beds = _context.Beds
+                .Where(b => b.WardId == wardId && !b.IsOccupied)
+                .Select(b => new { b.BedId, b.Name })
+                .ToList();
+
+            return Json(beds);
+        }
+
+        // -------------------- Helpers -----------------
         private bool PatientMovementExists(int id)
         {
             return _context.PatientMovement.Any(e => e.PatientMovementId == id);
+        }
+
+        /// <summary>
+        /// Centralized dropdown loader to avoid repetition
+        /// </summary>
+        private void LoadDropDowns(int? selectedPatient, int? selectedWard, int? selectedBed)
+        {
+            var patients = _context.Patients
+                .Where(p => p.IsActive)
+                .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName })
+                .ToList();
+            ViewData["PatientId"] = new SelectList(patients, "PatientId", "FullName", selectedPatient);
+
+            var locations = new List<string>
+            {
+                "General Ward","ICU","Emergency","Pediatrics","Radiology","Operating Theatre"
+            };
+            ViewBag.Locations = new SelectList(locations);
+
+            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name", selectedWard);
+
+            var beds = selectedWard.HasValue
+                ? _context.Beds
+                    .Where(b => b.WardId == selectedWard && !b.IsOccupied)
+                    .Select(b => new { b.BedId, b.Name })
+                    .ToList<object>()
+                : new List<object>();
+
+            ViewBag.Beds = new SelectList(beds, "BedId", "Name", selectedBed);
         }
     }
 }

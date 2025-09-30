@@ -3560,7 +3560,7 @@
       if (!this._element.getAttribute('aria-label') && !this._element.textContent.trim()) {
         this._element.setAttribute('aria-label', title);
       }
-      this._element.setAttribute('data-bs-original-title', title); // DO NOT USE IT. Is only for backwards compatibility
+      this._element.setAttribute('data-bs-original-title', title); // DO NOT USE IT. Is only for backWard compatibility
       this._element.removeAttribute('title');
     }
     _enter() {
@@ -3785,7 +3785,7 @@
   const SELECTOR_DROPDOWN_TOGGLE$1 = '.dropdown-toggle';
   const Default$1 = {
     offset: null,
-    // TODO: v6 @deprecated, keep it for backwards compatibility reasons
+    // TODO: v6 @deprecated, keep it for backWard compatibility reasons
     rootMargin: '0px 0px -25%',
     smoothScroll: false,
     target: null,
@@ -3793,7 +3793,7 @@
   };
   const DefaultType$1 = {
     offset: '(number|null)',
-    // TODO v6 @deprecated, keep it for backwards compatibility reasons
+    // TODO v6 @deprecated, keep it for backWard compatibility reasons
     rootMargin: 'string',
     smoothScroll: 'boolean',
     target: 'element',
@@ -3834,7 +3834,7 @@
 
     // Public
     refresh() {
-      this._initializeTargetsAndObservables();
+      this._initializeTargetsAnDateOfBirthservables();
       this._maybeEnableSmoothScroll();
       if (this._observer) {
         this._observer.disconnect();
@@ -3855,7 +3855,7 @@
       // TODO: on v6 target should be given explicitly & remove the {target: 'ss-target'} case
       config.target = getElement(config.target) || document.body;
 
-      // TODO: v6 Only for backwards compatibility reasons. Use rootMargin only
+      // TODO: v6 Only for backWard compatibility reasons. Use rootMargin only
       config.rootMargin = config.offset ? `${config.offset}px 0px -30%` : config.rootMargin;
       if (typeof config.threshold === 'string') {
         config.threshold = config.threshold.split(',').map(value => Number.parseFloat(value));
@@ -3930,7 +3930,7 @@
         }
       }
     }
-    _initializeTargetsAndObservables() {
+    _initializeTargetsAnDateOfBirthservables() {
       this._targetLinks = new Map();
       this._observableSections = new Map();
       const targetLinks = SelectorEngine.find(SELECTOR_TARGET_LINKS, this._config.target);
@@ -4307,7 +4307,7 @@
   const EVENT_SHOW = `show${EVENT_KEY}`;
   const EVENT_SHOWN = `shown${EVENT_KEY}`;
   const CLASS_NAME_FADE = 'fade';
-  const CLASS_NAME_HIDE = 'hide'; // @deprecated - kept here only for backwards compatibility
+  const CLASS_NAME_HIDE = 'hide'; // @deprecated - kept here only for backWard compatibility
   const CLASS_NAME_SHOW = 'show';
   const CLASS_NAME_SHOWING = 'showing';
   const DefaultType = {

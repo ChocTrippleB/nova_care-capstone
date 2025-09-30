@@ -6,7 +6,7 @@ namespace WebApplicationMVC.ViewModels.WardConsumables
     {
         public List<WardConsumableViewModel> Items { get; set; } = new();
         public IEnumerable<SelectListItem> AvailableConsumables { get; set; } = new List<SelectListItem>();
-        public IEnumerable<SelectListItem> AvailableWards { get; set; } = new List<SelectListItem>();
+        public IEnumerable<SelectListItem> AvailableWard { get; set; } = new List<SelectListItem>();
     }
 
 }

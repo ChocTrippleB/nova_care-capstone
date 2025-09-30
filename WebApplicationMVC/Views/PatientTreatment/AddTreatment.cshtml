@@ -1,8 +1,8 @@
 ﻿@model WebApplicationMVC.Models.Kananelo.TreatPatient
 @{
 	ViewData["Title"] = "Add Treatment";
-	var ListEmployees = ViewBag.Employee as List<SelectListItem>;
-	var ListPatients = ViewBag.Patient as List<SelectListItem>;
+	// var ListEmployees = ViewBag.Employee as List<SelectListItem>;
+	// var ListPatients = ViewBag.Patient as List<SelectListItem>;
 }
 <h1>Add Treatment</h1>
 <form class="form-box" asp-action="Addtreatment" method="post">
@@ -16,12 +16,8 @@
 
 	<div class="form-group col-md-6">
 		<label asp-for="PatienId">Patient</label>
-		<select asp-for="PatienId" class="form-control mb-2">
+		<select asp-for="PatienId" asp-items="ViewBag.Patient" class="form-control mb-2">
 			<option value="">--Select Patient--</option>
-			@foreach (var item in ListPatients)
-			{
-				<option value="@item.Value">@item.Text</option>
-			}
 			<span asp-validation-for="PatienId" class="text-danger"></span>
 		</select>
 	</div>

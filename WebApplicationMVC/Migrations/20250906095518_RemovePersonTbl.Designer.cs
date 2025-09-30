@@ -1343,7 +1343,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.ApplicationUser", "MovedBy")
-                        .WithMany("PatientMovements")
+                        .WithMany("PatientMovement")
                         .HasForeignKey("MovedById")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1608,7 +1608,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.Navigation("PatientInstructions");
 
-                    b.Navigation("PatientMovements");
+                    b.Navigation("PatientMovement");
 
                     b.Navigation("PatientVisits");
 

@@ -12,13 +12,12 @@
             <div class="card shadow-lg border-0 rounded-3">
                 <div class="card-header bg-primary text-white text-center rounded-top">
                     <h4 class="mb-0">
-                        <i class="fas fa-calendar-plus me-2"></i> Add Patient Schedule
+                        <i class="fas fa-calendar-plus me-2"></i> Add Patient Schedule 
                     </h4>
                 </div>
                 <div class="card-body p-4">
 
                     <form id="appointForm" asp-action="Create" method="post">
-                        <input type="hidden" asp-for="Id" />
                         <input type="hidden" asp-for="PatientId" />
 
                         <!-- Date -->

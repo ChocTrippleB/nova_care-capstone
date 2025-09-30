@@ -1,9 +1,9 @@
-﻿@model WebApplicationMVC.Models.Kananelo.MedicineSchedule
+﻿@model WebApplicationMVC.Models.ApplicationUser
 @{
     ViewData["Title"] = "View the Allowed Medical dispencement";
 }
 
-<h1>@Model.ApplicationUser.LastName 's Allowed Medicine Dispencement</h1>
+<h1>@Model.LastName 's Allowed Medicine Dispencement</h1>
 
 <br />
 
@@ -16,7 +16,7 @@
     <h2>Role: </h2>
     <p>@ViewBag.RoleName </p><!--Should be Role so have to map roles somehow and connect them to signed in person-->
     <h2>Names : </h2>
-    <p>@Model.ApplicationUser.LastName @Model.ApplicationUser.FirstName</p>
+    <p>@Model.LastName @Model.FirstName</p>
     <h2>Allowed Medicine Schedule: </h2>
     @if (ViewBag.RoleName == "NURSE")
     {

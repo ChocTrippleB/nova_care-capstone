@@ -2,17 +2,18 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using WebApplicationMVC.Models;
 
-namespace PatientManagmentSubsystem.Models
+namespace WebApplicationMVC.Models
 {
     public class MedicalHistory
     {
         [Key]
         public int HistoryId { get; set; }
 
-        [Required]
-        public int PatientId { get; set; }
+        
 
         [ForeignKey(nameof(PatientId))]
+        [Required]
+        public int PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
 
         

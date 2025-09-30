@@ -2,16 +2,16 @@
 @using Microsoft.AspNetCore.Mvc.Rendering
 
 <div class="container mt-4">
-    <h4>Assign Consumables to Wards</h4>
+    <h4>Assign Consumables to Ward</h4>
 
     <!-- Assignment Form -->
     <div class="card mb-4 p-3">
         <form id="assignForm" class="row g-3" method="post" asp-action="Create">
             <div class="col-md-3">
-                <label for="wardSelect" class="form-label">Select Ward</label>
-                <select id="wardSelect" name="WardId" class="form-select" required>
+                <label for="Wardelect" class="form-label">Select Ward</label>
+                <select id="Wardelect" name="WardId" class="form-select" required>
                     <option value="">Choose Ward</option>
-                    @foreach (var ward in Model.AvailableWards)
+                    @foreach (var ward in Model.AvailableWard)
                     {
                         <option value="@ward.Value">@ward.Text</option>
                     }

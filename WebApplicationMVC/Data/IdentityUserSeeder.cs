@@ -8,7 +8,7 @@ namespace WebApplicationMVC.Data
         // Adjust this to your policy (must satisfy your password rules)
         private const string DefaultPassword = "Test@1234";
         // Predefined dummy users for each role
-        private static readonly Dictionary<string, List<(string FirstName, string LastName, string Phone, DateTime DOB)>> RoleUsers =
+        private static readonly Dictionary<string, List<(string FirstName, string LastName, string Phone, DateTime DateOfBirth)>> RoleUsers =
         new()
         {
             ["Admin"] = new List<(string, string, string, DateTime)>
@@ -42,10 +42,10 @@ namespace WebApplicationMVC.Data
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             foreach (var role in RoleUsers.Keys)
             {
-                foreach (var (firstName, lastName, phone, dob) in RoleUsers[role])
+                foreach (var (firstName, lastName, phone, DateOfBirth) in RoleUsers[role])
                 {
                     var email = $"{firstName.ToLower()}.{lastName.ToLower()}@byteforge.com";
-                    await EnsureUserInRoleAsync(userManager, firstName, lastName, email, phone, dob, role, DefaultPassword);
+                    await EnsureUserInRoleAsync(userManager, firstName, lastName, email, phone, DateOfBirth, role, DefaultPassword);
                 }
             }
         }
@@ -55,7 +55,7 @@ namespace WebApplicationMVC.Data
         string lastName,
         string email,
         string phone,
-        DateTime dob,
+        DateTime DateOfBirth,
         string role,
         string password)
         {
@@ -73,7 +73,7 @@ namespace WebApplicationMVC.Data
                     FirstName = firstName,
                     LastName = lastName,
                     PhoneNumber = phone,
-                    DateOfBirth = dob, // Ensure this property exists in ApplicationUser
+                    DateOfBirth = DateOfBirth, // Ensure this property exists in ApplicationUser
                     IsActive = true,
                     CreatedOn = DateTime.UtcNow,
                     ModifiedOn = DateTime.UtcNow
