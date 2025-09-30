@@ -9,10 +9,11 @@ namespace WebApplicationMVC.Models
         [Key]
         public int HistoryId { get; set; }
 
-        [Required]
-        public int PatientId { get; set; }
+        
 
         [ForeignKey(nameof(PatientId))]
+        [Required]
+        public int PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
 
         
