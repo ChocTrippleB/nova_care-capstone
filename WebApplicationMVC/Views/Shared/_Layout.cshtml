@@ -162,21 +162,7 @@
                             <a class="nav-link" href="@Url.Action("Index", "StockTake")">Stock Take</a>
                         </li>
                     }
-                    <!-- Any authenticated user -->
-                    @if (isAdmin)
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="SecureMethod">
-                                Secure
-                            </a>
-                        </li>
-                    }
-                    <!-- Public -->
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="NonSecureMethod">
-                            Non Secure
-                        </a>
-                    </li>
+                    
                     <!-- Admin-only -->
                     @if (isAdmin)
                     {
