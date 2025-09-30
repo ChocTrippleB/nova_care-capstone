@@ -3,156 +3,184 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Models;
 
 namespace WebApplicationMVC.Controllers
 {
-    public class WardsController : Controller
+    public class WardController : Controller
     {
         private readonly AppDbContext _context;
 
-        public WardsController(AppDbContext context)
+        public WardController(AppDbContext context)
         {
             _context = context;
         }
 
-        // GET: Wards
+        // GET: Ward
         public async Task<IActionResult> Index()
         {
-            var wards = await _context.Ward
-            .Include(w => w.Beds)   // to so each ward’s Beds collection is loaded
-            .ToListAsync();
+            var Ward = await _context.Ward
+                .Include(w => w.Beds)   // Load related beds
+                .ToListAsync();
 
-            return View(wards);
+            return View(Ward);
         }
 
-        // GET: Wards/Details/5
+        // GET: Ward/Details/5
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var ward = await _context.Ward
                 .Include(w => w.Beds!)
                     .ThenInclude(b => b.Patient)
-                        //.ThenInclude(p => p.Doctor)
+                        .ThenInclude(p => p!.Doctor)
                 .FirstOrDefaultAsync(w => w.WardId == id);
-            if (ward == null)
-            {
-                return NotFound();
-            }
+
+            if (ward == null) return NotFound();
 
             return View(ward);
         }
 
-        // GET: Wards/Create
+        // GET: Ward/Create
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: Wards/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // POST: Ward/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("WardId,Name,TotalBeds,AvailableBeds")] Ward ward)
+        public async Task<IActionResult> Create([Bind("WardId,Name,TotalBeds")] Ward ward)
         {
+            if (ward == null) return BadRequest("Ward data is required.");
+
             if (ModelState.IsValid)
             {
+                // Set available beds = total beds initially
+                ward.AvailableBeds = ward.TotalBeds;
                 _context.Add(ward);
                 await _context.SaveChangesAsync();
+
+                // Auto-generate beds for the ward
+                for (int i = 1; i <= ward.TotalBeds; i++)
+                {
+                    var bed = new Bed
+                    {
+                        Name = $"{ward.Name}-Bed-{i}",
+                        WardId = ward.WardId,
+                        IsOccupied = false
+                    };
+                    _context.Beds.Add(bed);
+                }
+
+                await _context.SaveChangesAsync();
+
                 return RedirectToAction(nameof(Index));
             }
             return View(ward);
         }
 
-        // GET: Wards/Edit/5
+        // GET: Ward/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var ward = await _context.Ward.FindAsync(id);
-            if (ward == null)
-            {
-                return NotFound();
-            }
+            var ward = await _context.Ward
+                .Include(w => w.Beds)
+                .FirstOrDefaultAsync(w => w.WardId == id);
+
+            if (ward == null) return NotFound();
+
             return View(ward);
         }
 
-        // POST: Wards/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // POST: Ward/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("WardId,Name,TotalBeds,AvailableBeds")] Ward ward)
+        public async Task<IActionResult> Edit(int id, [Bind("WardId,Name,TotalBeds")] Ward ward)
         {
-            if (id != ward.WardId)
-            {
-                return NotFound();
-            }
+            if (ward == null) return BadRequest("Ward data is required.");
+            if (id != ward.WardId) return NotFound();
 
             if (ModelState.IsValid)
             {
                 try
                 {
-                    _context.Update(ward);
+                    var existingWard = await _context.Ward
+                        .Include(w => w.Beds)
+                        .FirstOrDefaultAsync(w => w.WardId == id);
+
+                    if (existingWard == null) return NotFound();
+
+                    // Update ward name
+                    existingWard.Name = ward.Name;
+
+                    // If TotalBeds increased, generate new beds
+                    if (ward.TotalBeds > existingWard.TotalBeds)
+                    {
+                        int newBeds = ward.TotalBeds - existingWard.TotalBeds;
+                        for (int i = 1; i <= newBeds; i++)
+                        {
+                            var bed = new Bed
+                            {
+                                Name = $"{existingWard.Name}-Bed-{existingWard.TotalBeds + i}",
+                                WardId = existingWard.WardId,
+                                IsOccupied = false
+                            };
+                            _context.Beds.Add(bed);
+                        }
+                    }
+
+                    // Update total/available beds
+                    existingWard.TotalBeds = ward.TotalBeds;
+                    existingWard.AvailableBeds = existingWard.Beds.Count(b => !b.IsOccupied);
+
+                    _context.Update(existingWard);
                     await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
                     if (!WardExists(ward.WardId))
-                    {
                         return NotFound();
-                    }
                     else
-                    {
                         throw;
-                    }
                 }
                 return RedirectToAction(nameof(Index));
             }
             return View(ward);
         }
 
-        // GET: Wards/Delete/5
+        // GET: Ward/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var ward = await _context.Ward
-                .FirstOrDefaultAsync(m => m.WardId == id);
-            if (ward == null)
-            {
-                return NotFound();
-            }
+            var ward = await _context.Ward.FirstOrDefaultAsync(m => m.WardId == id);
+            if (ward == null) return NotFound();
 
             return View(ward);
         }
 
-        // POST: Wards/Delete/5
+        // POST: Ward/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var ward = await _context.Ward.FindAsync(id);
+            var ward = await _context.Ward
+                .Include(w => w.Beds)
+                .FirstOrDefaultAsync(w => w.WardId == id);
+
             if (ward != null)
             {
+                // Remove beds linked to the ward first
+                _context.Beds.RemoveRange(ward.Beds);
                 _context.Ward.Remove(ward);
+                await _context.SaveChangesAsync();
             }
 
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 

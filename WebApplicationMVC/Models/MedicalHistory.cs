@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using WebApplicationMVC.Models;
 
-namespace PatientManagmentSubsystem.Models
+namespace WebApplicationMVC.Models
 {
     public class MedicalHistory
     {

@@ -96,7 +96,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
                 .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
                 , "Id", "FullName");
 
-            ViewBag.Wards = new SelectList(app.Ward.ToList(), "WardId", "Name");
+            ViewBag.Ward = new SelectList(app.Ward.ToList(), "WardId", "Name");
 			return View();
 		}
 		[HttpPost]

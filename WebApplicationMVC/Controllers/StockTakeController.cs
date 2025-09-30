@@ -1,7 +1,7 @@
 ﻿                                                                                                                                                                                                                                                        using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
-using WebApplicationMVC.ViewModels.WardStockTake;
+using WebApplicationMVC.ViewModels.WardtockTake;
 using System.Linq;
 
 namespace WebApplicationMVC.Controllers
@@ -18,15 +18,15 @@ namespace WebApplicationMVC.Controllers
         // GET: StockTake
         public IActionResult Index()
         {
-            // Get wards
-            var wards = _context.Ward.ToList();
+            // Get Ward
+            var Ward = _context.Ward.ToList();
 
             // Get ward consumables with consumable info
             var wardConsumables = _context.WardConsumable
                 .Include(wc => wc.Consumable)
                 .ToList();
 
-            ViewBag.Wards = wards;
+            ViewBag.Ward = Ward;
 
             // Flatten for JS: simple list for data- attributes
             ViewBag.WardConsumables = wardConsumables.Select(wc => new
@@ -38,13 +38,13 @@ namespace WebApplicationMVC.Controllers
                 wc.ReorderLevel
             }).ToList();
 
-            return View(new WardStockTakeViewModel());
+            return View(new WardtockTakeViewModel());
         }
 
         // POST: StockTake/SubmitStockTake
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult SubmitStockTake(WardStockTakeViewModel vm)
+        public IActionResult SubmitStockTake(WardtockTakeViewModel vm)
         {
             if (vm.Items != null && vm.Items.Any())
             {
