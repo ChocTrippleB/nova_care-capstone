@@ -200,11 +200,11 @@ namespace WebApplicationMVC.Data
 				.HasForeignKey(a => a.EmployeeID)
 				.OnDelete(DeleteBehavior.Restrict);
 			////Test Roles
-			modelBuilder.Entity<PatientVitals>()
-				.HasOne(r => r.Role)
-				.WithMany(s => s.PatientVitals)
-				.HasForeignKey(r => r.RoleId)
-				.OnDelete(DeleteBehavior.Restrict);
+			//modelBuilder.Entity<PatientVitals>()
+			//	.HasOne(r => r.Role)
+			//	.WithMany(s => s.PatientVitals)
+			//	.HasForeignKey(r => r.RoleId)
+			//	.OnDelete(DeleteBehavior.Restrict);
 
 			//Treat Patient
 			modelBuilder.Entity<TreatPatient>()
