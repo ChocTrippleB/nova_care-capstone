@@ -54,10 +54,16 @@ namespace WebApplicationMVC.Controllers.Kananelo
 				new { Value = "false", Text = "Non-Emergency" }
 			}, "Value", "Text", Emergency.HasValue ? Emergency.Value.ToString().ToLower() : ""
 			);
+
 			ViewBag.emergency = emergencyvalues;
-			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientID);
-			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeID);
-			ViewBag.ward = new SelectList(app.Ward, "WardId", "Name", wardId);
+
+            var patients = await app.Patients.ToListAsync();
+            if (patients == null) { return NotFound("The patients are not retrived"); }
+            var employee = await app.Users.ToListAsync();
+            if (employee == null) { return NotFound("The users are not retrived"); }
+            ViewBag.patients = new SelectList(patients, "Id", "LastName", patientID);
+            ViewBag.employees = new SelectList(employee, "Id", "LastName", employeeID);
+            ViewBag.ward = new SelectList(app.Ward, "WardId", "Name", wardId);
 			//var data = await app.Notifications.Include(e => e.Employee).Include(p => p.Patient)
 			//	.Include(w => w.Ward)
 			//	.OrderByDescending(c=> c.CreatedAt).ToListAsync();

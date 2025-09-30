@@ -39,8 +39,13 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 data = data.Where(m => m.WardMedication.Medication.Name == medication);
             }
-            ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientId);
-            ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeId);
+            var patients = await app.Patients.ToListAsync();
+            if (patients == null) { return NotFound("The patients are not retrived"); }
+            var employee = await app.Users.ToListAsync();
+            if (employee == null) { return NotFound("The users are not retrived"); }
+            ViewBag.patients = new SelectList(patients, "Id", "LastName", patientId);
+            ViewBag.employees = new SelectList(employee, "Id", "LastName", employeeId);
+
             ViewBag.medications = new SelectList(app.Medication, "Id", "Name", medication);
             //role names
             var user = await userManager.GetUserAsync(User);

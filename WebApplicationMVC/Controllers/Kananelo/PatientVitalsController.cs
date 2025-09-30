@@ -48,9 +48,13 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			{
 				data = data.Where(t=> t.Temperature == temperature);
 			}
+            var patients = await app.Patients.ToListAsync();
+            if(patients== null) {return NotFound("The patients are not retrived");}
+            var employee = await app.Users.ToListAsync();
+            if (employee== null) {return NotFound("The users are not retrived");}
+			ViewBag.patients = new SelectList(patients, "Id", "LastName", patientid);
+			ViewBag.employees = new SelectList(employee, "Id", "LastName", employeeid);
 
-			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientid);
-			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeid);
             var user = await userManager.GetUserAsync(User);
             if (user == null)
             {
