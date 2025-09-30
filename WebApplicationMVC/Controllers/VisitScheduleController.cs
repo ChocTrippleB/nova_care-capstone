@@ -122,31 +122,17 @@ namespace WebApplicationMVC.Controllers
 				ModelState.AddModelError("", "You must be logged in.");
 				return View(schedule);
 			}
-			//// Convert string user.Id to Guid for DoctorId assignment
-			//if (Guid.TryParse(user.Id, out Guid doctorGuid))
-			//{
-   //             // Replace this block in the Create(VisitSchedule schedule) POST method:
-
-   //             // if (Guid.TryParse(user.Id, out Guid doctorGuid))
-   //             // {
-   //             //     schedule.DoctorId = doctorGuid;
-   //             // }
-   //             // else
-   //             // {
-   //             //     ModelState.AddModelError("", "Invalid user ID format.");
-   //             //     return View(schedule);
-   //             // }
-
-   //             // With this:
-   //             schedule.DoctorId = user.Id;
-			//	//schedule.DoctorId = doctorGuid;
-			//}
+			//Convert string user.Id to Guid for DoctorId assignment
+			if (Guid.TryParse(user.Id.ToString(), out Guid doctorGuid))
+			{
+				schedule.DoctorId = doctorGuid;
+			}
 			else
 			{
 				ModelState.AddModelError("", "Invalid user ID format.");
 				return View(schedule);
 			}
-			ModelState.Remove("DoctorId"); // remove required check from binder, since we’re setting it manually
+			//ModelState.Remove("DoctorId"); // remove required check from binder, since we’re setting it manually
 			try
 			{
 				_context.Add(schedule);

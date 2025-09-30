@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using WebApplicationMVC.Models;
 
 namespace WebApplicationMVC.Models;
 
 public partial class VisitSchedule
 {
+    [Key]
     public int Id { get; set; }
 
     public int PatientId { get; set; }
