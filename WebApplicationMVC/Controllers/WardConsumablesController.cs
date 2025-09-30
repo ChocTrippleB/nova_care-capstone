@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
-using WebApplicationMVC.Migrations;
 using WebApplicationMVC.Models;
 using WebApplicationMVC.ViewModels.StockAlert;
 using WebApplicationMVC.ViewModels.WardConsumables;
@@ -30,7 +29,7 @@ namespace WebApplicationMVC.Controllers
                     ConsumableId = wc.ConsumableId,
                     ConsumableName = wc.Consumable.Name,
                     WardId = wc.WardId,
-                    WardName = wc.Ward.Name,
+                    WardName = wc.Ward.Name ?? string.Empty,
                     Quantity = wc.Quantity,
                     ReorderLevel = wc.ReorderLevel,
                     LastUpdated = wc.LastUpdated
@@ -184,7 +183,7 @@ namespace WebApplicationMVC.Controllers
             {
                 Id = wc.Id,
                 ConsumableName = wc.Consumable.Name,
-                WardName = wc.Ward.Name,
+                WardName = wc.Ward.Name ?? string.Empty,
                 Quantity = wc.Quantity,
                 ReorderLevel = wc.ReorderLevel,
                 LastUpdated = wc.LastUpdated

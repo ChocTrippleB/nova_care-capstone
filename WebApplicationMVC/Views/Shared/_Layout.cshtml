@@ -4,7 +4,7 @@
     bool isAdmin = User?.IsInRole("Admin") ?? false;
     bool isManager = User?.IsInRole("Manager") ?? false;
     bool isDoctor = User?.IsInRole("Doctor") ?? false;
-    bool isPatient = User?.IsInRole("Patients") ?? false;
+    bool isPatient = User?.IsInRole("Patient") ?? false;
     bool isStock = User?.IsInRole("Stock") ?? false;
     bool isNurse = User?.IsInRole("Nurse") ?? false;
     bool isStaff = isAdmin || isManager; // Admin OR Manager
@@ -162,21 +162,7 @@
                             <a class="nav-link" href="@Url.Action("Index", "StockTake")">Stock Take</a>
                         </li>
                     }
-                    <!-- Any authenticated user -->
-                    @if (isAdmin)
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="SecureMethod">
-                                Secure
-                            </a>
-                        </li>
-                    }
-                    <!-- Public -->
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="NonSecureMethod">
-                            Non Secure
-                        </a>
-                    </li>
+                    
                     <!-- Admin-only -->
                     @if (isAdmin)
                     {

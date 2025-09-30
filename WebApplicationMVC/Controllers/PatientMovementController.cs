@@ -71,7 +71,7 @@ namespace WebApplicationMVC.Controllers
             ModelState.Remove("Patient");
 
             // Custom validation: If moving to a ward, bed selection is required
-            if (patientMovement.ToLocationId.HasValue && !patientMovement.ToBedId.HasValue)
+            if (patientMovement.ToWardId.HasValue && !patientMovement.ToBedId.HasValue)
             {
                 ModelState.AddModelError("ToBedId", "Please select a bed when moving to a ward.");
             }
@@ -103,7 +103,7 @@ namespace WebApplicationMVC.Controllers
             if (ModelState.IsValid)
             {
                 // Handle bed reassignment if moving to a new ward/bed
-                if (patientMovement.ToLocationId.HasValue && patientMovement.ToBedId.HasValue)
+                if (patientMovement.ToWardId.HasValue && patientMovement.ToBedId.HasValue)
                 {
                     // Free up current bed
                     var currentBed = await _context.Beds.FirstOrDefaultAsync(b => b.PatientId == patientMovement.PatientId);
@@ -126,7 +126,7 @@ namespace WebApplicationMVC.Controllers
                         var patient = await _context.Patients.FindAsync(patientMovement.PatientId);
                         if (patient != null)
                         {
-                            patient.WardId = patientMovement.ToLocationId.Value;
+                            patient.WardId = patientMovement.ToWardId.Value;
                             _context.Update(patient);
                         }
                     }
@@ -139,7 +139,7 @@ namespace WebApplicationMVC.Controllers
             }
 
             // Repopulate dropdowns if validation fails
-            LoadDropDowns(patientMovement.PatientId, patientMovement.ToLocationId, patientMovement.ToBedId);
+            LoadDropDowns(patientMovement.PatientId, patientMovement.ToWardId, patientMovement.ToBedId);
             return View(patientMovement);
         }
 
@@ -151,7 +151,7 @@ namespace WebApplicationMVC.Controllers
             var movement = await _context.PatientMovement.FindAsync(id);
             if (movement == null) return NotFound();
 
-            LoadDropDowns(movement.PatientId, movement.ToLocationId, movement.ToBedId);
+            LoadDropDowns(movement.PatientId, movement.ToWardId, movement.ToBedId);
             return View(movement);
         }
 
@@ -169,7 +169,7 @@ namespace WebApplicationMVC.Controllers
             ModelState.Remove("Patient");
 
             // Custom validations
-            if (movement.ToLocationId.HasValue && !movement.ToBedId.HasValue)
+            if (movement.ToWardId.HasValue && !movement.ToBedId.HasValue)
             {
                 ModelState.AddModelError("ToBedId", "Please select a bed for the chosen ward.");
             }
@@ -191,7 +191,7 @@ namespace WebApplicationMVC.Controllers
                 try
                 {
                     // Bed reassignment only if ward/bed specified
-                    if (movement.ToLocationId.HasValue && movement.ToBedId.HasValue)
+                    if (movement.ToWardId.HasValue && movement.ToBedId.HasValue)
                     {
                         var currentBed = await _context.Beds.FirstOrDefaultAsync(b => b.PatientId == movement.PatientId);
                         if (currentBed != null)
@@ -211,7 +211,7 @@ namespace WebApplicationMVC.Controllers
                         var patient = await _context.Patients.FindAsync(movement.PatientId);
                         if (patient != null)
                         {
-                            patient.WardId = movement.ToLocationId.Value;
+                            patient.WardId = movement.ToWardId.Value;
                             _context.Update(patient);
                         }
                     }
@@ -229,7 +229,7 @@ namespace WebApplicationMVC.Controllers
                 }
             }
 
-            LoadDropDowns(movement.PatientId, movement.ToLocationId, movement.ToBedId);
+            LoadDropDowns(movement.PatientId, movement.ToWardId, movement.ToBedId);
             return View(movement);
         }
 

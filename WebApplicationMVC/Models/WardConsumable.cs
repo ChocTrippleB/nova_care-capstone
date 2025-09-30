@@ -19,8 +19,7 @@ namespace WebApplicationMVC.Models
 
 
         public ICollection<StockAlert> StockAlerts { get; set; } = new List<StockAlert>();
-        public ICollection<StockRequest> StockRequests { get; set; } = new List<StockRequest>();
-        public ICollection<StockTake> StockItems { get; set; } = new List<StockTake>();
+        public ICollection<StockTake> StockTake { get; set; } = new List<StockTake>();
         public ICollection<StockRequestItem> StockRequestItems { get; set; } = new List<StockRequestItem>();
         public ICollection<PrescriptionItem> PrescriptionItems { get; set; } = new List<PrescriptionItem>();
     }

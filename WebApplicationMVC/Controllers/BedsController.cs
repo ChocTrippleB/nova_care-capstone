@@ -21,7 +21,7 @@ namespace WebApplicationMVC.Controllers
             var beds = await _context.Beds
                 .Include(b => b.Ward)
                 .Include(b => b.Patient)
-                .OrderBy(b => b.Ward.Name)
+                .OrderBy(b => b.Ward.Name ?? string.Empty)
                 .ThenBy(b => b.Name)
                 .ToListAsync();
 

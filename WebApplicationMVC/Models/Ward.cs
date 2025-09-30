@@ -18,7 +18,7 @@ namespace WebApplicationMVC.Models
         [Display(Name = "Available Beds")]
         public int AvailableBeds { get; set; }
 
-        public ICollection<Bed> Beds { get; set; } = new List<Bed>();
+        public ICollection<Bed>? Beds { get; set; }
 
         public ICollection<Patient> Patients { get; set; } = new List<Patient>();
         

@@ -16,17 +16,21 @@ namespace WebApplicationMVC.Models
 
         [Required(ErrorMessage = "Please select a starting location.")]
         [StringLength(100)]
-        [Display(Name = "From Location")]
-        public int FromLocationId { get; set; }
-        public virtual Ward? FromLocation { get; set; } = null!;
+        public string FromLocation { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Please select a destination.")]
         [StringLength(100)]
-        [Display(Name = "To Location")]
-        public int? ToLocationId { get; set; }
-        public virtual Ward? ToLocation { get; set; }
+        public string ToLocation { get; set; } = string.Empty;
 
 
+        public int? FromWardId { get; set; }
+        [ForeignKey(nameof(FromWardId))]
+        public Ward? FromWard { get; set; }
+
+        public int? ToWardId { get; set; }
+        [ForeignKey(nameof(ToWardId))]
+        public Ward? ToWard { get; set; }
+        
         public int? ToBedId { get; set; }
         [ForeignKey(nameof(ToBedId))]
         public Bed? ToBed { get; set; }

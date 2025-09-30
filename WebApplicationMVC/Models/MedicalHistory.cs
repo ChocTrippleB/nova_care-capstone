@@ -9,8 +9,6 @@ namespace WebApplicationMVC.Models
         [Key]
         public int HistoryId { get; set; }
 
-        
-
         [ForeignKey(nameof(PatientId))]
         [Required]
         public int PatientId { get; set; }

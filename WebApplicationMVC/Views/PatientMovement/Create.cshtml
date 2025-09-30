@@ -47,15 +47,15 @@
             <div class="row">
                 <!-- Ward Selection -->
                 <div class="col-md-6 mb-3">
-                    <label asp-for="ToLocationId" class="form-label">Transfer to Ward</label>
-                    <select asp-for="ToLocationId" class="form-select" id="wardSelect">
+                    <label asp-for="ToWardId" class="form-label">Transfer to Ward</label>
+                    <select asp-for="ToWardId" class="form-select" id="wardSelect">
                         <option value="">-- No Ward Change --</option>
                         @foreach (var ward in ViewBag.Wards)
                         {
                             <option value="@ward.WardId">@ward.Name</option>
                         }
                     </select>
-                    <span asp-validation-for="ToLocationId" class="text-danger"></span>
+                    <span asp-validation-for="ToWardId" class="text-danger"></span>
                 </div>
 
                 <!-- Bed Selection -->

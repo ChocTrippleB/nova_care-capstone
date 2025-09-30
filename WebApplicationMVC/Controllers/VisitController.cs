@@ -65,7 +65,7 @@ namespace WebApplicationMVC.Controllers
 
 			return View(vm);
 		}
-		public async Task<IActionResult> CreateVisit(int patientId)
+		public async Task<IActionResult> Create(int patientId)
 		{
 			var patient = await _context.Patients.FindAsync(patientId);
 			if (patient == null) return NotFound();
@@ -83,7 +83,7 @@ namespace WebApplicationMVC.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> CreateVisit(PatientVisitViewModel model)
+		public async Task<IActionResult> Create(PatientVisitViewModel model)
 		{
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
@@ -91,7 +91,8 @@ namespace WebApplicationMVC.Controllers
 				ModelState.AddModelError("", "You must be logged in.");
 				return View(model);
 			}
-
+			
+			
 			if (!ModelState.IsValid)
 			{
 				return View(model);
@@ -100,7 +101,9 @@ namespace WebApplicationMVC.Controllers
 			var visit = new PatientVisit
 			{
 				PatientId = model.PatientId,
-				DoctorId = GetCurrentDoctorId(),  //Guid.Parse(users.Id), // Automatically assign logged-in doctor
+				DoctorId = GetCurrentDoctorId(),//Guid.Parse(users.Id), // Automatically assign logged-in doctor
+		         //DoctorId = Guid.Parse(user.Id),
+
 				VisitDate = model.VisitDate,
 				VisitType = model.VisitType,
 				Notes = model.Notes,

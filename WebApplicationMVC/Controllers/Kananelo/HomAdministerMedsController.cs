@@ -1,5 +1,4 @@
 ﻿using WebApplicationMVC.Data;
-using WebApplicationMVC.Migrations;
 using WebApplicationMVC.Models.Kananelo;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

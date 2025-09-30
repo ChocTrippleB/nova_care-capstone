@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Models;
-using WebApplicationMVC.Models;
 using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Data
@@ -18,7 +17,6 @@ namespace WebApplicationMVC.Data
         public DbSet<Patient> Patients { get; set; }
         public DbSet<Ward> Ward { get; set; }
         public DbSet<WardConsumable> WardConsumable { get; set; }
-        public DbSet<Admission> Admission { get; set; }
         public DbSet<Bed> Beds { get; set; }
         public DbSet<StockAlert> StockAlerts { get; set; }
 

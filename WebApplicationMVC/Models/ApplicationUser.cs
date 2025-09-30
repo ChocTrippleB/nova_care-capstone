@@ -9,7 +9,12 @@ namespace WebApplicationMVC.Models
     public class ApplicationUser : IdentityUser<Guid>
     {
         // Extended properties
-        public string FirstName { get; set; } = null!;
+        [Required, StringLength(50, ErrorMessage = "First Name cannot exceed 50 characters")]
+        [Display(Name = "First Name")]
+        public string? FirstName { get; set; }
+
+        [StringLength(50, ErrorMessage = "Last Name cannot exceed 50 characters")]
+        [Display(Name = "Last Name")]
         public string? LastName { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public DateTime? LastLogin { get; set; }
@@ -24,6 +29,9 @@ namespace WebApplicationMVC.Models
 
         // Navigation property for one-to-many relationsip
         public virtual List<Address>? Addresses { get; set; }
+
+        // Angie
+        public ICollection<Patient>? Patients { get; set; }
 
         public ICollection<Prescription> Prescriptions { get; set; } = new List<Prescription>();
         public ICollection<StockTransaction> StockTransactions { get; set; } = new List<StockTransaction>();

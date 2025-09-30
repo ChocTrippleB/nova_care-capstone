@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace WebApplicationMVC.Migrations
 {
     /// <inheritdoc />
-    public partial class ReplaceEmployyewithAppUserIdentiy : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -23,7 +23,7 @@ namespace WebApplicationMVC.Migrations
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     UnitOfMeasure = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -39,33 +39,12 @@ namespace WebApplicationMVC.Migrations
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     DosageForm = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Strength = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Strength = table.Column<int>(type: "int", nullable: true),
                     IsDiscontinued = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Medication", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Person",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Gender = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    NationalId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ContactNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Person", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -87,16 +66,77 @@ namespace WebApplicationMVC.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    FirstName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    LastName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    LastLogin = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Specialty = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Ward",
                 columns: table => new
                 {
                     WardId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    TotalBeds = table.Column<int>(type: "int", nullable: false),
+                    AvailableBeds = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Ward", x => x.WardId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CalenderNotifications",
+                columns: table => new
+                {
+                    CalenderNotificationId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    EventTitle = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    Time = table.Column<TimeOnly>(type: "time", nullable: false),
+                    EventType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Priority = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Location = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Roles = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CalenderNotifications", x => x.CalenderNotificationId);
+                    table.ForeignKey(
+                        name: "FK_CalenderNotifications_Roles_Roles",
+                        column: x => x.Roles,
+                        principalTable: "Roles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -116,388 +156,6 @@ namespace WebApplicationMVC.Migrations
                         name: "FK_RoleClaims_Roles_RoleId",
                         column: x => x.RoleId,
                         principalTable: "Roles",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Patient",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PersonId = table.Column<int>(type: "int", nullable: false),
-                    WardId = table.Column<int>(type: "int", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Patient", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Patient_Person_PersonId",
-                        column: x => x.PersonId,
-                        principalTable: "Person",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Patient_Ward_WardId",
-                        column: x => x.WardId,
-                        principalTable: "Ward",
-                        principalColumn: "WardId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Users",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    LastName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    LastLogin = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    WardId = table.Column<int>(type: "int", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
-                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Users", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Users_Ward_WardId",
-                        column: x => x.WardId,
-                        principalTable: "Ward",
-                        principalColumn: "WardId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "WardConsumable",
-                columns: table => new
-                {
-                    ConsumableId = table.Column<int>(type: "int", nullable: false),
-                    WardId = table.Column<int>(type: "int", nullable: false),
-                    Id = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
-                    ReorderLevel = table.Column<int>(type: "int", nullable: false),
-                    LastUpdated = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_WardConsumable", x => new { x.WardId, x.ConsumableId });
-                    table.ForeignKey(
-                        name: "FK_WardConsumable_Consumable_ConsumableId",
-                        column: x => x.ConsumableId,
-                        principalTable: "Consumable",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_WardConsumable_Ward_WardId",
-                        column: x => x.WardId,
-                        principalTable: "Ward",
-                        principalColumn: "WardId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Bed",
-                columns: table => new
-                {
-                    BedId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    WardId = table.Column<int>(type: "int", nullable: false),
-                    IsOccupied = table.Column<bool>(type: "bit", nullable: false),
-                    PatientId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Bed", x => x.BedId);
-                    table.ForeignKey(
-                        name: "FK_Bed_Patient_PatientId",
-                        column: x => x.PatientId,
-                        principalTable: "Patient",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Bed_Ward_WardId",
-                        column: x => x.WardId,
-                        principalTable: "Ward",
-                        principalColumn: "WardId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Addresses",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Street = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    City = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    State = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PostalCode = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Country = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Addresses", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Addresses_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DischargeInstruction",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PatientId = table.Column<int>(type: "int", nullable: false),
-                    DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    DischargeDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    DiagnosisSummary = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Instructions = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    FollowUpDate = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DischargeInstruction", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_DischargeInstruction_Patient_PatientId",
-                        column: x => x.PatientId,
-                        principalTable: "Patient",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_DischargeInstruction_Users_DoctorId",
-                        column: x => x.DoctorId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "MedicationTime",
-                columns: table => new
-                {
-                    TimeID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    EmployeeID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    PatientID = table.Column<int>(type: "int", nullable: false),
-                    WardId = table.Column<int>(type: "int", nullable: false),
-                    PillsTime = table.Column<TimeOnly>(type: "time", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MedicationTime", x => x.TimeID);
-                    table.ForeignKey(
-                        name: "FK_MedicationTime_Patient_PatientID",
-                        column: x => x.PatientID,
-                        principalTable: "Patient",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_MedicationTime_Users_EmployeeID",
-                        column: x => x.EmployeeID,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_MedicationTime_Ward_WardId",
-                        column: x => x.WardId,
-                        principalTable: "Ward",
-                        principalColumn: "WardId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PatientMovement",
-                columns: table => new
-                {
-                    PatientMovementId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PatientId = table.Column<int>(type: "int", nullable: false),
-                    FromLocationId = table.Column<int>(type: "int", maxLength: 100, nullable: false),
-                    ToLocationId = table.Column<int>(type: "int", maxLength: 100, nullable: false),
-                    MovedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    MovedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PatientMovement", x => x.PatientMovementId);
-                    table.ForeignKey(
-                        name: "FK_PatientMovement_Patient_PatientId",
-                        column: x => x.PatientId,
-                        principalTable: "Patient",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_PatientMovement_Users_MovedById",
-                        column: x => x.MovedById,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_PatientMovement_Ward_FromLocationId",
-                        column: x => x.FromLocationId,
-                        principalTable: "Ward",
-                        principalColumn: "WardId",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_PatientMovement_Ward_ToLocationId",
-                        column: x => x.ToLocationId,
-                        principalTable: "Ward",
-                        principalColumn: "WardId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PatientVisit",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PatientId = table.Column<int>(type: "int", nullable: false),
-                    DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    VisitDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    VisitType = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsFollowUp = table.Column<bool>(type: "bit", nullable: true),
-                    WardId = table.Column<int>(type: "int", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PatientVisit", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_PatientVisit_Patient_PatientId",
-                        column: x => x.PatientId,
-                        principalTable: "Patient",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_PatientVisit_Users_DoctorId",
-                        column: x => x.DoctorId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_PatientVisit_Ward_WardId",
-                        column: x => x.WardId,
-                        principalTable: "Ward",
-                        principalColumn: "WardId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "PatientVitals",
-                columns: table => new
-                {
-                    VitalsID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PatientID = table.Column<int>(type: "int", nullable: false),
-                    Temperature = table.Column<int>(type: "int", nullable: false),
-                    HeartRate = table.Column<int>(type: "int", nullable: false),
-                    RaspiratoryRate = table.Column<int>(type: "int", nullable: false),
-                    SystolicBp = table.Column<int>(type: "int", nullable: false),
-                    DiastolicBp = table.Column<int>(type: "int", nullable: false),
-                    OxygenSaturation = table.Column<int>(type: "int", nullable: false),
-                    PainLevel = table.Column<int>(type: "int", nullable: false),
-                    BloodGlueCose = table.Column<int>(type: "int", nullable: false),
-                    EmployeeID = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_PatientVitals", x => x.VitalsID);
-                    table.ForeignKey(
-                        name: "FK_PatientVitals_Patient_PatientID",
-                        column: x => x.PatientID,
-                        principalTable: "Patient",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_PatientVitals_Users_EmployeeID",
-                        column: x => x.EmployeeID,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Prescription",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    PatientId = table.Column<int>(type: "int", nullable: false),
-                    DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IssuedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    UpdatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CancellationReason = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Prescription", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Prescription_Patient_PatientId",
-                        column: x => x.PatientId,
-                        principalTable: "Patient",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Prescription_Users_DoctorId",
-                        column: x => x.DoctorId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "TreatPatient",
-                columns: table => new
-                {
-                    TraementId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    patienId = table.Column<int>(type: "int", nullable: false),
-                    NurseId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TreatmentType = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TreatmentDate = table.Column<DateOnly>(type: "date", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TreatPatient", x => x.TraementId);
-                    table.ForeignKey(
-                        name: "FK_TreatPatient_Patient_patienId",
-                        column: x => x.patienId,
-                        principalTable: "Patient",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_TreatPatient_Users_NurseId",
-                        column: x => x.NurseId,
-                        principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -588,6 +246,427 @@ namespace WebApplicationMVC.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Patients",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FirstName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    LastName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Gender = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    ContactNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AdmissionDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    DischargeDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    WardId = table.Column<int>(type: "int", nullable: false),
+                    IsTakingMedication = table.Column<bool>(type: "bit", nullable: false),
+                    MedicationName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Patients", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Patients_Users_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Patients_Ward_WardId",
+                        column: x => x.WardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "WardConsumable",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    ReorderLevel = table.Column<int>(type: "int", nullable: false),
+                    ConsumableId = table.Column<int>(type: "int", nullable: false),
+                    WardId = table.Column<int>(type: "int", nullable: false),
+                    LastUpdated = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_WardConsumable", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_WardConsumable_Consumable_ConsumableId",
+                        column: x => x.ConsumableId,
+                        principalTable: "Consumable",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_WardConsumable_Ward_WardId",
+                        column: x => x.WardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "WardMedication",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    WardId = table.Column<int>(type: "int", nullable: false),
+                    MedicationId = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_WardMedication", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_WardMedication_Medication_MedicationId",
+                        column: x => x.MedicationId,
+                        principalTable: "Medication",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_WardMedication_Ward_WardId",
+                        column: x => x.WardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Addresses",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    PatientdId = table.Column<int>(type: "int", nullable: false),
+                    Street = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    City = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Province = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    PostalCode = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    Country = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Addresses", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Addresses_Patients_PatientdId",
+                        column: x => x.PatientdId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Addresses_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AskForAssistance",
+                columns: table => new
+                {
+                    NotificationId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    EmployeeID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    WardId = table.Column<int>(type: "int", nullable: false),
+                    IsEmergency = table.Column<bool>(type: "bit", nullable: false),
+                    Message = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AskForAssistance", x => x.NotificationId);
+                    table.ForeignKey(
+                        name: "FK_AskForAssistance_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AskForAssistance_Users_EmployeeID",
+                        column: x => x.EmployeeID,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AskForAssistance_Ward_WardId",
+                        column: x => x.WardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Bed",
+                columns: table => new
+                {
+                    BedId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    WardId = table.Column<int>(type: "int", nullable: false),
+                    IsOccupied = table.Column<bool>(type: "bit", nullable: false),
+                    PatientId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Bed", x => x.BedId);
+                    table.ForeignKey(
+                        name: "FK_Bed_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Bed_Ward_WardId",
+                        column: x => x.WardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DischargeInstruction",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    FollowUpDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    DischargeDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DiagnosisSummary = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Instructions = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
+                    IsReviewedByAdmin = table.Column<bool>(type: "bit", nullable: false),
+                    IsFinalized = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DischargeInstruction", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DischargeInstruction_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DischargeInstruction_Users_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MedicalHistory",
+                columns: table => new
+                {
+                    HistoryId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    HasAllergies = table.Column<bool>(type: "bit", nullable: false),
+                    AllergyDetails = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    HasChronicIllness = table.Column<bool>(type: "bit", nullable: false),
+                    ChronicIllnessDetails = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    IsPregnant = table.Column<bool>(type: "bit", nullable: false),
+                    UsesContraceptives = table.Column<bool>(type: "bit", nullable: false),
+                    Smokes = table.Column<bool>(type: "bit", nullable: false),
+                    DrinksAlcohol = table.Column<bool>(type: "bit", nullable: false),
+                    FamilyHeartDisease = table.Column<bool>(type: "bit", nullable: false),
+                    FamilyDiabetes = table.Column<bool>(type: "bit", nullable: false),
+                    FamilyCancer = table.Column<bool>(type: "bit", nullable: false),
+                    OtherNotes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MedicalHistory", x => x.HistoryId);
+                    table.ForeignKey(
+                        name: "FK_MedicalHistory_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MedicationTime",
+                columns: table => new
+                {
+                    TimeID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    EmployeeID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    PatientID = table.Column<int>(type: "int", nullable: false),
+                    WardId = table.Column<int>(type: "int", nullable: false),
+                    PillsTime = table.Column<TimeOnly>(type: "time", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MedicationTime", x => x.TimeID);
+                    table.ForeignKey(
+                        name: "FK_MedicationTime_Patients_PatientID",
+                        column: x => x.PatientID,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MedicationTime_Users_EmployeeID",
+                        column: x => x.EmployeeID,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MedicationTime_Ward_WardId",
+                        column: x => x.WardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PatientVisit",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    VisitDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    VisitType = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsFollowUp = table.Column<bool>(type: "bit", nullable: true),
+                    WardId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PatientVisit", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PatientVisit_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PatientVisit_Users_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PatientVisit_Ward_WardId",
+                        column: x => x.WardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "PatientVitals",
+                columns: table => new
+                {
+                    VitalsID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientID = table.Column<int>(type: "int", nullable: false),
+                    EmployeeID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Temperature = table.Column<int>(type: "int", nullable: false),
+                    HeartRate = table.Column<int>(type: "int", nullable: false),
+                    RaspiratoryRate = table.Column<int>(type: "int", nullable: false),
+                    SystolicBp = table.Column<int>(type: "int", nullable: false),
+                    DiastolicBp = table.Column<int>(type: "int", nullable: false),
+                    OxygenSaturation = table.Column<int>(type: "int", nullable: false),
+                    PainLevel = table.Column<int>(type: "int", nullable: false),
+                    BloodGlueCose = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PatientVitals", x => x.VitalsID);
+                    table.ForeignKey(
+                        name: "FK_PatientVitals_Patients_PatientID",
+                        column: x => x.PatientID,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PatientVitals_Users_EmployeeID",
+                        column: x => x.EmployeeID,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Prescription",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    IssuedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    UpdatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CancellationReason = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Prescription", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Prescription_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Prescription_Users_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TreatPatients",
+                columns: table => new
+                {
+                    TreatmentId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatienId = table.Column<int>(type: "int", nullable: false),
+                    EmployeeID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    TreatmentType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TreatmentDate = table.Column<DateOnly>(type: "date", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TreatPatients", x => x.TreatmentId);
+                    table.ForeignKey(
+                        name: "FK_TreatPatients_Patients_PatienId",
+                        column: x => x.PatienId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_TreatPatients_Users_EmployeeID",
+                        column: x => x.EmployeeID,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "VisitSchedule",
                 columns: table => new
                 {
@@ -597,15 +676,16 @@ namespace WebApplicationMVC.Migrations
                     DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ScheduledDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Reason = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsCompleted = table.Column<bool>(type: "bit", nullable: true)
+                    IsCompleted = table.Column<bool>(type: "bit", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_VisitSchedule", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_VisitSchedule_Patient_PatientId",
+                        name: "FK_VisitSchedule_Patients_PatientId",
                         column: x => x.PatientId,
-                        principalTable: "Patient",
+                        principalTable: "Patients",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -617,17 +697,80 @@ namespace WebApplicationMVC.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AdministerMedications",
+                columns: table => new
+                {
+                    AdMinisterID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    EmployeeID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    WardMedicationId = table.Column<int>(type: "int", nullable: false),
+                    Date = table.Column<DateOnly>(type: "date", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AdministerMedications", x => x.AdMinisterID);
+                    table.ForeignKey(
+                        name: "FK_AdministerMedications_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AdministerMedications_Users_EmployeeID",
+                        column: x => x.EmployeeID,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AdministerMedications_WardMedication_WardMedicationId",
+                        column: x => x.WardMedicationId,
+                        principalTable: "WardMedication",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StockAlerts",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    WardMedicationId = table.Column<int>(type: "int", nullable: true),
+                    WardConsumableId = table.Column<int>(type: "int", nullable: true),
+                    CurrentQuantity = table.Column<int>(type: "int", nullable: false),
+                    ReorderLevel = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsResolved = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StockAlerts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StockAlerts_WardConsumable_WardConsumableId",
+                        column: x => x.WardConsumableId,
+                        principalTable: "WardConsumable",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_StockAlerts_WardMedication_WardMedicationId",
+                        column: x => x.WardMedicationId,
+                        principalTable: "WardMedication",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "StockItem",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     WardConsumableId = table.Column<int>(type: "int", nullable: false),
-                    WardConsumableWardId = table.Column<int>(type: "int", nullable: false),
-                    WardConsumableConsumableId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    QuantityCounted = table.Column<int>(type: "int", nullable: false),
                     LastUpdated = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    PerformedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    PerformedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    WardMedicationId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -639,10 +782,16 @@ namespace WebApplicationMVC.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_StockItem_WardConsumable_WardConsumableWardId_WardConsumableConsumableId",
-                        columns: x => new { x.WardConsumableWardId, x.WardConsumableConsumableId },
+                        name: "FK_StockItem_WardConsumable_WardConsumableId",
+                        column: x => x.WardConsumableId,
                         principalTable: "WardConsumable",
-                        principalColumns: new[] { "WardId", "ConsumableId" },
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_StockItem_WardMedication_WardMedicationId",
+                        column: x => x.WardMedicationId,
+                        principalTable: "WardMedication",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -657,8 +806,7 @@ namespace WebApplicationMVC.Migrations
                     Status = table.Column<int>(type: "int", nullable: false),
                     ProcessedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ProcessedById = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    WardConsumableConsumableId = table.Column<int>(type: "int", nullable: true),
-                    WardConsumableWardId = table.Column<int>(type: "int", nullable: true)
+                    WardMedicationId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -676,46 +824,62 @@ namespace WebApplicationMVC.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_StockRequest_WardConsumable_WardConsumableWardId_WardConsumableConsumableId",
-                        columns: x => new { x.WardConsumableWardId, x.WardConsumableConsumableId },
-                        principalTable: "WardConsumable",
-                        principalColumns: new[] { "WardId", "ConsumableId" },
+                        name: "FK_StockRequest_WardMedication_WardMedicationId",
+                        column: x => x.WardMedicationId,
+                        principalTable: "WardMedication",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Admission",
+                name: "PatientMovement",
                 columns: table => new
                 {
-                    AdmissionId = table.Column<int>(type: "int", nullable: false)
+                    PatientMovementId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     PatientId = table.Column<int>(type: "int", nullable: false),
-                    DoctorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    BedId = table.Column<int>(type: "int", nullable: false),
-                    AdmissionDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ReasonForAdmission = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    AdmittingDiagnosis = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true)
+                    FromLocation = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    ToLocation = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    FromWardId = table.Column<int>(type: "int", nullable: true),
+                    ToWardId = table.Column<int>(type: "int", nullable: true),
+                    ToBedId = table.Column<int>(type: "int", nullable: true),
+                    MovedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    MovedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Admission", x => x.AdmissionId);
+                    table.PrimaryKey("PK_PatientMovement", x => x.PatientMovementId);
                     table.ForeignKey(
-                        name: "FK_Admission_Bed_BedId",
-                        column: x => x.BedId,
+                        name: "FK_PatientMovement_Bed_ToBedId",
+                        column: x => x.ToBedId,
                         principalTable: "Bed",
                         principalColumn: "BedId",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Admission_Patient_PatientId",
+                        name: "FK_PatientMovement_Patients_PatientId",
                         column: x => x.PatientId,
-                        principalTable: "Patient",
+                        principalTable: "Patients",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Admission_Users_DoctorId",
-                        column: x => x.DoctorId,
+                        name: "FK_PatientMovement_Users_MovedById",
+                        column: x => x.MovedById,
                         principalTable: "Users",
                         principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PatientMovement_Ward_FromWardId",
+                        column: x => x.FromWardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PatientMovement_Ward_ToWardId",
+                        column: x => x.ToWardId,
+                        principalTable: "Ward",
+                        principalColumn: "WardId",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -757,6 +921,7 @@ namespace WebApplicationMVC.Migrations
                     VisitId = table.Column<int>(type: "int", nullable: false),
                     ProcedureType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Details = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     TimePerformed = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ApplicationUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
@@ -784,7 +949,8 @@ namespace WebApplicationMVC.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     PrescriptionId = table.Column<int>(type: "int", nullable: false),
-                    MedicationId = table.Column<int>(type: "int", nullable: false),
+                    WardMedicationId = table.Column<int>(type: "int", nullable: true),
+                    WardConsumableId = table.Column<int>(type: "int", nullable: true),
                     Frequency = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Duration = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
@@ -792,15 +958,21 @@ namespace WebApplicationMVC.Migrations
                 {
                     table.PrimaryKey("PK_PrescriptionItem", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_PrescriptionItem_Medication_MedicationId",
-                        column: x => x.MedicationId,
-                        principalTable: "Medication",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
                         name: "FK_PrescriptionItem_Prescription_PrescriptionId",
                         column: x => x.PrescriptionId,
                         principalTable: "Prescription",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PrescriptionItem_WardConsumable_WardConsumableId",
+                        column: x => x.WardConsumableId,
+                        principalTable: "WardConsumable",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_PrescriptionItem_WardMedication_WardMedicationId",
+                        column: x => x.WardMedicationId,
+                        principalTable: "WardMedication",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -841,9 +1013,8 @@ namespace WebApplicationMVC.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     StockRequestId = table.Column<int>(type: "int", nullable: false),
-                    WardConsumableId = table.Column<int>(type: "int", nullable: false),
-                    WardConsumableWardId = table.Column<int>(type: "int", nullable: false),
-                    WardConsumableConsumableId = table.Column<int>(type: "int", nullable: false),
+                    WardConsumableId = table.Column<int>(type: "int", nullable: true),
+                    WardMedicationId = table.Column<int>(type: "int", nullable: true),
                     RequestedQuantity = table.Column<int>(type: "int", nullable: false),
                     ApprovedQuantity = table.Column<int>(type: "int", nullable: false),
                     Reason = table.Column<string>(type: "nvarchar(max)", nullable: true)
@@ -858,10 +1029,16 @@ namespace WebApplicationMVC.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_StockRequestItem_WardConsumable_WardConsumableWardId_WardConsumableConsumableId",
-                        columns: x => new { x.WardConsumableWardId, x.WardConsumableConsumableId },
+                        name: "FK_StockRequestItem_WardConsumable_WardConsumableId",
+                        column: x => x.WardConsumableId,
                         principalTable: "WardConsumable",
-                        principalColumns: new[] { "WardId", "ConsumableId" },
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_StockRequestItem_WardMedication_WardMedicationId",
+                        column: x => x.WardMedicationId,
+                        principalTable: "WardMedication",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -893,6 +1070,46 @@ namespace WebApplicationMVC.Migrations
                         onDelete: ReferentialAction.Restrict);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "MedicineSchedules",
+                columns: table => new
+                {
+                    ScheduleID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    EmployeeID = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    PatientId = table.Column<int>(type: "int", nullable: false),
+                    PrescriptionId = table.Column<int>(type: "int", nullable: false),
+                    InstructionID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MedicineSchedules", x => x.ScheduleID);
+                    table.ForeignKey(
+                        name: "FK_MedicineSchedules_PatientInstruction_InstructionID",
+                        column: x => x.InstructionID,
+                        principalTable: "PatientInstruction",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MedicineSchedules_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MedicineSchedules_PrescriptionItem_PrescriptionId",
+                        column: x => x.PrescriptionId,
+                        principalTable: "PrescriptionItem",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_MedicineSchedules_Users_EmployeeID",
+                        column: x => x.EmployeeID,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
             migrationBuilder.InsertData(
                 table: "Roles",
                 columns: new[] { "Id", "ConcurrencyStamp", "CreatedOn", "Description", "IsActive", "ModifiedOn", "Name", "NormalizedName" },
@@ -905,24 +1122,44 @@ namespace WebApplicationMVC.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_Addresses_PatientdId",
+                table: "Addresses",
+                column: "PatientdId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Addresses_UserId",
                 table: "Addresses",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Admission_BedId",
-                table: "Admission",
-                column: "BedId");
+                name: "IX_AdministerMedications_EmployeeID",
+                table: "AdministerMedications",
+                column: "EmployeeID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Admission_DoctorId",
-                table: "Admission",
-                column: "DoctorId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Admission_PatientId",
-                table: "Admission",
+                name: "IX_AdministerMedications_PatientId",
+                table: "AdministerMedications",
                 column: "PatientId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AdministerMedications_WardMedicationId",
+                table: "AdministerMedications",
+                column: "WardMedicationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AskForAssistance_EmployeeID",
+                table: "AskForAssistance",
+                column: "EmployeeID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AskForAssistance_PatientId",
+                table: "AskForAssistance",
+                column: "PatientId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AskForAssistance_WardId",
+                table: "AskForAssistance",
+                column: "WardId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Bed_PatientId",
@@ -933,6 +1170,11 @@ namespace WebApplicationMVC.Migrations
                 name: "IX_Bed_WardId",
                 table: "Bed",
                 column: "WardId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CalenderNotifications_Roles",
+                table: "CalenderNotifications",
+                column: "Roles");
 
             migrationBuilder.CreateIndex(
                 name: "IX_DischargeInstruction_DoctorId",
@@ -955,6 +1197,11 @@ namespace WebApplicationMVC.Migrations
                 column: "PrescriptionItemId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_MedicalHistory_PatientId",
+                table: "MedicalHistory",
+                column: "PatientId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_MedicationTime_EmployeeID",
                 table: "MedicationTime",
                 column: "EmployeeID");
@@ -970,15 +1217,24 @@ namespace WebApplicationMVC.Migrations
                 column: "WardId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Patient_PersonId",
-                table: "Patient",
-                column: "PersonId",
-                unique: true);
+                name: "IX_MedicineSchedules_EmployeeID",
+                table: "MedicineSchedules",
+                column: "EmployeeID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Patient_WardId",
-                table: "Patient",
-                column: "WardId");
+                name: "IX_MedicineSchedules_InstructionID",
+                table: "MedicineSchedules",
+                column: "InstructionID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MedicineSchedules_PatientId",
+                table: "MedicineSchedules",
+                column: "PatientId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MedicineSchedules_PrescriptionId",
+                table: "MedicineSchedules",
+                column: "PrescriptionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PatientInstruction_ApplicationUserId",
@@ -991,9 +1247,9 @@ namespace WebApplicationMVC.Migrations
                 column: "VisitId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PatientMovement_FromLocationId",
+                name: "IX_PatientMovement_FromWardId",
                 table: "PatientMovement",
-                column: "FromLocationId");
+                column: "FromWardId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PatientMovement_MovedById",
@@ -1006,9 +1262,24 @@ namespace WebApplicationMVC.Migrations
                 column: "PatientId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PatientMovement_ToLocationId",
+                name: "IX_PatientMovement_ToBedId",
                 table: "PatientMovement",
-                column: "ToLocationId");
+                column: "ToBedId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PatientMovement_ToWardId",
+                table: "PatientMovement",
+                column: "ToWardId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Patients_DoctorId",
+                table: "Patients",
+                column: "DoctorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Patients_WardId",
+                table: "Patients",
+                column: "WardId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PatientVisit_DoctorId",
@@ -1046,14 +1317,19 @@ namespace WebApplicationMVC.Migrations
                 column: "PatientId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PrescriptionItem_MedicationId",
-                table: "PrescriptionItem",
-                column: "MedicationId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_PrescriptionItem_PrescriptionId",
                 table: "PrescriptionItem",
                 column: "PrescriptionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PrescriptionItem_WardConsumableId",
+                table: "PrescriptionItem",
+                column: "WardConsumableId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PrescriptionItem_WardMedicationId",
+                table: "PrescriptionItem",
+                column: "WardMedicationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RoleClaims_RoleId",
@@ -1068,14 +1344,29 @@ namespace WebApplicationMVC.Migrations
                 filter: "[NormalizedName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_StockAlerts_WardConsumableId",
+                table: "StockAlerts",
+                column: "WardConsumableId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StockAlerts_WardMedicationId",
+                table: "StockAlerts",
+                column: "WardMedicationId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_StockItem_PerformedById",
                 table: "StockItem",
                 column: "PerformedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_StockItem_WardConsumableWardId_WardConsumableConsumableId",
+                name: "IX_StockItem_WardConsumableId",
                 table: "StockItem",
-                columns: new[] { "WardConsumableWardId", "WardConsumableConsumableId" });
+                column: "WardConsumableId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StockItem_WardMedicationId",
+                table: "StockItem",
+                column: "WardMedicationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_StockRequest_ProcessedById",
@@ -1088,9 +1379,9 @@ namespace WebApplicationMVC.Migrations
                 column: "RequestedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_StockRequest_WardConsumableWardId_WardConsumableConsumableId",
+                name: "IX_StockRequest_WardMedicationId",
                 table: "StockRequest",
-                columns: new[] { "WardConsumableWardId", "WardConsumableConsumableId" });
+                column: "WardMedicationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_StockRequestItem_StockRequestId",
@@ -1098,9 +1389,14 @@ namespace WebApplicationMVC.Migrations
                 column: "StockRequestId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_StockRequestItem_WardConsumableWardId_WardConsumableConsumableId",
+                name: "IX_StockRequestItem_WardConsumableId",
                 table: "StockRequestItem",
-                columns: new[] { "WardConsumableWardId", "WardConsumableConsumableId" });
+                column: "WardConsumableId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StockRequestItem_WardMedicationId",
+                table: "StockRequestItem",
+                column: "WardMedicationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_StockTransaction_ApplicationUserId",
@@ -1113,14 +1409,14 @@ namespace WebApplicationMVC.Migrations
                 column: "StockItemId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TreatPatient_NurseId",
-                table: "TreatPatient",
-                column: "NurseId");
+                name: "IX_TreatPatients_EmployeeID",
+                table: "TreatPatients",
+                column: "EmployeeID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_TreatPatient_patienId",
-                table: "TreatPatient",
-                column: "patienId");
+                name: "IX_TreatPatients_PatienId",
+                table: "TreatPatients",
+                column: "PatienId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_UserClaims_UserId",
@@ -1141,11 +1437,6 @@ namespace WebApplicationMVC.Migrations
                 name: "EmailIndex",
                 table: "Users",
                 column: "NormalizedEmail");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Users_WardId",
-                table: "Users",
-                column: "WardId");
 
             migrationBuilder.CreateIndex(
                 name: "UserNameIndex",
@@ -1178,6 +1469,21 @@ namespace WebApplicationMVC.Migrations
                 name: "IX_WardConsumable_ConsumableId",
                 table: "WardConsumable",
                 column: "ConsumableId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_WardConsumable_WardId",
+                table: "WardConsumable",
+                column: "WardId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_WardMedication_MedicationId",
+                table: "WardMedication",
+                column: "MedicationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_WardMedication_WardId",
+                table: "WardMedication",
+                column: "WardId");
         }
 
         /// <inheritdoc />
@@ -1187,7 +1493,13 @@ namespace WebApplicationMVC.Migrations
                 name: "Addresses");
 
             migrationBuilder.DropTable(
-                name: "Admission");
+                name: "AdministerMedications");
+
+            migrationBuilder.DropTable(
+                name: "AskForAssistance");
+
+            migrationBuilder.DropTable(
+                name: "CalenderNotifications");
 
             migrationBuilder.DropTable(
                 name: "DischargeInstruction");
@@ -1196,10 +1508,13 @@ namespace WebApplicationMVC.Migrations
                 name: "DispenseRecord");
 
             migrationBuilder.DropTable(
+                name: "MedicalHistory");
+
+            migrationBuilder.DropTable(
                 name: "MedicationTime");
 
             migrationBuilder.DropTable(
-                name: "PatientInstruction");
+                name: "MedicineSchedules");
 
             migrationBuilder.DropTable(
                 name: "PatientMovement");
@@ -1211,13 +1526,16 @@ namespace WebApplicationMVC.Migrations
                 name: "RoleClaims");
 
             migrationBuilder.DropTable(
+                name: "StockAlerts");
+
+            migrationBuilder.DropTable(
                 name: "StockRequestItem");
 
             migrationBuilder.DropTable(
                 name: "StockTransaction");
 
             migrationBuilder.DropTable(
-                name: "TreatPatient");
+                name: "TreatPatients");
 
             migrationBuilder.DropTable(
                 name: "UserClaims");
@@ -1238,10 +1556,13 @@ namespace WebApplicationMVC.Migrations
                 name: "VisitSchedule");
 
             migrationBuilder.DropTable(
-                name: "Bed");
+                name: "PatientInstruction");
 
             migrationBuilder.DropTable(
                 name: "PrescriptionItem");
+
+            migrationBuilder.DropTable(
+                name: "Bed");
 
             migrationBuilder.DropTable(
                 name: "StockRequest");
@@ -1256,25 +1577,25 @@ namespace WebApplicationMVC.Migrations
                 name: "PatientVisit");
 
             migrationBuilder.DropTable(
-                name: "Medication");
-
-            migrationBuilder.DropTable(
                 name: "Prescription");
 
             migrationBuilder.DropTable(
                 name: "WardConsumable");
 
             migrationBuilder.DropTable(
-                name: "Patient");
+                name: "WardMedication");
 
             migrationBuilder.DropTable(
-                name: "Users");
+                name: "Patients");
 
             migrationBuilder.DropTable(
                 name: "Consumable");
 
             migrationBuilder.DropTable(
-                name: "Person");
+                name: "Medication");
+
+            migrationBuilder.DropTable(
+                name: "Users");
 
             migrationBuilder.DropTable(
                 name: "Ward");
