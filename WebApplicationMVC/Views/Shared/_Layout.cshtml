@@ -235,7 +235,11 @@
                                 <span class="menu-title">Patient Schedule</span>
                             </a>
                         </li>
+                        <li class="nav-item">
 
+                            <a class="nav-link" asp-area="" asp-controller="DoctorNotification" asp-action="NotificationIndex">Home</a>
+
+                        </li>
                     }
                     <!-- Angie -->
                     @if (isPatient)
@@ -276,7 +280,7 @@
 
                                     <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
 
-                                </li>
+                        </li>
                                 <li class="nav-item">
 
                                     <a class="nav-link" asp-area="" asp-controller="DoctorsInstructions" asp-action="IndexInstructions">Doctors Instructions</a>
