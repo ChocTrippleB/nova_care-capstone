@@ -427,7 +427,7 @@
 
 //            if (patient == null) return NotFound();
 
-            
+
 //            var movement = new PatientMovement
 //            {
 //                PatientId = patientId,
@@ -450,7 +450,7 @@
 
 //            patient.IsActive = false;
 //            patient.DischargeDate = DateTime.Now;
-            
+
 
 //            _context.PatientMovement.Add(movement);
 //            _context.Update(patient);
@@ -459,4 +459,61 @@
 //            return RedirectToAction(nameof(Index));
 //        }
 //    }
+//}
+
+//Associated with the Discharge and Discharge Instructions process>> REMBU Subsytem
+
+
+// GET: Patient/DischargeQueue
+
+//public async Task<IActionResult> DischargeQueue()
+//{
+//	var patients = await _context.Patients
+//		.Where(p => p.Status == "ReadyForDischarge")
+//		.Include(p => p.DischargeInstructions.Where(di => di.IsDeleted))
+//		.ToListAsync();
+
+//	return View(patients);
+//}
+
+// GET: Patient/ReviewDischarge/5
+//public async Task<IActionResult> ReviewDischarge(int id)
+//{
+//	var patient = await _context.Patients
+//		.Include(p => p.DischargeInstructions.Where(di => di.IsDeleted))
+//		.FirstOrDefaultAsync(p => p.Id == id);
+
+//	if (patient == null)
+//		return NotFound();
+
+//	return View(patient);
+//}
+
+// POST: Patient/FinalizeDischarge/5
+//[HttpPost]
+//[ValidateAntiForgeryToken]
+//public async Task<IActionResult> FinalizeDischarge(int id)
+//{
+//	var patient = await _context.Patients.FindAsync(id);
+//	if (patient == null)
+//		return NotFound();
+// Include the UserId of the person who's logged in ==RoleId
+
+
+//	patient.Status = "Discharged";
+
+//	var instructions = await _context.DischargeInstructions
+//		.Where(di => di.PatientId == id && di.IsDeleted)
+//		.ToListAsync();
+
+//	foreach (var di in instructions)
+//	{
+//		di.IsReviewedByAdmin = true;
+//		di.IsFinalized = true;
+//	}
+
+//	await _context.SaveChangesAsync();
+
+//	TempData["SuccessMessage"] = "Patient successfully discharged.";
+//	return RedirectToAction(nameof(DischargeQueue));
 //}
