@@ -25,7 +25,7 @@
 			<div class="col-md-4">
 				<div class="card shadow-sm mb-4">
 					<div class="card-body">
-						<div class="d-flex align-items-end mb-3">
+						<div class="d-flex align-items-center mb-3">
 							<i class="fas fa-user-circle fa-3x text-primary me-3"></i>
 							<h2 class="mb-0">@Model.FirstName @Model.LastName</h2>
 						</div>
@@ -35,10 +35,13 @@
 					<p><strong>Contact Number:</strong>@Model.ContactNumber</p>
 					<p><strong>Email:</strong>@Model.Email</p>
                     <p><strong>Id No:</strong>@Model.Id</p>
-					<p><strong>Admitted Ward:</strong>@Model.Ward.Name</p>
+					<p>
+						<strong>Admitted Ward:</strong> @(string.IsNullOrWhiteSpace(Model.Ward?.Name) ? "Not Assigned" : Model.Ward.Name)
+					</p>
+
 					<p><strong>Admission Date:</strong>@Model.AdmissionDate</p>
                     <p><strong>Discharge Date:</strong>@Model.DischargeDate</p>
-					<
+					
 				</div>
 			</div>
 
@@ -75,7 +78,7 @@
 					}
 					else
 					{
-						
+						<p>No treatment records found.</p>
 					}
 				</div>
 			</div>
@@ -124,7 +127,8 @@
 									<strong>Diastolic Bp:</strong>@vitals.DiastolicBp<br />
 									<strong>Oxygen Saturation:</strong>@vitals.OxygenSaturation<br />
 									<strong>Pain Level:</strong>@vitals.PainLevel<br />
-									<strong>Blood Glucose:</strong>@vitals.BloodGlueCose
+									<strong>Blood Glucose:</strong>@vitals.BloodGlueCose <br />
+									<strong>Created At:</strong> @ViewBag.CreatedDate
 
 								</li>
 							}
