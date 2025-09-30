@@ -34,7 +34,6 @@
 					</div>
 					<p><strong>Date of Birth:</strong>@Model.DateOfBirth</p>
 					<p><strong>Gender:</strong>@Model.Gender</p>
-					<p><strong>ID NO:</strong>@Model.IDNo</p>
 					<p><strong>Contact Number:</strong>@Model.ContactNumber</p>
 					<p><strong>Email:</strong>@Model.Email</p>
 				</div>
@@ -48,15 +47,15 @@
 				
 					<div class="card-body">
 						<h4 class="card-title">Admission Details</h4>
-						@if(Model.Admissions != null && Model.Admissions.Any())
+	@* 					@if(Model.AdmissionDate != null && Model.AdmissionDate.Any())
 						{
 							<ul class="list-group">
-								@foreach(var admission in Model.Admissions)
+								@foreach(var admission in Model.AdmissionDate.ToShortDateString())
 								{
 									<li class="list-group-item">
-										<strong>Admission Date:</strong> @admission.AdmissionDate.ToShortDateString() <br />
-										<strong>Reason for Admission:</strong> @admission.ReasonForAdmission <br />
-										<strong>Diagnosis: </strong>@admission.AdmittingDiagnosis 
+										<strong>Admission Date:</strong> @admission.ToString() <br />
+										<strong>Reason for Admission:</strong> @admission <br />
+										<strong>Diagnosis: </strong>@admission 
 									</li>
 								}
 	)
@@ -65,7 +64,7 @@
 						else
 						{
 							<p>No admission records found.</p>
-						}
+						} *@
 
 					</div>
 				

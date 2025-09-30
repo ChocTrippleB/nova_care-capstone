@@ -11,8 +11,6 @@ namespace WebApplicationMVC.Models
         public int? Strength { get; set; } // e.g., "500mg", "10ml"
         public bool IsDiscontinued { get; set; } = false;
 
-        
-
         public ICollection<WardMedication> WardMedications { get; set; } = new List<WardMedication>();
         
     }

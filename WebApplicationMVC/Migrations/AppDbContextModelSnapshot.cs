@@ -125,66 +125,6 @@ namespace WebApplicationMVC.Migrations
                     b.ToTable("UserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("WebApplicationMVC.Models.MedicalHistory", b =>
-                {
-                    b.Property<int>("HistoryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HistoryId"));
-
-                    b.Property<string>("AllergyDetails")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("ChronicIllnessDetails")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<DateTime>("CreatedOn")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("DrinksAlcohol")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("FamilyCancer")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("FamilyDiabetes")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("FamilyHeartDisease")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("HasAllergies")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("HasChronicIllness")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsPregnant")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("OtherNotes")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<int>("PatientId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("Smokes")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("UsesContraceptives")
-                        .HasColumnType("bit");
-
-                    b.HasKey("HistoryId");
-
-                    b.HasIndex("PatientId");
-
-                    b.ToTable("MedicalHistory");
-                });
-
             modelBuilder.Entity("WebApplicationMVC.Models.Address", b =>
                 {
                     b.Property<Guid>("Id")
@@ -193,11 +133,12 @@ namespace WebApplicationMVC.Migrations
 
                     b.Property<string>("City")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Country")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("CreatedOn")
                         .HasColumnType("datetime2");
@@ -208,70 +149,33 @@ namespace WebApplicationMVC.Migrations
                     b.Property<DateTime?>("ModifiedOn")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PatientdID")
+                    b.Property<int>("PatientdId")
                         .HasColumnType("int");
 
                     b.Property<string>("PostalCode")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("State")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Province")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Street")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PatientdID");
+                    b.HasIndex("PatientdId");
 
                     b.HasIndex("UserId");
 
                     b.ToTable("Addresses");
-                });
-
-            modelBuilder.Entity("WebApplicationMVC.Models.Admission", b =>
-                {
-                    b.Property<int>("AdmissionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AdmissionId"));
-
-                    b.Property<DateTime>("AdmissionDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("AdmittingDiagnosis")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int>("BedId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("DoctorId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("PatientId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ReasonForAdmission")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.HasKey("AdmissionId");
-
-                    b.HasIndex("BedId");
-
-                    b.HasIndex("DoctorId");
-
-                    b.HasIndex("PatientId");
-
-                    b.ToTable("Admission");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.ApplicationRole", b =>
@@ -384,7 +288,8 @@ namespace WebApplicationMVC.Migrations
 
                     b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -393,7 +298,8 @@ namespace WebApplicationMVC.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("LastName")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -423,6 +329,10 @@ namespace WebApplicationMVC.Migrations
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Specialty")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
@@ -457,7 +367,8 @@ namespace WebApplicationMVC.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int?>("PatientId")
                         .HasColumnType("int");
@@ -837,6 +748,66 @@ namespace WebApplicationMVC.Migrations
                     b.ToTable("TreatPatients");
                 });
 
+            modelBuilder.Entity("WebApplicationMVC.Models.MedicalHistory", b =>
+                {
+                    b.Property<int>("HistoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HistoryId"));
+
+                    b.Property<string>("AllergyDetails")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ChronicIllnessDetails")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("DrinksAlcohol")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FamilyCancer")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FamilyDiabetes")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FamilyHeartDisease")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasAllergies")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasChronicIllness")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPregnant")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OtherNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Smokes")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("UsesContraceptives")
+                        .HasColumnType("bit");
+
+                    b.HasKey("HistoryId");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("MedicalHistory");
+                });
+
             modelBuilder.Entity("WebApplicationMVC.Models.Medication", b =>
                 {
                     b.Property<int>("Id")
@@ -874,35 +845,48 @@ namespace WebApplicationMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("AdmissionDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ContactNumber")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DischargeDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Gender")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("IDNo")
-                        .HasMaxLength(13)
-                        .HasColumnType("nvarchar(13)");
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsTakingMedication")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("MedicationName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -912,6 +896,8 @@ namespace WebApplicationMVC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
 
                     b.HasIndex("WardId");
 
@@ -959,8 +945,12 @@ namespace WebApplicationMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PatientMovementId"));
 
-                    b.Property<int>("FromLocationId")
+                    b.Property<string>("FromLocation")
+                        .IsRequired()
                         .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("FromWardId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("MovedAt")
@@ -969,22 +959,37 @@ namespace WebApplicationMVC.Migrations
                     b.Property<Guid>("MovedById")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
-                    b.Property<int>("ToLocationId")
+                    b.Property<int?>("ToBedId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ToLocation")
+                        .IsRequired()
                         .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("ToWardId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
                         .HasColumnType("int");
 
                     b.HasKey("PatientMovementId");
 
-                    b.HasIndex("FromLocationId");
+                    b.HasIndex("FromWardId");
 
                     b.HasIndex("MovedById");
 
                     b.HasIndex("PatientId");
 
-                    b.HasIndex("ToLocationId");
+                    b.HasIndex("ToBedId");
+
+                    b.HasIndex("ToWardId");
 
                     b.ToTable("PatientMovement");
                 });
@@ -1161,9 +1166,6 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<int?>("WardConsumableId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("WardMedicationId")
                         .HasColumnType("int");
 
@@ -1172,8 +1174,6 @@ namespace WebApplicationMVC.Migrations
                     b.HasIndex("ProcessedById");
 
                     b.HasIndex("RequestedById");
-
-                    b.HasIndex("WardConsumableId");
 
                     b.HasIndex("WardMedicationId");
 
@@ -1362,9 +1362,16 @@ namespace WebApplicationMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("WardId"));
 
+                    b.Property<int>("AvailableBeds")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("TotalBeds")
+                        .HasColumnType("int");
 
                     b.HasKey("WardId");
 
@@ -1480,22 +1487,11 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WebApplicationMVC.Models.MedicalHistory", b =>
-                {
-                    b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
-                        .WithMany("medicalHistories")
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Patient");
-                });
-
             modelBuilder.Entity("WebApplicationMVC.Models.Address", b =>
                 {
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
                         .WithMany("Addresses")
-                        .HasForeignKey("PatientdID")
+                        .HasForeignKey("PatientdId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1508,33 +1504,6 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("Patient");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("WebApplicationMVC.Models.Admission", b =>
-                {
-                    b.HasOne("WebApplicationMVC.Models.Bed", "Bed")
-                        .WithMany()
-                        .HasForeignKey("BedId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("WebApplicationMVC.Models.ApplicationUser", "AssignedDoctor")
-                        .WithMany()
-                        .HasForeignKey("DoctorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
-                        .WithMany("Admissions")
-                        .HasForeignKey("PatientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("AssignedDoctor");
-
-                    b.Navigation("Bed");
-
-                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Bed", b =>
@@ -1758,13 +1727,32 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("Patient");
                 });
 
+            modelBuilder.Entity("WebApplicationMVC.Models.MedicalHistory", b =>
+                {
+                    b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
+                        .WithMany("medicalHistories")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("WebApplicationMVC.Models.Patient", b =>
                 {
+                    b.HasOne("WebApplicationMVC.Models.ApplicationUser", "Doctor")
+                        .WithMany("Patients")
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("WebApplicationMVC.Models.Ward", "Ward")
                         .WithMany("Patients")
                         .HasForeignKey("WardId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Doctor");
 
                     b.Navigation("Ward");
                 });
@@ -1787,11 +1775,10 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientMovement", b =>
                 {
-                    b.HasOne("WebApplicationMVC.Models.Ward", "FromLocation")
+                    b.HasOne("WebApplicationMVC.Models.Ward", "FromWard")
                         .WithMany()
-                        .HasForeignKey("FromLocationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasForeignKey("FromWardId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("WebApplicationMVC.Models.ApplicationUser", "MovedBy")
                         .WithMany("PatientMovement")
@@ -1800,24 +1787,30 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
-                        .WithMany()
+                        .WithMany("PatientMovements")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.Ward", "ToLocation")
+                    b.HasOne("WebApplicationMVC.Models.Bed", "ToBed")
                         .WithMany()
-                        .HasForeignKey("ToLocationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasForeignKey("ToBedId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("FromLocation");
+                    b.HasOne("WebApplicationMVC.Models.Ward", "ToWard")
+                        .WithMany()
+                        .HasForeignKey("ToWardId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("FromWard");
 
                     b.Navigation("MovedBy");
 
                     b.Navigation("Patient");
 
-                    b.Navigation("ToLocation");
+                    b.Navigation("ToBed");
+
+                    b.Navigation("ToWard");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientVisit", b =>
@@ -1918,11 +1911,6 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.WardConsumable", null)
-                        .WithMany("StockRequests")
-                        .HasForeignKey("WardConsumableId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("WebApplicationMVC.Models.WardMedication", null)
                         .WithMany("StockRequests")
                         .HasForeignKey("WardMedicationId")
@@ -1967,7 +1955,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
-                        .WithMany("StockItems")
+                        .WithMany("StockTake")
                         .HasForeignKey("WardConsumableId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2093,6 +2081,8 @@ namespace WebApplicationMVC.Migrations
 
                     b.Navigation("PatientVitals");
 
+                    b.Navigation("Patients");
+
                     b.Navigation("Prescriptions");
 
                     b.Navigation("StockRequestsMade");
@@ -2124,8 +2114,6 @@ namespace WebApplicationMVC.Migrations
 
                     b.Navigation("AdministerMedications");
 
-                    b.Navigation("Admissions");
-
                     b.Navigation("DischargeInstructions");
 
                     b.Navigation("DoctorNotifications");
@@ -2133,6 +2121,8 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("MedicationTimes");
 
                     b.Navigation("MedicineSchedules");
+
+                    b.Navigation("PatientMovements");
 
                     b.Navigation("PatientVisits");
 
@@ -2204,11 +2194,9 @@ namespace WebApplicationMVC.Migrations
 
                     b.Navigation("StockAlerts");
 
-                    b.Navigation("StockItems");
-
                     b.Navigation("StockRequestItems");
 
-                    b.Navigation("StockRequests");
+                    b.Navigation("StockTake");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.WardMedication", b =>

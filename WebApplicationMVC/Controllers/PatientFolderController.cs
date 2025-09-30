@@ -38,7 +38,6 @@ namespace WebApplicationMVC.Controllers
 				.Include(p=>p.medicalHistories)
 				.Include(p=>p.TreatPatients)
 				.Include(p=>p.PatientVitals)
-				.Include(p=>p.Admissions)
 				.Include(p=>p.DischargeInstructions)
 				.FirstOrDefaultAsync(p=>p.Id==id);
 

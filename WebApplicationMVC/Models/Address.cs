@@ -15,15 +15,27 @@ namespace WebApplicationMVC.Models
         public virtual ApplicationUser User { get; set; } = null!;
 
         [Required]
-        public int? PatientdID { get; set; }
-        [ForeignKey(nameof(PatientdID))]
+        public int? PatientdId { get; set; }
+        [ForeignKey(nameof(PatientdId))]
         public virtual Patient? Patient { get; set; }
-        public string Street { get; set; } = null!;
-        public string City { get; set; } = null!;
-        public string State { get; set; } = null!;
-        public string PostalCode { get; set; } = null!;
-        public string Country { get; set; } = null!;
-        public bool IsActive { get; set; }
+
+
+        [Required, StringLength(100)]
+        public string Street { get; set; } = string.Empty;
+
+        [Required, StringLength(50)]
+        public string City { get; set; } = string.Empty;
+
+        [StringLength(50)]
+        public string? Province { get; set; }
+
+        [Required, StringLength(20)]
+        public string PostalCode { get; set; } = string.Empty;
+
+        [StringLength(50)]
+        public string? Country { get; set; } = "South Africa";
+
+        public bool IsActive { get; set; } = true;
 
 
         //Audit Columns

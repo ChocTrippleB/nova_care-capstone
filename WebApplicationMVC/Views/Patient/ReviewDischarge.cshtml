@@ -7,7 +7,7 @@
 <div class="card mb-3">
     <div class="card-body">
         <p><strong>Gender:</strong> @Model.Gender</p>
-        <p><strong>Admission Date:</strong> @(Model.Admissions?.FirstOrDefault()?.AdmissionDate.ToShortDateString())</p>
+        <p><strong>Admission Date:</strong> @(Model.AdmissionDate.ToShortDateString())</p>
         <p><strong>Ward:</strong> @Model.Ward?.Name</p>
         <p><strong>Status:</strong> @Model.Status</p>
     </div>

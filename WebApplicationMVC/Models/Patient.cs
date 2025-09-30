@@ -10,27 +10,28 @@ namespace WebApplicationMVC.Models
     {
         [Key]
         public int Id { get; set; }
-        public string FirstName { get; set; } = null!;
-        public string LastName { get; set; } = null!;
+        [Required, StringLength(50)]
+        [Display(Name = "First Name")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required, StringLength(50)]
+        [Display(Name = "Last Name")]
+        public string LastName { get; set; } = string.Empty;
 
         [NotMapped]
         public string FullName => $"{FirstName} {LastName}";
+
+        [Required, DataType(DataType.Date)]
+        [Display(Name = "Date of Birth")]
         public DateTime DateOfBirth { get; set; }
+
+        [Required, StringLength(10)]
         public string? Gender { get; set; }
-        //patient identification number
-        [StringLength(13)]
-		public string? IDNo { get; set; }
-		[DataType(DataType.PhoneNumber)]
+        
         public string? ContactNumber { get; set; }
         [DataType(DataType.EmailAddress)]
         public string? Email { get; set; }
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
 		public string Status { get; set; } // "Admitted", "ReadyForDischarge", "Discharged"
-
-        [Required, ForeignKey(nameof(Doctor))]
-        public int DoctorId { get; set; }
-        public ApplicationUser? Doctor { get; set; }
 
         [Required, DataType(DataType.Date)]
         [Display(Name = "Admission Date")]
@@ -39,13 +40,16 @@ namespace WebApplicationMVC.Models
         [DataType(DataType.Date)]
         [Display(Name = "Discharge Date")]
         public DateTime? DischargeDate { get; set; }
+        public bool IsActive { get; set; } = true;
 
+        // ----RelationShips----
+        [Required, ForeignKey(nameof(Doctor))]
+        public Guid DoctorId { get; set; }
+        public ApplicationUser? Doctor { get; set; }
 
         public int WardId { get; set; }
         public Ward Ward { get; set; } = null!; // optional: navigation to Ward
-        public bool IsActive { get; set; } = true;
-
-
+        
         [Display(Name = "Taking Medication?")]
         public bool IsTakingMedication { get; set; }
 
@@ -54,6 +58,7 @@ namespace WebApplicationMVC.Models
         public string? MedicationName { get; set; }
         //public string? IdNo { get; set; } seyt to ID NUMBER
         //[Display(Name = "ID Number")]
+        [NotMapped]
         public MedicalHistory? MedicalHistory { get; set; }
 
 
@@ -62,10 +67,9 @@ namespace WebApplicationMVC.Models
         public ICollection<PatientMovement> PatientMovements { get; set; } = new List<PatientMovement>();
 
         // Navigation
-        public virtual List<Address>? Addresses { get; set; }
+        public ICollection<Address>? Addresses { get; set; }
         public ICollection<PatientVisit>? PatientVisits { get; set; }
         public ICollection<Prescription>? Prescriptions { get; set; }
-        public ICollection<Admission>? Admissions { get; set; }
         public ICollection<DischargeInstruction>? DischargeInstructions { get; set; }
         public ICollection<MedicalHistory>? medicalHistories { get; set; }
 
