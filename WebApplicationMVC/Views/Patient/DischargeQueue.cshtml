@@ -1,0 +1,43 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patient Folder";
+}
+
+<h3>Patients Ready for Discharge</h3>
+
+@if (Model.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Admission Date</th>
+                <th>Ward</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var patient in Model)
+            {
+                <tr>
+                    <td>@patient.FullName</td>
+                    <td>
+                        @{
+                            var admissionDate = patient.Admissions?.FirstOrDefault()?.AdmissionDate;
+                        }
+                        @admissionDate?.ToShortDateString()
+                    </td>
+                    <td>@patient.Ward?.Name</td>
+                    <td>
+                        <a asp-action="ReviewDischarge" asp-route-id="@patient.Id" class="btn btn-info btn-sm">Review</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No patients are currently ready for discharge.</p>
+}

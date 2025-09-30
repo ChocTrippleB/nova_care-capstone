@@ -1,0 +1,76 @@
+﻿@model WebApplicationMVC.ViewModels.DashBoardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="ti-dashboard"></i> Dashboard</h2>
+
+    <div class="row g-4">
+        <!-- Patients -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h5 class="fw-bold">Total Patients</h5>
+                    <h3>@Model.TotalPatients</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scheduled Visits -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <i class="fas fa-calendar-alt fa-2x text-success mb-2"></i>
+                    <h5 class="fw-bold">Scheduled Visits</h5>
+                    <h3>@Model.TotalSchedules</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Visits -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-info mb-2"></i>
+                    <h5 class="fw-bold">Completed Visits</h5>
+                    <h3>@Model.CompletedSchedules</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Visits -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h5 class="fw-bold">Pending Visits</h5>
+                    <h3>@Model.PendingSchedules</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prescriptions -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <i class="fas fa-pills fa-2x text-danger mb-2"></i>
+                    <h5 class="fw-bold">Prescriptions</h5>
+                    <h3>@Model.Prescriptions</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discharged Patients -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <i class="fas fa-bed fa-2x text-secondary mb-2"></i>
+                    <h5 class="fw-bold">Discharged Patients</h5>
+                    <h3>@Model.DischargedPatients</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

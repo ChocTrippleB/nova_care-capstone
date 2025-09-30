@@ -87,7 +87,7 @@
                     @if (isDoctor)
                     {
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Dashboard" asp-action="Index">
+                            <a class="nav-link" asp-controller="DocDashboard" asp-action="Index">
                                 <i class="ti-dashboard menu-icon"></i>
                                 <span class="menu-title">Dashboard</span>
                             </a>
@@ -129,7 +129,7 @@
                         </li>
                         <!-- Create Patient Schedule -->
                         <li class="nav-item">
-                            <a class="nav-link" href="@Url.Action("Index", "Appointment")">
+                            <a class="nav-link" href="@Url.Action("Index", "VisitSchedule")">
                                 <i class="ti-calendar menu-icon"></i>
                                 <span class="menu-title">Patient Schedule</span>
                             </a>

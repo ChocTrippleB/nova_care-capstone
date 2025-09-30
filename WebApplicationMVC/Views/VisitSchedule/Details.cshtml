@@ -36,16 +36,23 @@
         <div class="col-md-4">
             <div class="card shadow-sm mb-4">
                 <div class="card-body">
-                    <div class="d-flex align-items-end mb-3">
+                    <!-- Patient Header -->
+                    <div class="d-flex align-items-center mb-3">
                         <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
-                        <h2 class="mb-0">@Model.Patient.FirstName @Model.Patient.LastName</h2>
+                        <h4 class="mb-0 fw-bold">
+                            @Model.Patient.FirstName @Model.Patient.LastName
+                        </h4>
                     </div>
+
                 </div>
-                <p><strong>Date of Birth:</strong>@Model.Patient.DateOfBirth</p>
-                <p><strong>Gender:</strong>@Model.Patient.Gender</p>
-                <p><strong>ID NO:</strong>@Model.Patient.IDNo</p>
-                <p><strong>Contact Number:</strong>@Model.Patient.ContactNumber</p>
-                <p><strong>Email:</strong>@Model.Patient.Email</p>
+                <!-- Patient Details -->
+                <ul class="list-unstyled text-center mb-4">
+                    <li><strong>Date of Birth:</strong> @Model.Patient.DateOfBirth</li>
+                    <li><strong>Gender:</strong> @Model.Patient.Gender</li>
+                    <li><strong>ID No:</strong> @Model.Patient.IDNo</li>
+                    <li><strong>Contact Number:</strong> @Model.Patient.ContactNumber</li>
+                    <li><strong>Email:</strong> @Model.Patient.Email</li>
+                </ul>
             </div>
         </div>
     </div>
@@ -59,19 +66,17 @@
             
             <h4 class="card-title mb-4">Visit Schedule Table</h4>
 
-            <div>
-                <a href="@Url.Action("Calendar","VisitSchedule", new {id = Model.Patient.Id})"
-                     class="btn btn-outline-primary mb-3">
-                    <i class="fas fa-calendar-alt"></i> View Calendar
-                </a>
-                <a href="@Url.Action("Create","VisitSchedule", new {id=Model.Patient.Id})">
-                     class="btn btn-outline-success mb-3">
-                        <i class="fas fa-plus"></i> Add Schedule
-                    
-
-                </a>
-            </div>
-                <div class="table-responsive">
+                    <div >
+                        <a href="@Url.Action("Calendar", "VisitSchedule", new { id = Model.Patient.Id })"
+                           class="btn btn-outline-primary flex-fill">
+                            <i class="fas fa-calendar-alt"></i> View Calendar
+                        </a>
+                        <a href="@Url.Action("Create", "VisitSchedule", new { id = Model.Patient.Id })"
+                           class="btn btn-outline-success flex-fill">
+                            <i class="fas fa-plus"></i> Add Schedule
+                        </a>
+                    </div>
+           <div class="table-responsive">
                 <table class="table table-striped">
 
                     <thead class="table-light">

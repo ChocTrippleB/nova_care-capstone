@@ -1,0 +1,57 @@
+﻿@model WebApplicationMVC.Models.Patient
+@{
+    ViewData["Title"] = "Review Discharge";
+}
+<h2>Review Discharge for @Model.FirstName @Model.LastName</h2>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p><strong>Gender:</strong> @Model.Gender</p>
+        <p><strong>Admission Date:</strong> @(Model.Admissions?.FirstOrDefault()?.AdmissionDate.ToShortDateString())</p>
+        <p><strong>Ward:</strong> @Model.Ward?.Name</p>
+        <p><strong>Status:</strong> @Model.Status</p>
+    </div>
+</div>
+
+
+<h4>Discharge Instructions</h4>
+
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                
+                <th>Instructions</th>
+                <th>Diagnosis</th>
+                <th>Discharge Date</th>
+                <th>Follow-Up</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if ( Model.DischargeInstructions!=null &&  Model.DischargeInstructions.Any())
+            {
+                        @foreach (var di in Model.DischargeInstructions)
+                        {
+                            <tr>
+                    
+                                <td>@di.Instructions</td>
+                                <td>@di.DiagnosisSummary</td>
+                                <td>@di.DischargeDate?.ToShortDateString()</td>
+                                <td>@di.FollowUpDate?.ToShortDateString()</td>
+                            </tr>
+                        }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4">No discharge instructions available.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <form asp-action="FinalizeDischarge" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-success">Finalize Discharge</button>
+        <a asp-action="DischargeQueue" class="btn btn-secondary">Cancel</a>
+    </form>
+

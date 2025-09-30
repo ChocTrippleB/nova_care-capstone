@@ -21,9 +21,12 @@
             </a>
         </div>
     </div>
+
     <div id="calendar"></div>
 
 </div>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
 @section Scripts {
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -36,10 +39,11 @@
                     center: 'title',
                     right: 'dayGridMonth,timeGridWeek,timeGridDay'
                 },
-               events:'@Url.Action("GetSchedules","VisitSchedule")?id=@Model.PatientId',
-               eventClick:function(info){
-                   alert('Visit Schedule:'+ info .event.title+ '\nReason'+info.event.extendedProps.description);
-               },
+               events:'@Url.Action("GetSchedule","VisitSchedule")?id=@Model.PatientId',
+                       eventClick: function(info){
+                alert('Visit Schedule: ' + info.event.title + '\nReason: ' + info.event.extendedProps.description);
+            },
+        
                 // Click empty date -> redirect to Create form
                 dateClick: function (info) {
                     window.location.href = '@Url.Action("Create", "VisitSchedule", new { id = Model.PatientId })'
