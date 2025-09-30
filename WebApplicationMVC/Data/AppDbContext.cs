@@ -180,12 +180,12 @@ namespace WebApplicationMVC.Data
 				.WithMany(a => a.AdministerMedications)
 				.HasForeignKey(m => m.WardMedicationId)
 				.OnDelete(DeleteBehavior.Restrict);
-			////Test Roles
-			modelBuilder.Entity<AdministerMedication>()
-				.HasOne(r => r.Role)
-				.WithMany(s => s.AdministerMedications)
-				.HasForeignKey(r => r.RoleId)
-				.OnDelete(DeleteBehavior.Restrict);
+			//////Test Roles
+			//modelBuilder.Entity<AdministerMedication>()
+			//	.HasOne(r => r.Role)
+			//	.WithMany(s => s.AdministerMedications)
+			//	.HasForeignKey(r => r.RoleId)
+			//	.OnDelete(DeleteBehavior.Restrict);
 
 			//PAtient vitals
 			modelBuilder.Entity<PatientVitals>()
@@ -199,12 +199,13 @@ namespace WebApplicationMVC.Data
 				.WithMany(p => p.PatientVitals)
 				.HasForeignKey(a => a.EmployeeID)
 				.OnDelete(DeleteBehavior.Restrict);
-			////Test Roles
-			modelBuilder.Entity<PatientVitals>()
-				.HasOne(r => r.Role)
-				.WithMany(s => s.PatientVitals)
-				.HasForeignKey(r => r.RoleId)
-				.OnDelete(DeleteBehavior.Restrict);
+
+			//////Test Roles
+			//modelBuilder.Entity<PatientVitals>()
+			//	.HasOne(r => r.Role)
+			//	.WithMany(s => s.PatientVitals)
+			//	.HasForeignKey(r => r.RoleId)
+			//	.OnDelete(DeleteBehavior.Restrict);
 
 			//Treat Patient
 			modelBuilder.Entity<TreatPatient>()
@@ -218,12 +219,12 @@ namespace WebApplicationMVC.Data
 				.WithMany(t => t.TreatPatients)
 				.HasForeignKey(e => e.EmployeeID)
 				.OnDelete(DeleteBehavior.Cascade);
-			////Test Roles
-			modelBuilder.Entity<TreatPatient>()
-				.HasOne(r => r.Role)
-				.WithMany(s => s.TreatPatients)
-				.HasForeignKey(r => r.RoleId)
-				.OnDelete(DeleteBehavior.Restrict);
+			//////Test Roles
+			//modelBuilder.Entity<TreatPatient>()
+			//	.HasOne(r => r.Role)
+			//	.WithMany(s => s.TreatPatients)
+			//	.HasForeignKey(r => r.RoleId)
+			//	.OnDelete(DeleteBehavior.Restrict);
 
 			//Medicine Schedule
 			modelBuilder.Entity<MedicineSchedule>()
@@ -249,12 +250,12 @@ namespace WebApplicationMVC.Data
 				.WithMany(s => s.MedicineSchedules)
 				.HasForeignKey(pi => pi.PrescriptionId)
 				.OnDelete(DeleteBehavior.Cascade);
-            ////Test Roles
-            modelBuilder.Entity<MedicineSchedule>()
-                .HasOne(r => r.Role)
-                .WithMany(s => s.MedicineSchedules)
-                .HasForeignKey(r => r.RoleId)
-                .OnDelete(DeleteBehavior.Restrict);
+            //////Test Roles
+            //modelBuilder.Entity<MedicineSchedule>()
+            //    .HasOne(r => r.Role)
+            //    .WithMany(s => s.MedicineSchedules)
+            //    .HasForeignKey(r => r.RoleId)
+            //    .OnDelete(DeleteBehavior.Restrict);
 
 
             //Medication times
@@ -275,12 +276,12 @@ namespace WebApplicationMVC.Data
 				 .WithMany(m => m.MedicationTimes)
 				 .HasForeignKey(w => w.WardId)
 				 .OnDelete(DeleteBehavior.Restrict);
-			////Test Roles
-			modelBuilder.Entity<MedicationTime>()
-				.HasOne(r => r.Role)
-				.WithMany(s => s.MedicationTimes)
-				.HasForeignKey(r => r.RoleId)
-				.OnDelete(DeleteBehavior.Restrict);
+			//////Test Roles
+			//modelBuilder.Entity<MedicationTime>()
+			//	.HasOne(r => r.Role)
+			//	.WithMany(s => s.MedicationTimes)
+			//	.HasForeignKey(r => r.RoleId)
+			//	.OnDelete(DeleteBehavior.Restrict);
 
             //Ask For Doctors Assistance
             modelBuilder.Entity<DoctorNotifications>()
@@ -295,11 +296,11 @@ namespace WebApplicationMVC.Data
 				.HasForeignKey(w=> w.WardId)
 				.OnDelete(DeleteBehavior.Restrict);
 
-			modelBuilder.Entity<DoctorNotifications>()
-				.HasOne(r => r.Role)
-				.WithMany(n=> n.DoctorNotifications)
-				.HasForeignKey(r => r.RolesId)
-				.OnDelete(DeleteBehavior.Restrict);
+			//modelBuilder.Entity<DoctorNotifications>()
+			//	.HasOne(r => r.Role)
+			//	.WithMany(n=> n.DoctorNotifications)
+			//	.HasForeignKey(r => r.RolesId)
+			//	.OnDelete(DeleteBehavior.Restrict);
 
 			modelBuilder.Entity<DoctorNotifications>()
 				.HasOne(a=> a.ApplicationUser)

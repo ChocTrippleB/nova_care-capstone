@@ -22,15 +22,13 @@ namespace WebApplicationMVC.Models.Kananelo
 		public string Message { get; set; } = null!;
 		[Required]
 		public DateTime CreatedAt { get; set; } = DateTime.Now;
-		[Required]
-		[ForeignKey("Role")]
-		public Guid RolesId { get; set; }
+		
 
 		// date holders 
 
 		public virtual Patient Patient { get; set; } = null!;
 		public virtual ApplicationUser ApplicationUser { get; set; } = null!;
 		public virtual Ward Ward { get; set; } = null!;
-		public virtual ApplicationRole Role { get; set; } = null!;
+		//public virtual ApplicationRole Role { get; set; } = null!;
 	}
 }

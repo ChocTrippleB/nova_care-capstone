@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
 using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Controllers.Kananelo
@@ -10,9 +11,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
 	public class DoctorNotificationController : Controller
 	{
 		private readonly AppDbContext app;
-		private readonly UserManager<IdentityUser> userManager;
+		private readonly UserManager<ApplicationUser> userManager;
 
-		public DoctorNotificationController(AppDbContext app, UserManager<IdentityUser> userManager)
+		public DoctorNotificationController(AppDbContext app, UserManager<ApplicationUser> userManager)
 		{
 			this.app = app;
 			this.userManager = userManager;
@@ -53,10 +54,16 @@ namespace WebApplicationMVC.Controllers.Kananelo
 				new { Value = "false", Text = "Non-Emergency" }
 			}, "Value", "Text", Emergency.HasValue ? Emergency.Value.ToString().ToLower() : ""
 			);
+
 			ViewBag.emergency = emergencyvalues;
-			ViewBag.patients = new SelectList(app.Patients, "PatientId", "LastName", patientID);
-			ViewBag.employees = new SelectList(app.Users, "Id", "LastName", employeeID);
-			ViewBag.ward = new SelectList(app.Ward, "WardId", "Name", wardId);
+
+            var patients = await app.Patients.ToListAsync();
+            if (patients == null) { return NotFound("The patients are not retrived"); }
+            var employee = await app.Users.ToListAsync();
+            if (employee == null) { return NotFound("The users are not retrived"); }
+            ViewBag.patients = new SelectList(patients, "Id", "LastName", patientID);
+            ViewBag.employees = new SelectList(employee, "Id", "LastName", employeeID);
+            ViewBag.ward = new SelectList(app.Ward, "WardId", "Name", wardId);
 			//var data = await app.Notifications.Include(e => e.Employee).Include(p => p.Patient)
 			//	.Include(w => w.Ward)
 			//	.OrderByDescending(c=> c.CreatedAt).ToListAsync();
@@ -65,31 +72,31 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
 		public async Task<IActionResult> SendNotification()
 		{
-			var useremail = await userManager.GetUserAsync(User);
-			if (useremail == null) { return NotFound("User Not found"); }
-			var data = await app.Users.FirstOrDefaultAsync(e => e.Email == useremail.Email);
-			if (data == null)
-			{
-				return NotFound();
-			}
-			//Suposedly get the role of a user using ID
-			var Roles = await app.Roles.FindAsync(data);
-			if (Roles == null)
-			{
-				return NotFound();
-			}
-			ViewBag.EmployeeID = data.Id;
-			ViewBag.Employee = $"{Roles.Name} {data.LastName}";
+            // returns the comnabination of the role plus lastname of an employee so no confusion is made
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            var roleName = role?.FirstOrDefault();
+            var data = await app.Users.FirstOrDefaultAsync(e => e.Email == user.Email);
+            if (data == null)
+            {
+                return NotFound();
+            }
 
-			//returns the first and last name of the patient combined into 1 
-			var listPatients = app.Patients.Select(p => new SelectListItem
-			{
-				Value = p.Id.ToString(),
-				Text = p.FirstName + " " + p.LastName
-			}).ToList();
-			ViewBag.Patient = listPatients;
+            ViewBag.EmployeeID = data?.Id;
+            ViewBag.Employee = $"{roleName} {data?.LastName}";
 
-			ViewBag.Wards = new SelectList(app.Ward.ToList(), "WardId", "Name");
+            //returns the first and last name of the patient combined into 1 
+
+            ViewBag.Patient = new SelectList(app.Patients
+                .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
+                , "Id", "FullName");
+
+            ViewBag.Wards = new SelectList(app.Ward.ToList(), "WardId", "Name");
 			return View();
 		}
 		[HttpPost]

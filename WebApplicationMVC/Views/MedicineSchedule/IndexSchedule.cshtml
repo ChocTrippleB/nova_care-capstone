@@ -14,17 +14,17 @@
 
 
     <h2>Role: </h2>
-    <p>@Model.Role.NormalizedName</p><!--Should be Role so have to map roles somehow and connect them to signed in person-->
+    <p>@ViewBag.RoleName </p><!--Should be Role so have to map roles somehow and connect them to signed in person-->
     <h2>Names : </h2>
     <p>@Model.ApplicationUser.LastName @Model.ApplicationUser.FirstName</p>
     <h2>Allowed Medicine Schedule: </h2>
-    @if (Model.Role.NormalizedName == "NURSE")
+    @if (ViewBag.RoleName == "NURSE")
     {
         <text>Limited to Distributed Medicine Till Schedule 4</text>
         <br />
         <a asp-action="IndexNurse" asp-controller="User" class="btn btn-danger">Close</a>
     }
-    else if (Model.Role.NormalizedName == "MATRON")
+    else if (ViewBag.RoleName == "MATRON")
     {
         <text>Can Dispense any Medicine</text>
         <br />

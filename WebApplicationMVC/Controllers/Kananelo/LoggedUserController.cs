@@ -1,15 +1,16 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
 
 namespace WebApplicationMVC.Controllers.Kananelo
 {
 	public class LoggedUserController : Controller
 	{
 		private readonly AppDbContext app;
-		private readonly UserManager<IdentityUser> userManager;
+		private readonly UserManager<ApplicationUser> userManager;
 
-		public LoggedUserController(AppDbContext app, UserManager<IdentityUser> userManager)
+		public LoggedUserController(AppDbContext app, UserManager<ApplicationUser> userManager)
 		{
 			this.app = app;
 			this.userManager = userManager;

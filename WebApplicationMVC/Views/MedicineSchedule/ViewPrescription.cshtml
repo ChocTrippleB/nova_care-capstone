@@ -1,4 +1,4 @@
-﻿@model WebApplicationMVC.Models.Kananelo.MedicineSchedule
+﻿@model WebApplicationMVC.Models.Kananelo.MedicineSchedule;
 @{
     ViewData["Title"] = "View Patient Prescription";
 
@@ -12,7 +12,7 @@
     <h1>Prescription</h1>
     <p><strong>Date: </strong>@DateTime.Now.ToString("dd MMM yyyy HH:mm")</p>
     <p><strong>Patient: </strong>@Model.Patient.FirstName @Model.Patient.LastName</p>
-    <p><strong>Prescribed by: </strong>@Model.Role.Name @Model.ApplicationUser.LastName</p>
+    <p><strong>Prescribed by: </strong>@ViewBag.RoleName  @Model.ApplicationUser.LastName</p>
     <br />
     <h4><strong>Medications</strong></h4>
     <p>@Model.PrescriptionItem.Prescription</p>

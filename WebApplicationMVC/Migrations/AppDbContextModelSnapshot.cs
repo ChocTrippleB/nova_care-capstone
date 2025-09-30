@@ -644,9 +644,6 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<int>("WardMedicationId")
                         .HasColumnType("int");
 
@@ -655,8 +652,6 @@ namespace WebApplicationMVC.Migrations
                     b.HasIndex("EmployeeID");
 
                     b.HasIndex("PatientId");
-
-                    b.HasIndex("RoleId");
 
                     b.HasIndex("WardMedicationId");
 
@@ -687,9 +682,6 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("RolesId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<int>("WardId")
                         .HasColumnType("int");
 
@@ -698,8 +690,6 @@ namespace WebApplicationMVC.Migrations
                     b.HasIndex("EmployeeID");
 
                     b.HasIndex("PatientId");
-
-                    b.HasIndex("RolesId");
 
                     b.HasIndex("WardId");
 
@@ -723,9 +713,6 @@ namespace WebApplicationMVC.Migrations
                     b.Property<TimeOnly>("PillsTime")
                         .HasColumnType("time");
 
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<int>("WardId")
                         .HasColumnType("int");
 
@@ -734,8 +721,6 @@ namespace WebApplicationMVC.Migrations
                     b.HasIndex("EmployeeID");
 
                     b.HasIndex("PatientID");
-
-                    b.HasIndex("RoleId");
 
                     b.HasIndex("WardId");
 
@@ -762,9 +747,6 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("PrescriptionId")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("ScheduleID");
 
                     b.HasIndex("EmployeeID");
@@ -774,8 +756,6 @@ namespace WebApplicationMVC.Migrations
                     b.HasIndex("PatientId");
 
                     b.HasIndex("PrescriptionId");
-
-                    b.HasIndex("RoleId");
 
                     b.ToTable("MedicineSchedules");
                 });
@@ -812,9 +792,6 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("RaspiratoryRate")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<int>("SystolicBp")
                         .HasColumnType("int");
 
@@ -826,8 +803,6 @@ namespace WebApplicationMVC.Migrations
                     b.HasIndex("EmployeeID");
 
                     b.HasIndex("PatientID");
-
-                    b.HasIndex("RoleId");
 
                     b.ToTable("PatientVitals");
                 });
@@ -846,9 +821,6 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("PatienId")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateOnly>("TreatmentDate")
                         .HasColumnType("date");
 
@@ -861,8 +833,6 @@ namespace WebApplicationMVC.Migrations
                     b.HasIndex("EmployeeID");
 
                     b.HasIndex("PatienId");
-
-                    b.HasIndex("RoleId");
 
                     b.ToTable("TreatPatients");
                 });
@@ -1588,7 +1558,7 @@ namespace WebApplicationMVC.Migrations
             modelBuilder.Entity("WebApplicationMVC.Models.CalenderNotifications", b =>
                 {
                     b.HasOne("WebApplicationMVC.Models.ApplicationRole", "Role")
-                        .WithMany("CalenderNotifications")
+                        .WithMany()
                         .HasForeignKey("Roles")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -1648,12 +1618,6 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.ApplicationRole", "Role")
-                        .WithMany("AdministerMedications")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("WebApplicationMVC.Models.WardMedication", "WardMedication")
                         .WithMany("AdministerMedications")
                         .HasForeignKey("WardMedicationId")
@@ -1663,8 +1627,6 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("Patient");
-
-                    b.Navigation("Role");
 
                     b.Navigation("WardMedication");
                 });
@@ -1683,12 +1645,6 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.ApplicationRole", "Role")
-                        .WithMany("DoctorNotifications")
-                        .HasForeignKey("RolesId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("WebApplicationMVC.Models.Ward", "Ward")
                         .WithMany("DoctorNotifications")
                         .HasForeignKey("WardId")
@@ -1698,8 +1654,6 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("Patient");
-
-                    b.Navigation("Role");
 
                     b.Navigation("Ward");
                 });
@@ -1718,12 +1672,6 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.ApplicationRole", "Role")
-                        .WithMany("MedicationTimes")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("WebApplicationMVC.Models.Ward", "Ward")
                         .WithMany("MedicationTimes")
                         .HasForeignKey("WardId")
@@ -1733,8 +1681,6 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("Patient");
-
-                    b.Navigation("Role");
 
                     b.Navigation("Ward");
                 });
@@ -1765,12 +1711,6 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.ApplicationRole", "Role")
-                        .WithMany("MedicineSchedules")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("Patient");
@@ -1778,8 +1718,6 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("PatientInstruction");
 
                     b.Navigation("PrescriptionItem");
-
-                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.PatientVitals", b =>
@@ -1796,17 +1734,9 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.ApplicationRole", "Role")
-                        .WithMany("PatientVitals")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("Patient");
-
-                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.TreatPatient", b =>
@@ -1823,17 +1753,9 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.ApplicationRole", "Role")
-                        .WithMany("TreatPatients")
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("ApplicationUser");
 
                     b.Navigation("Patient");
-
-                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Patient", b =>
@@ -2120,7 +2042,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.Ward", "Ward")
-                        .WithMany("WardConsumables")
+                        .WithMany("Consumables")
                         .HasForeignKey("WardId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2139,7 +2061,7 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.Ward", "Ward")
-                        .WithMany()
+                        .WithMany("Medications")
                         .HasForeignKey("WardId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -2147,23 +2069,6 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("Medication");
 
                     b.Navigation("Ward");
-                });
-
-            modelBuilder.Entity("WebApplicationMVC.Models.ApplicationRole", b =>
-                {
-                    b.Navigation("AdministerMedications");
-
-                    b.Navigation("CalenderNotifications");
-
-                    b.Navigation("DoctorNotifications");
-
-                    b.Navigation("MedicationTimes");
-
-                    b.Navigation("MedicineSchedules");
-
-                    b.Navigation("PatientVitals");
-
-                    b.Navigation("TreatPatients");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.ApplicationUser", b =>
@@ -2278,15 +2183,17 @@ namespace WebApplicationMVC.Migrations
                 {
                     b.Navigation("Beds");
 
+                    b.Navigation("Consumables");
+
                     b.Navigation("DoctorNotifications");
 
                     b.Navigation("MedicationTimes");
 
+                    b.Navigation("Medications");
+
                     b.Navigation("PatientVisits");
 
                     b.Navigation("Patients");
-
-                    b.Navigation("WardConsumables");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.WardConsumable", b =>

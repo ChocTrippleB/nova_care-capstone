@@ -66,7 +66,7 @@ namespace WebApplicationMVC
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
+                pattern: "{controller=LandingPage}/{action=LandingIndex}/{id?}")
                 .WithStaticAssets();
 
             app.Run();

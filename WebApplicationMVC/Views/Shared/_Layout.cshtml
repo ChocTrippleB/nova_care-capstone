@@ -6,6 +6,7 @@
     bool isDoctor = User?.IsInRole("Doctor") ?? false;
     bool isPatient = User?.IsInRole("Patients") ?? false;
     bool isStock = User?.IsInRole("Stock") ?? false;
+    bool isNurse = User?.IsInRole("Nurse") ?? false;
     bool isStaff = isAdmin || isManager; // Admin OR Manager
 }
 
@@ -143,11 +144,11 @@
                                 <a class="nav-link" asp-controller="Home" asp-action="Dashboard">
                                     <i class="bi bi-speedometer2"></i> Dashboard
                                 </a>
-                            </li>
-                            <li class="nav-item">
+                       </li>
+                       <li class="nav-item">
                                 <a class="nav-link" asp-controller="Patient" asp-action="Index">
                                     <i class="bi bi-folder2-open"></i> Patients</a>
-                            </li>
+                       </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Beds" asp-action="Index">
                                     <i class="bi bi-grid-3x3-gap-fill"></i> Beds</a>
@@ -168,6 +169,52 @@
                                 <a class="nav-link" asp-controller="PatientMovements" asp-action="Index">
                                     <i class="bi bi-arrows-move"></i> Movements</a>
                             </li> 
+                    }
+                    @if (isNurse)
+                    {
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
+
+                        </li>
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="DoctorsInstructions" asp-action="IndexInstructions">Doctors Instructions</a>
+
+                        </li>
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="MedicineSchedule" asp-action="IndexSchedule">Schedule Dispensment level</a>
+
+                        </li>
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="MedicineTime" asp-action="IndexTime">Medicine Intake Time</a>
+
+                        </li>
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="PatientVitals" asp-action="IndexVitals">Patient Vitals</a>
+
+                        </li>
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="PatientTreatment" asp-action="PatientTreatmentIndex">Treatments</a>
+                        </li>
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="MedicineSchedule" asp-action="Prescription">Prescriptions</a>
+
+                        </li>
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="HomAdministerMeds" asp-action="AdministerIndex">Administer Medication</a>
+                        </li>
+                        <li class="nav-item">
+
+                            <a class="nav-link" asp-area="" asp-controller="DoctorsNotification" asp-action="SendNotification">Ask For Assistance</a>
+
+                        </li>
                     }
 
                     <!-- Admin OR Manager -->
@@ -191,6 +238,7 @@
                             </ul>
                         </li>
                     }
+                    
 
                 </ul>
                 <!-- Right: Auth links / user menu -->

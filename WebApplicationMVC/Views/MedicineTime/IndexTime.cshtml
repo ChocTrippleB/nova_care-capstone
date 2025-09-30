@@ -60,7 +60,7 @@
         @foreach (var data in Model)
         {
             <tr>
-                <td>@data.Role.Name</td>
+                <td>@ViewBag.RoleName</td>
                 <td>@data.ApplicationUser.LastName</td>
                 <td>@data.Patient.FirstName</td>
                 <td>@data.Patient.LastName</td>
