@@ -22,3 +22,14 @@ $(document).ready(function () {
         });
     });
 });
+
+// search bar Kananelo
+$(document).ready(function () {
+    $("#searchBox").on("keyup", function () {
+        let value = $(this).val().toLowerCase();
+
+        $("#people-table tbody tr").filter(function () {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+});

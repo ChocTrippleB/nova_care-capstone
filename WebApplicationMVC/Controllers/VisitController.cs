@@ -65,17 +65,16 @@ namespace WebApplicationMVC.Controllers
 
 			return View(vm);
 		}
-		public async Task<IActionResult> Create(int patientId)
+		public async Task<IActionResult> Create(int id)
 		{
-			var patient = await _context.Patients.FindAsync(patientId);
+			var patient = await _context.Patients.FindAsync(id);
 			if (patient == null) return NotFound();
 
-			var model = new PatientVisitViewModel
+			var model = new PatientVisit
 			{
-				PatientId = patientId,
+				PatientId = patient.Id,
 				VisitDate = DateTime.Now,
-				VisitType = "Consultation", // default
-				IsFollowUp = false,
+				
 			};
 
 			return View(model);
@@ -83,33 +82,18 @@ namespace WebApplicationMVC.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Create(PatientVisitViewModel model)
+		public async Task<IActionResult> Create(PatientVisit visit)
 		{
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
 			{
 				ModelState.AddModelError("", "You must be logged in.");
-				return View(model);
+				return View(visit);
 			}
-			
-			
-			if (!ModelState.IsValid)
-			{
-				return View(model);
-			}
+			 //Assign the logged-in user's Guid (ApplicationUser Id)
 
-			var visit = new PatientVisit
-			{
-				PatientId = model.PatientId,
-				DoctorId = GetCurrentDoctorId(),//Guid.Parse(users.Id), // Automatically assign logged-in doctor
-		         //DoctorId = Guid.Parse(user.Id),
-
-				VisitDate = model.VisitDate,
-				VisitType = model.VisitType,
-				Notes = model.Notes,
-				IsFollowUp = model.IsFollowUp
-			};  
-
+		   visit.DoctorId = user.Id;
+			visit.VisitDate = DateTime.Now;
 			try
 			{
 				_context.PatientVisit.Add(visit);
@@ -117,13 +101,13 @@ namespace WebApplicationMVC.Controllers
 				await _context.SaveChangesAsync();
 
 				// Redirect to patient details after creating visit
-				return RedirectToAction("Details", new { id = model.PatientId });
+				return RedirectToAction("Details", new { id =visit.PatientId });
 			}
 			catch (DbUpdateException)
 			{
 				ModelState.AddModelError("", "Unable to save changes. Try again, and if the problem persists see your system administrator.");
 			}
-			return View(model);
+			return View(visit);
 
 		}
 
