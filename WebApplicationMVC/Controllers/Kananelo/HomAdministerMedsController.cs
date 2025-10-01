@@ -36,7 +36,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             }
             if (medication != null)
             {
-                data = data.Where(m => m.WardMedication.Medication.Name == medication);
+                data = data.Where(m => m.Medication.Name == medication);
             }
             var patients = await app.Patients.ToListAsync();
             if (patients == null) { return NotFound("The patients are not retrived"); }

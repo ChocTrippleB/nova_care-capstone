@@ -552,19 +552,19 @@ namespace WebApplicationMVC.Migrations
                     b.Property<Guid>("EmployeeID")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("PatientId")
+                    b.Property<int>("MedicationId")
                         .HasColumnType("int");
 
-                    b.Property<int>("WardMedicationId")
+                    b.Property<int>("PatientId")
                         .HasColumnType("int");
 
                     b.HasKey("AdMinisterID");
 
                     b.HasIndex("EmployeeID");
 
-                    b.HasIndex("PatientId");
+                    b.HasIndex("MedicationId");
 
-                    b.HasIndex("WardMedicationId");
+                    b.HasIndex("PatientId");
 
                     b.ToTable("AdministerMedications");
                 });
@@ -1581,23 +1581,23 @@ namespace WebApplicationMVC.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("WebApplicationMVC.Models.Medication", "Medication")
+                        .WithMany("AdministerMedications")
+                        .HasForeignKey("MedicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
                         .WithMany("AdministerMedications")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApplicationMVC.Models.WardMedication", "WardMedication")
-                        .WithMany("AdministerMedications")
-                        .HasForeignKey("WardMedicationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("ApplicationUser");
 
-                    b.Navigation("Patient");
+                    b.Navigation("Medication");
 
-                    b.Navigation("WardMedication");
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.DoctorNotifications", b =>
@@ -2105,6 +2105,8 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.Medication", b =>
                 {
+                    b.Navigation("AdministerMedications");
+
                     b.Navigation("WardMedications");
                 });
 
@@ -2201,8 +2203,6 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.WardMedication", b =>
                 {
-                    b.Navigation("AdministerMedications");
-
                     b.Navigation("PrescriptionItems");
 
                     b.Navigation("StockAlerts");
