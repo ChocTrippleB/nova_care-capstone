@@ -237,46 +237,49 @@
                         </li>
                         <li class="nav-item">
 
-                            <a class="nav-link" asp-area="" asp-controller="DoctorNotification" asp-action="NotificationIndex">Needed assistance</a>
-
-                        </li>
-                    }
-                    <!-- Angie -->
-                    @if (isPatient)
-                    {
-                       <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="Dashboard">
-                                    <i class="bi bi-speedometer2"></i> Dashboard
-                                </a>
-                       </li>
-                       <li class="nav-item">
-                                <a class="nav-link" asp-controller="Patient" asp-action="Index">
-                                    <i class="bi bi-folder2-open"></i> Patients</a>
-                       </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Beds" asp-action="Index">
-                                    <i class="bi bi-grid-3x3-gap-fill"></i> Beds</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Patient" asp-action="RecycleBin">
-                                    <i class="bi bi-archive-fill"></i> Discharged</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Patient" asp-action="Index">
-                                    <i class="bi bi-person-badge"></i> Doctors</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Ward" asp-action="Index">
-                                    <i class="bi bi-building"></i> Ward</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="PatientMovement" asp-action="Index">
-                                    <i class="bi bi-arrows-move"></i> Movements</a>
-                            </li> 
-                    }
-                    @if (isNurse)
-                    {
-                        <li class="nav-item">
+                            }
+                            <!-- Angie -->
+                            @if (isPatient)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Home" asp-action="Dashboard">
+                                        <i class="bi bi-speedometer2"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Patient" asp-action="Index">
+                                        <i class="bi bi-folder2-open"></i> Patients
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Beds" asp-action="Index">
+                                        <i class="bi bi-grid-3x3-gap-fill"></i> Beds
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Patient" asp-action="RecycleBin">
+                                        <i class="bi bi-archive-fill"></i> Discharged
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Patient" asp-action="Index">
+                                        <i class="bi bi-person-badge"></i> Doctors
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Ward" asp-action="Index">
+                                        <i class="bi bi-building"></i> Ward
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="PatientMovement" asp-action="Index">
+                                        <i class="bi bi-arrows-move"></i> Movements
+                                    </a>
+                                </li>
+                            }
+                            @if (isNurse)
+                            {
+                                <li class="nav-item">
 
                                     <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
 
