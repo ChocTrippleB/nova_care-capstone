@@ -19,7 +19,7 @@
                 <dd class="col-sm-8">@Model.ScheduledDate.ToString("f")</dd>
 
                 <dt class="col-sm-4">Reason</dt>
-                <dd class="col-sm-8">@Model.Reason ?? "No reason provided"</dd>
+                <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Reason) ? "No reason provided" : Model.Reason)</dd>
 
                 <dt class="col-sm-4">Completed</dt>
                 <dd class="col-sm-8">

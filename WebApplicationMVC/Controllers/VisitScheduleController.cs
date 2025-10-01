@@ -116,44 +116,59 @@ namespace WebApplicationMVC.Controllers
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Create(VisitSchedule schedule)
 		{
+			// 🔍 Debug line to inspect incoming Id
+			Console.WriteLine($"Incoming VisitSchedule.Id: {schedule.Id}");
+
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
 			{
 				ModelState.AddModelError("", "You must be logged in.");
 				return View(schedule);
 			}
-			////Convert string user.Id to Guid for DoctorId assignment
-			//if (Guid.TryParse(user.Id.ToString(), out Guid doctorGuid))
-			//{
-			//	schedule.DoctorId = doctorGuid;
-			//}
-			//else
-			//{
-			//	ModelState.AddModelError("", "Invalid user ID format.");
-			//	return View(schedule);
-			//}
-			//ModelState.Remove("DoctorId"); // remove required check from binder, since we’re setting it manually
+
+			// Convert string user.Id to Guid for DoctorId assignment
+			if (Guid.TryParse(user.Id.ToString(), out Guid doctorGuid))
+			{
+				schedule.DoctorId = doctorGuid;
+			}
+			else
+			{
+				ModelState.AddModelError("", "Invalid user ID format.");
+				return View(schedule);
+			}
+
+			ModelState.Remove("DoctorId"); // remove required check from binder
+
 			try
 			{
+				schedule.Id = 0;
 				_context.Add(schedule);
 				await _context.SaveChangesAsync();
 
-				TempData["SuccessMessage"] = "Patient appointment has successfully scheduled !";
-				return RedirectToAction("Details", "VistitSchedule", new { id = schedule.PatientId });
+				TempData["SuccessMessage"] = "Patient appointment has successfully scheduled!";
+				return RedirectToAction("Details", "VisitSchedule", new { id = schedule.PatientId });
 			}
 			catch (DBConcurrencyException)
 			{
 				ModelState.AddModelError("", "Unable to save changes. Try again.");
 			}
 
-			ViewBag.Patient = await _context.Patients.FindAsync(schedule.PatientId); // Moved this line outside the try block
+			ViewBag.Patient = await _context.Patients.FindAsync(schedule.PatientId);
 			return View(schedule);
 		}
-		//The Get method for Edit
-		public async Task<IActionResult> Edit(int id)
+
+		// GET: VisitSchedule/Edit/5
+		[HttpGet]
+		public async Task<IActionResult> Edit(int? id)
 		{
-			var schedule = await _context.VisitSchedule.FindAsync(id);
-			if (schedule == null || schedule.IsDeleted) return NotFound();
+			if (id == null)
+				return NotFound();
+
+			var schedule = await _context.VisitSchedule
+				.FirstOrDefaultAsync(e => e.Id == id);
+
+			if (schedule == null)
+				return NotFound();
 
 			var vm = new VisitScheduleViewModel
 			{
@@ -166,30 +181,72 @@ namespace WebApplicationMVC.Controllers
 
 			return View(vm);
 		}
-		//The Post method for Edit
+
+		// POST: VisitSchedule/Edit/5
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Edit(int id, VisitScheduleViewModel model)
+		public async Task<IActionResult> Edit(int id, VisitScheduleViewModel vm)
 		{
-			if (id != model.Id)
+			if (id != vm.Id)
 				return NotFound();
 
 			if (ModelState.IsValid)
 			{
-				var schedule = await _context.VisitSchedule.FindAsync(model.Id);
-				if (schedule == null || schedule.IsDeleted) return NotFound();
+				try
+				{
+					var schedule = await _context.VisitSchedule.FindAsync(id);
+					if (schedule == null)
+						return NotFound();
 
-				schedule.ScheduledDate = model.ScheduledDate;
-				schedule.Reason = model.Reason;
-				schedule.IsCompleted = model.IsCompleted;
+					// Update properties
+					schedule.PatientId = vm.PatientId;
+					schedule.ScheduledDate = vm.ScheduledDate;
+					schedule.Reason = vm.Reason;
+					schedule.IsCompleted = vm.IsCompleted;
 
-				await _context.SaveChangesAsync();
+					_context.Update(schedule);
+					await _context.SaveChangesAsync();
+					TempData["Success"] = "Schedule updated successfully!";
 
-				TempData["Success"] = "Schedule updated successfully!";
-				return RedirectToAction("Details", "VisitSchedule", new { id = model.PatientId });
+					return RedirectToAction("Details", "VisitSchedule", new { id = vm.PatientId });
+				}
+				catch (DbUpdateConcurrencyException)
+				{
+					if (!_context.VisitSchedule.Any(e => e.Id == vm.Id))
+						return NotFound();
+					else
+						throw;
+				}
 			}
-			return View(model);
+
+			// If validation fails, return to view
+			return View(vm);
 		}
+
+		//[HttpPost]
+		//[ValidateAntiForgeryToken]
+		//public async Task<IActionResult> Edit(int id, VisitScheduleViewModel model)
+		//{
+		//	if (id != model.Id)
+		//		return NotFound();
+
+		//	if (ModelState.IsValid)
+		//	{
+		//		var schedule = await _context.VisitSchedule.FirstOrDefaultAsync(e => e.Id == model.Id);
+
+		//		if (schedule == null ) 
+		//			return NotFound();
+
+		//		schedule.ScheduledDate = model.ScheduledDate;
+		//		schedule.Reason = model.Reason;
+		//		schedule.IsCompleted = model.IsCompleted;
+
+		//		
+		//		await _context.SaveChangesAsync();
+		//		return RedirectToAction("Details", "VisitSchedule", new { id = schedule.PatientId });
+		//	}
+		//	return View(model);
+		//}
 
 		//Get method for Delete
 		public async Task<IActionResult> Delete(int id)

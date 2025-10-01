@@ -50,7 +50,7 @@ namespace WebApplicationMVC.Controllers
 				return NotFound();
 			}
 			var visits = await _context.PatientVisit.
-				Where(v => v.PatientId == id && v.IsDeleted)
+				Where(v => v.PatientId == id)
 				.Include(v => v.VisitProcedures)
 				.Include(v => v.Patient)
 				.OrderByDescending(v => v.VisitDate).
