@@ -37,16 +37,24 @@
             <div class="col-md-4">
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
-                        <div class="d-flex align-items-end mb-3">
+                        <!-- Patient Header -->
+                        <div class="d-flex align-items-center mb-3">
                             <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
-                            <h2 class="mb-0">@Model.Patient.FirstName @Model.Patient.LastName</h2>
+                            <h4 class="mb-0 fw-bold">
+                                @Model.Patient.FirstName @Model.Patient.LastName
+                            </h4>
                         </div>
+
                     </div>
-                    <p><strong>Date of Birth:</strong>@Model.Patient.DateOfBirth</p>
-                    <p><strong>Gender:</strong>@Model.Patient.Gender</p>
-                    <p><strong>Contact Number:</strong>@Model.Patient.ContactNumber</p>
-                    <p><strong>Email:</strong>@Model.Patient.Email</p>
+                    <!-- Patient Details -->
+                    <ul class="list-unstyled text-center mb-4">
+                        <li><strong>Date of Birth:</strong> @Model.Patient.DateOfBirth</li>
+                        <li><strong>Gender:</strong> @Model.Patient.Gender</li>
+                        <li><strong>Contact Number:</strong> @Model.Patient.ContactNumber</li>
+                        <li><strong>Email:</strong> @Model.Patient.Email</li>
+                    </ul>
                 </div>
+            </div>
             </div>
         </div>
         <div class="mb-3">
@@ -55,11 +63,11 @@
             </a>
         </div>
 
-        <div class="card-shadow-sm mb-4">
+        <div class="card shadow-sm mb-4">
             <div class="card-body">
                 <!--Add Visit Button-->
                 <div class="mb-3">
-                    <a asp-action="Create" asp-controller="Visit" asp-route-patientId="@Model.Patient.Id" class="btn btn-outline-success" title="Add Visit">
+                    <a asp-action="Create" asp-controller="Visit" asp-route-id="@Model.Patient.Id" class="btn btn-outline-success" title="Add Visit">
                         <i class="fas fa-plus"></i> 
                     </a>
 

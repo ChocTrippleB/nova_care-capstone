@@ -117,7 +117,7 @@ namespace WebApplicationMVC.Controllers
 		public async Task<IActionResult> Create(VisitSchedule schedule)
 		{
 			// 🔍 Debug line to inspect incoming Id
-			Console.WriteLine($"Incoming VisitSchedule.Id: {schedule.Id}");
+			//Console.WriteLine($"Incoming VisitSchedule.Id: {schedule.Id}");
 
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
@@ -206,7 +206,8 @@ namespace WebApplicationMVC.Controllers
 
 					_context.Update(schedule);
 					await _context.SaveChangesAsync();
-					TempData["Success"] = "Schedule updated successfully!";
+
+					TempData["SuccessMessage"] = "Schedule updated successfully!";
 
 					return RedirectToAction("Details", "VisitSchedule", new { id = vm.PatientId });
 				}

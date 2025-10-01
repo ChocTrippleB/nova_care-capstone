@@ -52,7 +52,7 @@ namespace WebApplicationMVC.Controllers
 			var visits = await _context.PatientVisit.
 				Where(v => v.PatientId == id)
 				.Include(v => v.VisitProcedures)
-				.Include(v => v.Patient)
+				//.Include(v => v.Patient)
 				.OrderByDescending(v => v.VisitDate).
 				ToListAsync();
 
@@ -97,9 +97,9 @@ namespace WebApplicationMVC.Controllers
 			try
 			{
 				_context.PatientVisit.Add(visit);
-				TempData["SuccessMessage"] = "Instruction successfully added!";
 				await _context.SaveChangesAsync();
 
+				TempData["SuccessMessage"] = "Instruction successfully added!";
 				// Redirect to patient details after creating visit
 				return RedirectToAction("Details", new { id =visit.PatientId });
 			}
