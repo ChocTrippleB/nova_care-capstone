@@ -281,11 +281,11 @@
                                     <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
 
                                 </li>
-                                <li class="nav-item">
+                              @*   <li class="nav-item">
 
                                     <a class="nav-link" asp-area="" asp-controller="DoctorsInstructions" asp-action="IndexInstructions">Doctors Instructions</a>
 
-                                </li>
+                                </li> *@
                                 <li class="nav-item">
 
                                     <a class="nav-link" asp-area="" asp-controller="MedicineSchedule" asp-action="IndexSchedule">Schedule Dispensment level</a>
@@ -316,8 +316,7 @@
                                 </li>
                                 <li class="nav-item">
 
-                                    <a class="nav-link" asp-area="" asp-controller="DoctorsNotification" asp-action="SendNotification">Ask For Assistance</a>
-
+                                    <a class="nav-link" asp-action="SendNotification" asp-controller="DoctorNotification">Ask For Assistance</a>
                                 </li>
                             }
                     @if (isMatron)
@@ -327,11 +326,11 @@
                             <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
 
                         </li>
-                        <li class="nav-item">
+                       @*  <li class="nav-item">
 
                             <a class="nav-link" asp-area="" asp-controller="DoctorsInstructions" asp-action="IndexInstructions">Doctors Instructions</a>
 
-                        </li>
+                        </li> *@
                         <li class="nav-item">
 
                             <a class="nav-link" asp-area="" asp-controller="MedicineSchedule" asp-action="IndexSchedule">Schedule Dispensment level</a>

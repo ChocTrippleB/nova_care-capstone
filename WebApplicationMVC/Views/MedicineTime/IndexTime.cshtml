@@ -7,7 +7,7 @@
 <a asp-action="AddMedicinetime" class="btn btn-outline-info">Add New Time</a>
 <br />
 <br />
-<input type="text" placeholder="Search Patient..." id="searchBox" class="form-control" />
+@* <input type="text" placeholder="Search Patient..." id="searchBox" class="form-control" /> *@
 <br />
 <h2>Sort The Table</h2>
 <form class="form-box" method="get">
@@ -65,7 +65,7 @@
                 @foreach (var data in Model)
                 {
                     <tr>
-                        <td>@ViewBag.RoleName</td>
+                        <td>@ViewBag.Role</td>
                         <td>@data.ApplicationUser.LastName</td>
                         <td>@data.Patient.FirstName</td>
                         <td>@data.Patient.LastName</td>
