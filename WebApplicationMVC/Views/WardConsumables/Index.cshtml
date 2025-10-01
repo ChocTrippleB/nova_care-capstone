@@ -2,7 +2,10 @@
 @using Microsoft.AspNetCore.Mvc.Rendering
 
 <div class="container mt-4">
-    <h4>Assign Consumables to Ward</h4>
+    <div class="mb-4 border-bottom pb-2">
+        <h1 class="h4 fw-bold txt mb-1">Consumables to Ward</h1>
+        <p class="text-muted small mb-0">Assign  consumables to a ward and set the threshold for each consumable.</p>
+    </div>
 
     <!-- Assignment Form -->
     <div class="card mb-4 p-3">
@@ -45,7 +48,7 @@
             </div>
 
             <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary w-100">Assign</button>
+                <button type="submit" class="btn btn-secondary w-100">Assign</button>
             </div>
         </form>
     </div>
@@ -153,3 +156,11 @@
         });
     });
 </script>
+
+@section Styles {
+    <style>
+        .txt {
+            color: #8C1538;
+        }
+    </style>
+}
