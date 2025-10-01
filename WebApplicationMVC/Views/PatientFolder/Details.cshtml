@@ -3,8 +3,6 @@
 	ViewData["Title"] = "Patient Folder";
 }
 
-
-
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -27,7 +25,7 @@
 			<div class="col-md-4">
 				<div class="card shadow-sm mb-4">
 					<div class="card-body">
-						<div class="d-flex align-items-end mb-3">
+						<div class="d-flex align-items-center mb-3">
 							<i class="fas fa-user-circle fa-3x text-primary me-3"></i>
 							<h2 class="mb-0">@Model.FirstName @Model.LastName</h2>
 						</div>
@@ -36,39 +34,22 @@
 					<p><strong>Gender:</strong>@Model.Gender</p>
 					<p><strong>Contact Number:</strong>@Model.ContactNumber</p>
 					<p><strong>Email:</strong>@Model.Email</p>
+                    <p><strong>Id No:</strong>@Model.Id</p>
+					<p>
+						<strong>Admitted Ward:</strong> @(string.IsNullOrWhiteSpace(Model.Ward?.Name) ? "Not Assigned" : Model.Ward.Name)
+					</p>
+
+					<p><strong>Admission Date:</strong>@Model.AdmissionDate</p>
+                    <p><strong>Discharge Date:</strong>@Model.DischargeDate</p>
+					
 				</div>
 			</div>
+
 		</div>
 
 		<div class="col-md-8">
-			<!--Admission Card-->
-
-			<div class="card shadow-sm mb-4">
-				
-					<div class="card-body">
-						<h4 class="card-title">Admission Details</h4>
-	@* 					@if(Model.AdmissionDate != null && Model.AdmissionDate.Any())
-						{
-							<ul class="list-group">
-								@foreach(var admission in Model.AdmissionDate.ToShortDateString())
-								{
-									<li class="list-group-item">
-										<strong>Admission Date:</strong> @admission.ToString() <br />
-										<strong>Reason for Admission:</strong> @admission <br />
-										<strong>Diagnosis: </strong>@admission 
-									</li>
-								}
-	)
-							</ul>
-						}
-						else
-						{
-							<p>No admission records found.</p>
-						} *@
-
-					</div>
-				
-			</div>
+			
+			
 
 			<!--Patient Medical History-->
 			<div class="card shadow-sm mb-4">
@@ -97,7 +78,7 @@
 					}
 					else
 					{
-						
+						<p>No treatment records found.</p>
 					}
 				</div>
 			</div>
@@ -146,7 +127,8 @@
 									<strong>Diastolic Bp:</strong>@vitals.DiastolicBp<br />
 									<strong>Oxygen Saturation:</strong>@vitals.OxygenSaturation<br />
 									<strong>Pain Level:</strong>@vitals.PainLevel<br />
-									<strong>Blood Glucose:</strong>@vitals.BloodGlueCose
+									<strong>Blood Glucose:</strong>@vitals.BloodGlueCose <br />
+									<strong>Created At:</strong> @ViewBag.CreatedDate
 
 								</li>
 							}

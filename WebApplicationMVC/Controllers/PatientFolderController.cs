@@ -36,12 +36,14 @@ namespace WebApplicationMVC.Controllers
 		{
 			var patient = await _context.Patients
 				.Include(p=>p.medicalHistories)
+				.Include(p=>p.Ward)
 				.Include(p=>p.TreatPatients)
 				.Include(p=>p.PatientVitals)
 				.Include(p=>p.DischargeInstructions)
 				.FirstOrDefaultAsync(p=>p.Id==id);
-
-			if(patient==null)
+			var createdAt = DateTime.Now;
+			ViewBag.CreatedDate = createdAt.ToString("yyyy-MM-dd HH:mm");
+			if (patient==null)
 				{
 				return NotFound();
 			}

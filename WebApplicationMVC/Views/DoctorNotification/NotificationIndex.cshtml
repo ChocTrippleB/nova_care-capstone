@@ -5,7 +5,7 @@
 <h1>Doctor Notification</h1>
 <br />
 <br />
-<input type="text" placeholder="Search patient..." id="searchBox" class="form-control" />
+<@* input type="text" placeholder="Search patient..." id="searchBox" class="form-control" /> *@
 <br />
 <br />
 <h2>Sort The Table</h2>
@@ -67,7 +67,7 @@
         {
             <tr>
                 <td>@data.Patient.FirstName @data.Patient.LastName</td>
-                <td>@ViewBag.employees @data.ApplicationUser.LastName</td>
+                <td>@ViewBag.RoleName @ViewBag.employees</td>
                 <td>@data.Ward.Name</td>
                 <td>@data.IsEmergency</td>
                 <td>@data.CreatedAt</td>

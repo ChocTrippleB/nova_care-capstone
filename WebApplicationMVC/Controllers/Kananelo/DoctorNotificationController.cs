@@ -64,10 +64,18 @@ namespace WebApplicationMVC.Controllers.Kananelo
             ViewBag.patients = new SelectList(patients, "Id", "LastName", patientID);
             ViewBag.employees = new SelectList(employee, "Id", "LastName", employeeID);
             ViewBag.ward = new SelectList(app.Ward, "WardId", "Name", wardId);
-			//var data = await app.Notifications.Include(e => e.Employee).Include(p => p.Patient)
-			//	.Include(w => w.Ward)
-			//	.OrderByDescending(c=> c.CreatedAt).ToListAsync();
-			return View(data.ToList());
+            //var data = await app.Notifications.Include(e => e.Employee).Include(p => p.Patient)
+            //	.Include(w => w.Ward)
+            //	.OrderByDescending(c=> c.CreatedAt).ToListAsync();
+            var user = await userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var role = await userManager.GetRolesAsync(user);
+            if (role == null) { return NotFound(); }
+            ViewBag.RoleName = role?.FirstOrDefault();
+            return View(data.ToList());
 		}
 
 		public async Task<IActionResult> SendNotification()
@@ -118,11 +126,11 @@ namespace WebApplicationMVC.Controllers.Kananelo
 				await app.SaveChangesAsync();
 				if (roles.Contains("Nurse"))
 				{
-					return RedirectToAction("IndexNurse", "User");
+					return RedirectToAction("IndexNurse", "LoggedUser");
 				}
 				else if (roles.Contains("Matron"))
 				{
-					return RedirectToAction("IndexMatron", "User");
+					return RedirectToAction("IndexMatron", "LoggedUser");
 				}
 				else
 				{

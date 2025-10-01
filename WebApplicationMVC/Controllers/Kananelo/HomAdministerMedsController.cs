@@ -36,7 +36,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             }
             if (medication != null)
             {
-                data = data.Where(m => m.WardMedication.Medication.Name == medication);
+                data = data.Where(m => m.Medication.Name == medication);
             }
             var patients = await app.Patients.ToListAsync();
             if (patients == null) { return NotFound("The patients are not retrived"); }
@@ -138,11 +138,17 @@ namespace WebApplicationMVC.Controllers.Kananelo
             ViewBag.Employee = $"{roleName} {data?.LastName}";
 
             //returns the first and last name of the patient combined into 1 
-
-            ViewBag.Patient = new SelectList(app.Patients
+            var patients = await app.Patients.ToListAsync();
+            if (patients == null) { return NotFound("The patients are not retrived"); }
+            var listPatients = new SelectList(patients
                 .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName }).ToList()
                 , "Id", "FullName");
-            
+            //var listPatients = app.Patients.Select(p => new SelectListItem
+            //{
+            //    Value = p.Id.ToString(),
+            //    Text = p.FirstName + " " + p.LastName
+            //}).ToList();
+            ViewBag.Patient = listPatients;
             var medications = await app.Medication.ToListAsync();
 			if (User.IsInRole("Nurse"))
 			{

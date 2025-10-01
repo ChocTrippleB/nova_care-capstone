@@ -3,35 +3,38 @@
     ViewData["Title"] = "View the Allowed Medical dispencement";
 }
 
-<h1>@Model.LastName 's Allowed Medicine Dispencement</h1>
+<div class="container my-4 p-4 bg-light rounded shadow-sm text-center">
 
-<br />
+    <!-- Title -->
+    <h1>@Model.LastName's Allowed Medicine Dispencement</h1>
+    <hr class="my-4">
 
-<div class="ContainerSchedule">
+    <!-- User Image -->
+    <img src="~/assets/img/Logos/User.jpg" class="img-fluid rounded mb-3" style="max-width: 200px;" alt="User Image" />
 
-    <img src="~/Imagine/round-icons-YAmi3UrsiwU-unsplash.jpg" />
-    <br />
+    <!-- User Role -->
+    <h2>Role:</h2>
+    <p>@ViewBag.RoleName</p>
 
-
-    <h2>Role: </h2>
-    <p>@ViewBag.RoleName </p><!--Should be Role so have to map roles somehow and connect them to signed in person-->
-    <h2>Names : </h2>
+    <!-- User Names -->
+    <h2>Names:</h2>
     <p>@Model.LastName @Model.FirstName</p>
-    <h2>Allowed Medicine Schedule: </h2>
-    @if (ViewBag.RoleName == "NURSE")
+
+    <!-- Allowed Medicine Schedule -->
+    <h2>Allowed Medicine Schedule:</h2>
+    @if (ViewBag.RoleName == "Nurse")
     {
-        <text>Limited to Distributed Medicine Till Schedule 4</text>
-        <br />
-        <a asp-action="IndexNurse" asp-controller="User" class="btn btn-danger">Close</a>
+        <p>Limited to Distributed Medicine Till Schedule 4</p>
+        <a asp-action="IndexNurse" asp-controller="User" class="btn btn-danger mt-3">Close</a>
     }
-    else if (ViewBag.RoleName == "MATRON")
+    else if (ViewBag.RoleName == "Matron")
     {
-        <text>Can Dispense any Medicine</text>
-        <br />
-        <a asp-action="IndexMatron" asp-controller="User" class="btn btn-danger">Close</a>
+        <p>Can Dispense any Medicine</p>
+        <a asp-action="IndexMatron" asp-controller="User" class="btn btn-danger mt-3">Close</a>
     }
 
 </div>
+
 
 
 

@@ -19,7 +19,7 @@ namespace WebApplicationMVC.Models
         public ICollection<PrescriptionItem> PrescriptionItems { get; set; } = new List<PrescriptionItem>();
 
 
-        //Kananelo
-        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
+        ////Kananelo
+        //public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
     }
 }

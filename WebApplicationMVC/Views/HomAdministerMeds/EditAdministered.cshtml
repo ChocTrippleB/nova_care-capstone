@@ -2,7 +2,7 @@
 @{
 	ViewData["Title"] = "Edit Patient";
 	var ListEmployees = ViewBag.Employee as List<SelectListItem>;
-	var ListPatients = ViewBag.Patient as List<SelectListItem>;
+	// var ListPatients = ViewBag.Patient as List<SelectListItem> ?? new List<SelectListItem>();
 }
 <h1>Edit Treatment infomation</h1>
 <form class="form-box" asp-action="EditAdministered" method="post">
@@ -18,18 +18,14 @@
 
 	<div class="form-group col-md-6">
 		<label asp-for="PatientId">Patient</label>
-		<select asp-for="PatientId" class="form-control mb-2" readonly style="pointer-events: none; background-color: #eee;">
+		<select asp-for="PatientId" asp-items="ViewBag.Patient" class="form-control mb-2" readonly style="pointer-events: none; background-color: #eee;">
 			<option value="">--Select Patient--</option>
-			@foreach (var item in ListPatients)
-			{
-				<option value="@item.Value">@item.Text</option>
-			}
-			<span asp-validation-for="PatientId" class="text-danger"></span>
 		</select>
+		<span asp-validation-for="PatientId" class="text-danger"></span>
 	</div>
 	<div class="form-group col-md-6">
-		<label asp-for="WardMedication.Medication.Name">Medications</label>
-		<select asp-for="WardMedication.Medication.Name" asp-items="@(new SelectList(ViewBag.Medications, "Strength", "Name"))" class="form-control mb-2">
+		<label asp-for="Medication.Name">Medications</label>
+		<select asp-for="Medication.Name" asp-items="@(new SelectList(ViewBag.Medications, "Id", "Name"))" class="form-control mb-2">
 			<option value="">--Select Medication--</option>
 		</select>
 	</div>
