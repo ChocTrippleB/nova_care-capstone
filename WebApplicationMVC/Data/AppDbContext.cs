@@ -174,10 +174,11 @@ namespace WebApplicationMVC.Data
 				.OnDelete(DeleteBehavior.Cascade);
 
 			modelBuilder.Entity<AdministerMedication>()
-				.HasOne(m => m.WardMedication)
+				.HasOne(m => m.Medication)
 				.WithMany(a => a.AdministerMedications)
-				.HasForeignKey(m => m.WardMedicationId)
+				.HasForeignKey(m => m.MedicationId)
 				.OnDelete(DeleteBehavior.Restrict);
+
 			//////Test Roles
 			//modelBuilder.Entity<AdministerMedication>()
 			//	.HasOne(r => r.Role)

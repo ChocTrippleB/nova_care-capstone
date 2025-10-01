@@ -12,6 +12,9 @@ namespace WebApplicationMVC.Models
         public bool IsDiscontinued { get; set; } = false;
 
         public ICollection<WardMedication> WardMedications { get; set; } = new List<WardMedication>();
-        
+
+        //Kananelo
+        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
+
     }
 }
