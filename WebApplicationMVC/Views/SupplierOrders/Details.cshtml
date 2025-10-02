@@ -1,0 +1,42 @@
+﻿@model WebApplicationMVC.Models.SupplierOrder
+@{
+    ViewData["Title"] = "Supplier Order Details";
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Supplier Order Details</h2>
+
+    <dl class="row">
+        <dt class="col-sm-3">ID</dt>
+        <dd class="col-sm-9">@Model.Id</dd>
+
+        <dt class="col-sm-3">Items</dt>
+        <dd class="col-sm-9">
+            @if (Model.Items?.Count > 0)
+            {
+                <ul>
+                    @foreach (var item in Model.Items)
+                    {
+                        <li>Consumable ID: @item.ConsumableId — Quantity: @item.Quantity</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <span>-</span>
+            }
+        </dd>
+
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">@Model.Status</dd>
+
+        <dt class="col-sm-3">Created</dt>
+        <dd class="col-sm-9">@Model.OrderAt.ToShortDateString()</dd>
+
+        <dt class="col-sm-3">Received</dt>
+        <dd class="col-sm-9">@Model.RecievedAt.ToShortDateString() ?? "-"</dd>
+    </dl>
+
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>
