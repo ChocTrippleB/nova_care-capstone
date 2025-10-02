@@ -1,0 +1,118 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.StockAlert>
+@{
+    ViewData["Title"] = "Stock Alerts";
+}
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Stock Alerts</h2>
+            <p class="text-muted">Monitor and manage inventory alerts</p>
+        </div>
+    </div>
+
+    <!-- TempData Message -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info">@TempData["Message"]</div>
+    }
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Low Stock Items</h6>
+                    <h3>@ViewBag.LowStockCount</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Out of Stock Items</h6>
+                    <h3>@ViewBag.OutOfStockCount</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Expiring Soon</h6>
+                    <h3>@ViewBag.ExpiringSoonCount</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending Orders</h6>
+                    <h3>@ViewBag.PendingOrdersCount</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table of Alerts -->
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Stock Alerts</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Current Qty</th>
+                            <th>Reorder Level</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var alert in Model)
+                        {
+                            var name = alert.WardMedication?.Medication.Name ?? alert.WardConsumable?.Consumable.Name ?? "Unknown";
+                            var category = alert.WardMedication != null ? "Medication" : "Consumable";
+                            var status = alert.CurrentQuantity <= 0 ? "Out of Stock"
+                            : alert.CurrentQuantity < alert.ReorderLevel ? "Low Stock"
+                            : "OK";
+                            var statusClass = status switch
+                            {
+                                "Out of Stock" => "bg-danger",
+                                "Low Stock" => "bg-warning text-dark",
+                                "OK" => "bg-success",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+                                <td>@name</td>
+                                <td>@category</td>
+                                <td>@alert.CurrentQuantity</td>
+                                <td>@alert.ReorderLevel</td>
+                                <td><span class="badge @statusClass">@status</span></td>
+                                <td>@alert.CreatedAt.ToShortDateString()</td>
+                                <td>
+                                    @if (!alert.IsResolved)
+                                    {
+                                        <form asp-action="Resolve" asp-route-id="@alert.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Resolve alert for @name">Resolve</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-muted">Resolved</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
