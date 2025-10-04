@@ -10,9 +10,12 @@ namespace WebApplicationMVC.Models
         public int Id { get; set; }
         public int Quantity { get; set; } = 0;
         public int ReorderLevel { get; set; }
+
+        [Required]
         public int ConsumableId { get; set; }
         public Consumable Consumable { get; set; } = null!;
 
+        [Required]
         public int WardId { get; set; }
         public Ward Ward { get; set; } = null!;
         public DateTime LastUpdated { get; set; } = DateTime.Now;
