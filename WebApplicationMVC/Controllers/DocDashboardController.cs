@@ -19,8 +19,8 @@ namespace WebApplicationMVC.Controllers
 			{
 				TotalPatients = await _context.Patients.CountAsync(),
 				TotalSchedules = await _context.VisitSchedule.CountAsync(),
-				CompletedSchedules = await _context.VisitSchedule.CountAsync(v => v.IsCompleted == true),
-				PendingSchedules = await _context.VisitSchedule.CountAsync(v => v.IsCompleted == false || v.IsCompleted == null),
+				//CompletedSchedules = await _context.VisitSchedule.CountAsync(v => v.IsCompleted == true),
+				//PendingSchedules = await _context.VisitSchedule.CountAsync(v => v.IsCompleted == false || v.IsCompleted == null),
 				Prescriptions = await _context.Prescription.CountAsync(),   // assuming you have this table
 				DischargedPatients = await _context.DischargeInstruction.CountAsync() // assuming you have this table
 			};

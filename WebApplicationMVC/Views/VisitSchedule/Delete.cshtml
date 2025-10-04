@@ -22,16 +22,10 @@
                 <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Reason) ? "No reason provided" : Model.Reason)</dd>
 
                 <dt class="col-sm-4">Completed</dt>
-                <dd class="col-sm-8">
-                    @if (Model.IsCompleted == true)
-                    {
-                        <span class="badge bg-success">Yes</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-warning text-dark">No</span>
-                    }
-                </dd>
+                <dd class="col-sm-8">@Model.Duration</dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8">@Model.status</dd>
             </dl>
 
             <form asp-action="Delete" method="post">
