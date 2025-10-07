@@ -1026,11 +1026,15 @@ namespace WebApplicationMVC.Migrations
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("IsFollowUp")
                         .HasColumnType("bit");
 
                     b.Property<string>("Notes")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
@@ -1039,7 +1043,8 @@ namespace WebApplicationMVC.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("VisitType")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int?>("WardId")
                         .HasColumnType("int");
@@ -1386,13 +1391,16 @@ namespace WebApplicationMVC.Migrations
                     b.Property<Guid?>("ApplicationUserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CustomProcedureName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Details")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ProcedureType")
+                    b.Property<string>("ProceduralName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -1419,8 +1427,15 @@ namespace WebApplicationMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CancellationReason")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("DoctorId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Duration")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool?>("IsCompleted")
                         .HasColumnType("bit");
@@ -1434,8 +1449,16 @@ namespace WebApplicationMVC.Migrations
                     b.Property<string>("Reason")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ScheduleType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("ScheduledDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -2127,7 +2150,7 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.VisitProcedure", b =>
                 {
-                    b.HasOne("WebApplicationMVC.Models.ApplicationUser", null)
+                    b.HasOne("WebApplicationMVC.Models.ApplicationUser", "User")
                         .WithMany("VisitProcedures")
                         .HasForeignKey("ApplicationUserId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -2137,6 +2160,8 @@ namespace WebApplicationMVC.Migrations
                         .HasForeignKey("VisitId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("User");
 
                     b.Navigation("Visit");
                 });

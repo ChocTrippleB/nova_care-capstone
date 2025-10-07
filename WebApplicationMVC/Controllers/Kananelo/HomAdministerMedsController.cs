@@ -24,6 +24,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             var data = app.AdministerMedications
                 .Include(e => e.ApplicationUser)
                 .Include(p => p.Patient)
+                .Include(m=> m.Medication)
                 .AsQueryable();
 
             if (employeeId.HasValue)
@@ -56,7 +57,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             if (role == null) { return NotFound(); }
             ViewBag.RoleName = role?.FirstOrDefault();
             var result = await data.ToListAsync();
-            return View(result);
+            ViewBag.MedicationGiven = new SelectList(app.Medication, "Id", "Name");
+
+			return View(result);
         }
 
 

@@ -33,3 +33,11 @@ $(document).ready(function () {
         });
     });
 });
+
+$(document).ready(function () {
+    $('.select2').select2({
+        placeholder: "Search or select",
+        allowClear: true
+    });
+});
+// end Kananelo search

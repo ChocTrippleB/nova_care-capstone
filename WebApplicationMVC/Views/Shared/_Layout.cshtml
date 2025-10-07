@@ -214,13 +214,13 @@
                                 <span class="menu-title">Patient Folder</span>
                             </a>
                         </li>
-                       @*  <!-- Visit Patient  -->
+                        <!-- Visit Patient  -->
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "Visit")">
                                 <i class="ti-user menu-icon"></i>
                                 <span class="menu-title">Visit</span>
                             </a>
-                        </li> *@
+                        </li>
                        @*  <!-- Write Patient Instructions -->
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("SelectType", "Instructions")">
@@ -246,7 +246,7 @@
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "VisitSchedule")">
                                 <i class="ti-calendar menu-icon"></i>
-                                <span class="menu-title">Patient Schedule</span>
+                                <span class="menu-title"> Schedule</span>
                             </a>
                         </li>
                         @* <li class="nav-item">
@@ -466,6 +466,15 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <!--validations-->
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
