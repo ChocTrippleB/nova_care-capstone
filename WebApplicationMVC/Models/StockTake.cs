@@ -11,9 +11,12 @@ namespace WebApplicationMVC.Models
         public int InventoryItemId { get; set; }
         public InventoryItem InventoryItem { get; set; }
 
+        public int? WardConsumableId { get; set; }
+        public WardConsumable? WardConsumable { get; set; }
 
-        public int WardConsumableId { get; set; }
-        public WardConsumable WardConsumable { get; set; } = null!;
+        public int? WardMedicationId { get; set; }
+        public WardMedication? WardMedication { get; set; }
+
         public int QuantityCounted { get; set; }
         
         public DateTime LastUpdate { get; set; } = DateTime.Now;

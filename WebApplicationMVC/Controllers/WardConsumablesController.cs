@@ -42,16 +42,25 @@ namespace WebApplicationMVC.Controllers
             foreach (var item in items.Where(i => i.Quantity < i.ReorderLevel))
             {
                 bool alertExists = await _context.StockAlerts
-                    .AnyAsync(a => a.WardConsumableId == item.Id && !a.IsResolved); // or a.IsActive
+                    .AnyAsync(a => a.WardConsumableId == item.Id && !a.IsResolved);
 
                 if (!alertExists)
                 {
-                    alertsToAdd.Add(new StockAlert
+                    // Find the InventoryItem for this Consumable
+                    var inventoryItem = await _context.Inventory
+                        .FirstOrDefaultAsync(ii => ii.ConsumableId == item.ConsumableId);
+
+                    if (inventoryItem != null)
                     {
-                        WardConsumableId = item.Id,
-                        CurrentQuantity = item.Quantity,
-                        ReorderLevel = item.ReorderLevel
-                    });
+                        alertsToAdd.Add(new StockAlert
+                        {
+                            WardConsumableId = item.Id,
+                            InventoryItemId = inventoryItem.Id, // Set the FK here
+                            CurrentQuantity = item.Quantity,
+                            ReorderLevel = item.ReorderLevel
+                        });
+                    }
+                    // Optionally, handle the case where no InventoryItem is found
                 }
             }
 

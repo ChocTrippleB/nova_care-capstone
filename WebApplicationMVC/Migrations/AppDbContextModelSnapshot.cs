@@ -538,6 +538,27 @@ namespace WebApplicationMVC.Migrations
                     b.ToTable("DispenseRecord");
                 });
 
+            modelBuilder.Entity("WebApplicationMVC.Models.InventoryItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConsumableId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsumableId");
+
+                    b.ToTable("Inventory");
+                });
+
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.AdministerMedication", b =>
                 {
                     b.Property<int>("AdMinisterID")
@@ -1122,8 +1143,15 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("CurrentQuantity")
                         .HasColumnType("int");
 
+                    b.Property<int>("InventoryItemId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsResolved")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ReorderLevel")
                         .HasColumnType("int");
@@ -1135,6 +1163,8 @@ namespace WebApplicationMVC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("InventoryItemId");
 
                     b.HasIndex("WardConsumableId");
 
@@ -1197,6 +1227,9 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("RequestedQuantity")
                         .HasColumnType("int");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.Property<int>("StockRequestId")
                         .HasColumnType("int");
 
@@ -1225,8 +1258,14 @@ namespace WebApplicationMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("LastUpdated")
+                    b.Property<int>("InventoryItemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastUpdate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("PerformedById")
                         .HasColumnType("uniqueidentifier");
@@ -1234,13 +1273,15 @@ namespace WebApplicationMVC.Migrations
                     b.Property<int>("QuantityCounted")
                         .HasColumnType("int");
 
-                    b.Property<int>("WardConsumableId")
+                    b.Property<int?>("WardConsumableId")
                         .HasColumnType("int");
 
                     b.Property<int?>("WardMedicationId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("InventoryItemId");
 
                     b.HasIndex("PerformedById");
 
@@ -1281,6 +1322,57 @@ namespace WebApplicationMVC.Migrations
                     b.HasIndex("StockItemId");
 
                     b.ToTable("StockTransaction");
+                });
+
+            modelBuilder.Entity("WebApplicationMVC.Models.SupplierOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("OrderAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ProcessedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("RecievedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SupplierOrders");
+                });
+
+            modelBuilder.Entity("WebApplicationMVC.Models.SupplierOrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConsumableId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SupplierOrderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsumableId");
+
+                    b.HasIndex("SupplierOrderId");
+
+                    b.ToTable("SupplierOrderItem");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.VisitProcedure", b =>
@@ -1571,6 +1663,17 @@ namespace WebApplicationMVC.Migrations
                     b.Navigation("DispensedBy");
 
                     b.Navigation("PrescriptionItem");
+                });
+
+            modelBuilder.Entity("WebApplicationMVC.Models.InventoryItem", b =>
+                {
+                    b.HasOne("WebApplicationMVC.Models.Consumable", "Consumable")
+                        .WithMany()
+                        .HasForeignKey("ConsumableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Consumable");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.AdministerMedication", b =>
@@ -1883,6 +1986,12 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockAlert", b =>
                 {
+                    b.HasOne("WebApplicationMVC.Models.InventoryItem", "InventoryItem")
+                        .WithMany()
+                        .HasForeignKey("InventoryItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
                         .WithMany("StockAlerts")
                         .HasForeignKey("WardConsumableId")
@@ -1892,6 +2001,8 @@ namespace WebApplicationMVC.Migrations
                         .WithMany("StockAlerts")
                         .HasForeignKey("WardMedicationId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("InventoryItem");
 
                     b.Navigation("WardConsumable");
 
@@ -1948,6 +2059,12 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockTake", b =>
                 {
+                    b.HasOne("WebApplicationMVC.Models.InventoryItem", "InventoryItem")
+                        .WithMany()
+                        .HasForeignKey("InventoryItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("WebApplicationMVC.Models.ApplicationUser", "PerformedBy")
                         .WithMany()
                         .HasForeignKey("PerformedById")
@@ -1957,17 +2074,20 @@ namespace WebApplicationMVC.Migrations
                     b.HasOne("WebApplicationMVC.Models.WardConsumable", "WardConsumable")
                         .WithMany("StockTake")
                         .HasForeignKey("WardConsumableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("WebApplicationMVC.Models.WardMedication", null)
+                    b.HasOne("WebApplicationMVC.Models.WardMedication", "WardMedication")
                         .WithMany("StockTakes")
                         .HasForeignKey("WardMedicationId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.Navigation("InventoryItem");
+
                     b.Navigation("PerformedBy");
 
                     b.Navigation("WardConsumable");
+
+                    b.Navigation("WardMedication");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockTransaction", b =>
@@ -1984,6 +2104,25 @@ namespace WebApplicationMVC.Migrations
                         .IsRequired();
 
                     b.Navigation("StockItem");
+                });
+
+            modelBuilder.Entity("WebApplicationMVC.Models.SupplierOrderItem", b =>
+                {
+                    b.HasOne("WebApplicationMVC.Models.Consumable", "Consumable")
+                        .WithMany()
+                        .HasForeignKey("ConsumableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WebApplicationMVC.Models.SupplierOrder", "SupplierOrder")
+                        .WithMany("Items")
+                        .HasForeignKey("SupplierOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Consumable");
+
+                    b.Navigation("SupplierOrder");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.VisitProcedure", b =>
@@ -2171,6 +2310,11 @@ namespace WebApplicationMVC.Migrations
             modelBuilder.Entity("WebApplicationMVC.Models.StockTake", b =>
                 {
                     b.Navigation("StockTransactions");
+                });
+
+            modelBuilder.Entity("WebApplicationMVC.Models.SupplierOrder", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Ward", b =>

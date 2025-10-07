@@ -41,6 +41,7 @@ namespace WebApplicationMVC.Data
         public DbSet<InventoryItem> Inventory { get; set; }
         public DbSet<SupplierOrder> SupplierOrders { get; set; }
         public DbSet<DischargeInstruction> DischargeInstruction { get; set; }
+        public DbSet<WardMedication> WardMedication { get; set; }
 
         public DbSet<CalenderNotifications> CalenderNotifications { get; set; }
 
@@ -79,35 +80,25 @@ namespace WebApplicationMVC.Data
             //modelBuilder.Entity<WardConsumable>()
             //    .HasKey(wc => new { wc.WardId, wc.ConsumableId });
 
+            // ─── WardConsumable Relationships ──────────────────────────────────────────────
             modelBuilder.Entity<WardConsumable>()
                 .HasOne(wc => wc.Ward)
                 .WithMany(w => w.Consumables)
-                .HasForeignKey(wc => wc.WardId);
+                .HasForeignKey(wc => wc.WardId)
+                .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<WardConsumable>()
-                .HasOne(wc => wc.Consumable)
-                .WithMany(c => c.WardConsumables)
-                .HasForeignKey(wc => wc.ConsumableId);
-
-            // Ward - Patient (1:many)
-            modelBuilder.Entity<Ward>()
-                .HasMany(w => w.Patients)
-                .WithOne(p => p.Ward)
-                .HasForeignKey(p => p.WardId)
-                .OnDelete(DeleteBehavior.SetNull);
-
-            // ─── WardConsumable Relationships ──────────────────────────────────────────────
             modelBuilder.Entity<WardConsumable>()
                 .HasOne(wc => wc.Consumable)
                 .WithMany(c => c.WardConsumables)
                 .HasForeignKey(wc => wc.ConsumableId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<WardConsumable>()
-                .HasOne(wc => wc.Ward)
-                .WithMany(w => w.Consumables)
-                .HasForeignKey(wc => wc.WardId)
-                .OnDelete(DeleteBehavior.Cascade);
+            // ─── Ward - Patient (1:many) ────────────────────────────────────────────────────
+            modelBuilder.Entity<Ward>()
+                .HasMany(w => w.Patients)
+                .WithOne(p => p.Ward)
+                .HasForeignKey(p => p.WardId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // ─── StockAlert Relationships ──────────────────────────────────────────────────
             modelBuilder.Entity<StockAlert>()
@@ -120,13 +111,17 @@ namespace WebApplicationMVC.Data
                 .HasOne(sa => sa.WardConsumable)
                 .WithMany(wc => wc.StockAlerts)
                 .HasForeignKey(sa => sa.WardConsumableId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<StockAlert>()
                 .HasOne(sa => sa.WardMedication)
-                .WithMany()
+                .WithMany(wm => wm.StockAlerts)
                 .HasForeignKey(sa => sa.WardMedicationId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
+
+
 
             // ─── StockTake Relationships ───────────────────────────────────────────────────
             modelBuilder.Entity<StockTake>()
@@ -139,6 +134,14 @@ namespace WebApplicationMVC.Data
                 .HasOne(st => st.WardConsumable)
                 .WithMany(wc => wc.StockTake)
                 .HasForeignKey(st => st.WardConsumableId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<StockTake>()
+                .HasOne(st => st.WardMedication)
+                .WithMany(wm => wm.StockTakes)
+                .HasForeignKey(st => st.WardMedicationId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<StockTake>()
@@ -146,6 +149,11 @@ namespace WebApplicationMVC.Data
                 .WithMany()
                 .HasForeignKey(st => st.PerformedById)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<StockTake>()
+                .HasMany(st => st.StockTransactions)
+                .WithOne(tx => tx.StockItem)
+                .HasForeignKey(tx => tx.StockItemId);
 
             // ─── StockRequest Relationships ────────────────────────────────────────────────
             modelBuilder.Entity<StockRequest>()
@@ -160,37 +168,35 @@ namespace WebApplicationMVC.Data
                 .HasForeignKey(sr => sr.ProcessedById)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<StockRequest>()
+                .HasMany(sr => sr.Items)
+                .WithOne(sri => sri.StockRequest)
+                .HasForeignKey(sri => sri.StockRequestId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             // ─── StockRequestItem Relationships ────────────────────────────────────────────
+            // Note: StockRequestItem can reference EITHER WardConsumable OR WardMedication, not both
+            modelBuilder.Entity<StockRequestItem>()
+                .HasOne(sri => sri.WardConsumable)
+                .WithMany(wc => wc.StockRequestItems)
+                .HasForeignKey(sri => sri.WardConsumableId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<StockRequestItem>()
+                .HasOne(sri => sri.WardMedication)
+                .WithMany(wm => wm.StockRequestItems)
+                .HasForeignKey(sri => sri.WardMedicationId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
             modelBuilder.Entity<StockRequestItem>()
                 .HasOne(sri => sri.StockRequest)
                 .WithMany(sr => sr.Items)
                 .HasForeignKey(sri => sri.StockRequestId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<StockRequestItem>()
-                .HasOne(sri => sri.WardConsumable)
-                .WithMany(wc => wc.StockRequestItems)
-                .HasForeignKey(sri => sri.WardConsumableId)
-                .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<StockRequestItem>()
-                .HasOne(sri => sri.WardMedication)
-                .WithMany()
-                .HasForeignKey(sri => sri.WardMedicationId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-
-            // StockItem - StockTransaction (1:many)
-            modelBuilder.Entity<StockTake>()
-                .HasMany(si => si.StockTransactions)
-                .WithOne(st => st.StockItem)
-                .HasForeignKey(st => st.StockItemId);
-
-            // StockRequest - StockRequestItem (1:many)
-            modelBuilder.Entity<StockRequest>()
-                .HasMany(sr => sr.Items)
-                .WithOne(sri => sri.StockRequest)
-                .HasForeignKey(sri => sri.StockRequestId);
 
             // Employee - StockRequest (RequestedBy) (1:many)
             modelBuilder.Entity<ApplicationUser>()
