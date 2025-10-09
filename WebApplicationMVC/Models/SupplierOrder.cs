@@ -8,7 +8,7 @@ namespace WebApplicationMVC.Models
     {
         [Key]
         public int Id { get; set; }
-
+        public int InventoryId { get; set; }
         public SupplierOrderStatus Status { get; set; } = SupplierOrderStatus.Pending;
 
         public DateTime OrderAt { get; set; } = DateTime.Now;

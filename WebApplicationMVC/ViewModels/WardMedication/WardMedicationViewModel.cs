@@ -26,6 +26,11 @@ namespace WebApplicationMVC.ViewModels.WardMedication
         [Display(Name = "Quantity")]
         public int Quantity { get; set; }
 
+        [Required(ErrorMessage = "Threshold is required")]
+        [Range(0, int.MaxValue, ErrorMessage = "Threshold must be a positive number")]
+        [Display(Name = "Threshold")]
+        public int Threshold { get; set; }
+
         public List<SelectListItem> AvailableMedications { get; set; } = new();
         public List<SelectListItem> AvailableWards { get; set; } = new();
     }

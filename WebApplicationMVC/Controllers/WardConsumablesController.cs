@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Models;
+using WebApplicationMVC.Services;
 using WebApplicationMVC.ViewModels.StockAlert;
 using WebApplicationMVC.ViewModels.WardConsumables;
 
@@ -11,15 +12,24 @@ namespace WebApplicationMVC.Controllers
     public class WardConsumablesController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly StockAlertHelper _stockAlertHelper;
 
-        public WardConsumablesController(AppDbContext context)
+        public WardConsumablesController(AppDbContext context, StockAlertHelper stockAlertHelper)
         {
             _context = context;
+            _stockAlertHelper = stockAlertHelper;
         }
+
+
 
         // GET: WardConsumables
         public async Task<IActionResult> Index()
         {
+            //I am check if the alert exists before doing one.
+            await _stockAlertHelper.CheckAndCreateAlertsAsync();
+
+
+
             var items = await _context.WardConsumable
                 .Include(wc => wc.Consumable)
                 .Include(wc => wc.Ward)
@@ -35,41 +45,6 @@ namespace WebApplicationMVC.Controllers
                     LastUpdated = wc.LastUpdated
                 })
                 .ToListAsync();
-
-            //I am check if the alert exists before doing one.
-            var alertsToAdd = new List<StockAlert>();
-
-            foreach (var item in items.Where(i => i.Quantity < i.ReorderLevel))
-            {
-                bool alertExists = await _context.StockAlerts
-                    .AnyAsync(a => a.WardConsumableId == item.Id && !a.IsResolved);
-
-                if (!alertExists)
-                {
-                    // Find the InventoryItem for this Consumable
-                    var inventoryItem = await _context.Inventory
-                        .FirstOrDefaultAsync(ii => ii.ConsumableId == item.ConsumableId);
-
-                    if (inventoryItem != null)
-                    {
-                        alertsToAdd.Add(new StockAlert
-                        {
-                            WardConsumableId = item.Id,
-                            InventoryItemId = inventoryItem.Id, // Set the FK here
-                            CurrentQuantity = item.Quantity,
-                            ReorderLevel = item.ReorderLevel
-                        });
-                    }
-                    // Optionally, handle the case where no InventoryItem is found
-                }
-            }
-
-            if (alertsToAdd.Any())
-            {
-                _context.StockAlerts.AddRange(alertsToAdd);
-                await _context.SaveChangesAsync();
-            }
-
 
             var vm = new WardConsumableIndexViewModel
             {
@@ -179,18 +154,20 @@ namespace WebApplicationMVC.Controllers
 
         // GET: WardConsumables/Delete/5
         [HttpGet]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int wardId, int consumableId)
         {
             var wc = await _context.WardConsumable
                 .Include(w => w.Consumable)
                 .Include(w => w.Ward)
-                .FirstOrDefaultAsync(w => w.Id == id);
+                .FirstOrDefaultAsync(w => w.WardId == wardId && w.ConsumableId == consumableId);
 
             if (wc == null) return NotFound();
 
             var vm = new WardConsumableViewModel
             {
                 Id = wc.Id,
+                WardId = wc.WardId,
+                ConsumableId = wc.ConsumableId,
                 ConsumableName = wc.Consumable.Name,
                 WardName = wc.Ward.Name ?? string.Empty,
                 Quantity = wc.Quantity,

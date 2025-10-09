@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Models;
+using WebApplicationMVC.ViewModels;
 
 namespace WebApplicationMVC.Controllers
 {
@@ -17,8 +18,24 @@ namespace WebApplicationMVC.Controllers
         // GET: Inventory
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Inventory.ToListAsync());
+            var inventoryItems = await _context.Inventory
+                .Include(i => i.Consumable)
+                .Include(i => i.Medication)
+                .ToListAsync();
+
+            var viewModel = inventoryItems.Select(i => new InventoryViewModel
+            {
+                Id = i.Id,
+                Name = i.Consumable != null ? i.Consumable.Name : i.Medication?.Name ?? "N/A",
+                Category = i.Consumable != null ? "Consumable" : "Medication",
+                Quantity = i.Quantity,
+                ReorderLevel = i.ReorderLevel,
+                AddedOn = i.LastUpdated
+            }).ToList();
+
+            return View(viewModel);
         }
+
 
         // GET: Inventory/Details/5
         public async Task<IActionResult> Details(int? id)
@@ -41,16 +58,55 @@ namespace WebApplicationMVC.Controllers
         // POST: Inventory/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(InventoryItem item)
+        public IActionResult Create(InventoryCreateViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
+                return View(model);
+
+            if (model.ItemType == "Consumable")
             {
-                _context.Add(item);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                var consumable = new Consumable
+                {
+                    Name = model.Name,
+                    Description = model.Description ?? "",
+                    UnitOfMeasure = model.UnitOfMeasure ?? ""
+                };
+                _context.Consumable.Add(consumable);
+                _context.SaveChanges();
+
+                var inv = new InventoryItem
+                {
+                    ConsumableId = consumable.Id,
+                    Quantity = 0,
+                    ReorderLevel = model.ReorderLevel
+                };
+                _context.Inventory.Add(inv);
             }
-            return View(item);
+            else if (model.ItemType == "Medication")
+            {
+                var medication = new Medication
+                {
+                    Name = model.Name,
+                    Description = model.Description ?? "",
+                    DosageForm = model.DosageForm,
+                    Strength = model.Strength
+                };
+                _context.Medication.Add(medication);
+                _context.SaveChanges();
+
+                var inv = new InventoryItem
+                {
+                    MedicationId = medication.Id,
+                    Quantity = 0,
+                    ReorderLevel = model.ReorderLevel
+                };
+                _context.Inventory.Add(inv);
+            }
+
+            _context.SaveChanges();
+            return RedirectToAction("Index");
         }
+
 
         // GET: Inventory/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -71,20 +127,19 @@ namespace WebApplicationMVC.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(item);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.Inventory.Any(e => e.Id == item.Id)) return NotFound();
-                    else throw;
-                }
+                var existingItem = await _context.Inventory.FindAsync(id);
+                if (existingItem == null) return NotFound();
+
+                // Update only the fields you actually want to edit
+                existingItem.ReorderLevel = item.ReorderLevel;
+                existingItem.LastUpdated = DateTime.Now;
+
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             return View(item);
         }
+
 
         // GET: Inventory/Delete/5
         public async Task<IActionResult> Delete(int? id)

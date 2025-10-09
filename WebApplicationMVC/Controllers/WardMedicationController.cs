@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Models;
+using WebApplicationMVC.Services;
 using WebApplicationMVC.ViewModels.WardMedication;
 
 namespace WebApplicationMVC.Controllers
@@ -10,15 +11,22 @@ namespace WebApplicationMVC.Controllers
     public class WardMedicationController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly StockAlertHelper _stockAlertHelper;
 
-        public WardMedicationController(AppDbContext context)
+        public WardMedicationController(AppDbContext context, StockAlertHelper stockAlertHelper)
         {
             _context = context;
+            _stockAlertHelper = stockAlertHelper;
         }
+
 
         // GET: WardMedication
         public async Task<IActionResult> Index()
         {
+            // Auto-create stock alerts for low medication inventory
+            await _stockAlertHelper.CheckAndCreateAlertsAsync();
+
+
             var items = await _context.WardMedication
                 .Include(wm => wm.Medication)
                 .Include(wm => wm.Ward)
@@ -29,37 +37,10 @@ namespace WebApplicationMVC.Controllers
                     MedicationName = wm.Medication.Name,
                     WardId = wm.WardId,
                     WardName = wm.Ward.Name ?? string.Empty,
-                    Quantity = wm.Quantity
+                    Quantity = wm.Quantity,
+                    Threshold = wm.Threshold
                 })
                 .ToListAsync();
-
-            // Auto-create stock alerts for low medication inventory
-            var alertsToAdd = new List<StockAlert>();
-
-            foreach (var item in items.Where(i => i.Quantity < 10)) // Assuming reorder level of 10
-            {
-                bool alertExists = await _context.StockAlerts
-                    .AnyAsync(a => a.WardMedicationId == item.Id && !a.IsResolved);
-
-                if (!alertExists)
-                {
-                    alertsToAdd.Add(new StockAlert
-                    {
-                        WardMedicationId = item.Id,
-                        CurrentQuantity = item.Quantity,
-                        ReorderLevel = 10,
-                        Message = $"Low stock alert for {item.MedicationName} in {item.WardName}",
-                        CreatedAt = DateTime.Now,
-                        InventoryItemId = 1 // Placeholder - you may need to adjust this
-                    });
-                }
-            }
-
-            if (alertsToAdd.Any())
-            {
-                _context.StockAlerts.AddRange(alertsToAdd);
-                await _context.SaveChangesAsync();
-            }
 
             var vm = new WardMedicationIndexViewModel
             {
@@ -131,7 +112,8 @@ namespace WebApplicationMVC.Controllers
             {
                 MedicationId = vm.MedicationId,
                 WardId = vm.WardId,
-                Quantity = vm.Quantity
+                Quantity = 0,
+                Threshold = vm.Threshold
             };
 
             _context.WardMedication.Add(entity);

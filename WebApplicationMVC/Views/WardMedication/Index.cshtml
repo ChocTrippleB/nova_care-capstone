@@ -40,8 +40,8 @@
             </div>
 
             <div class="col-md-2">
-                <label for="QuantityInput" class="form-label">Quantity</label>
-                <input type="number" id="QuantityInput" name="Quantity" class="form-control" min="0" required>
+                <label for="ThresholdInput" class="form-label">Re-Order Level</label>
+                <input type="number" id="ThresholdInput" name="Threshold" class="form-control" min="0" required>
             </div>
 
             <div class="col-md-2 d-flex align-items-end">
@@ -85,6 +85,7 @@
                                         <tr>
                                             <th>Medication</th>
                                             <th>Quantity</th>
+                                            <th>Threshold</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
@@ -103,6 +104,7 @@
                                                         <span>@med.Quantity</span>
                                                     }
                                                 </td>
+                                                <td>@med.Threshold</td>
                                                 <td class="text-end">
                                                     <a asp-action="Edit"
                                                        asp-route-id="@med.Id"
@@ -129,28 +131,43 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const buttons = document.querySelectorAll(".toggle-btn");
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const buttons = document.querySelectorAll(".toggle-btn");
+            buttons.forEach(button => {
+                const targetId = button.getAttribute("data-bs-target");
+                const collapseEl = document.querySelector(targetId);
 
-        buttons.forEach(button => {
-            const targetId = button.getAttribute("data-bs-target");
-            const collapseEl = document.querySelector(targetId);
+                if (collapseEl) {
+                    // Set initial button text
+                    button.textContent = collapseEl.classList.contains("show") ? "Hide Medications" : "Show Medications";
 
-            button.textContent = collapseEl.classList.contains("show") ? "Hide Medications" : "Show Medications";
+                    // Listen for collapse events
+                    collapseEl.addEventListener("show.bs.collapse", () => {
+                        button.textContent = "Hide Medications";
+                    });
 
-            collapseEl.addEventListener("show.bs.collapse", () => {
-                button.textContent = "Hide Medications";
-            });
+                    collapseEl.addEventListener("hide.bs.collapse", () => {
+                        button.textContent = "Show Medications";
+                    });
 
-            collapseEl.addEventListener("hide.bs.collapse", () => {
-                button.textContent = "Show Medications";
+                    // Manual click handler as fallback
+                    button.addEventListener("click", function() {
+                        setTimeout(() => {
+                            if (collapseEl.classList.contains("show")) {
+                                button.textContent = "Hide Medications";
+                            } else {
+                                button.textContent = "Show Medications";
+                            }
+                        }, 350); // Wait for Bootstrap animation
+                    });
+                }
             });
         });
-    });
-</script>
+    </script>
+}
 
 @section Styles {
     <style>

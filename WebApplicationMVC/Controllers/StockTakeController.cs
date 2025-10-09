@@ -1,8 +1,9 @@
 ﻿                                                                                                                                                                                                                                                        using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using WebApplicationMVC.Data;
-using WebApplicationMVC.ViewModels.WardtockTake;
 using System.Linq;
+using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
+using WebApplicationMVC.ViewModels.WardtockTake;
 
 namespace WebApplicationMVC.Controllers
 {
@@ -40,6 +41,40 @@ namespace WebApplicationMVC.Controllers
 
             return View(new WardtockTakeViewModel());
         }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddExistingToInventory()
+        {
+            var consumables = await _context.Consumable
+                .Where(c => c.IsActive)
+                .ToListAsync();
+
+            var existingIds = await _context.Inventory
+                .Where(i => i.ConsumableId != null)
+                .Select(i => i.ConsumableId.Value)
+                .ToListAsync();
+
+            int addedCount = 0;
+
+            foreach (var c in consumables)
+            {
+                if (existingIds.Contains(c.Id)) continue;
+
+                _context.Inventory.Add(new InventoryItem
+                {
+                    ConsumableId = c.Id,
+                    Quantity = 0
+                });
+                addedCount++;
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["Message"] = $"{addedCount} consumables added to inventory.";
+            return RedirectToAction(nameof(Index));
+        }
+
 
         // POST: StockTake/SubmitStockTake
         [HttpPost]

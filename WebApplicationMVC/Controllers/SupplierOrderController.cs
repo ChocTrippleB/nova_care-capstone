@@ -17,14 +17,19 @@ namespace WebApplicationMVC.Controllers
         {
             _context = context;
         }
-
         // GET: SupplierOrders
         public async Task<IActionResult> Index()
         {
-            return View(await _context.SupplierOrders
+            var supplierOrders = await _context.SupplierOrders
                 .Include(o => o.Items)
-                .ToListAsync());
+                    .ThenInclude(i => i.Consumable)
+                .Include(o => o.Items)
+                    .ThenInclude(i => i.Medication)
+                .ToListAsync();
+
+            return View(supplierOrders);
         }
+
 
         // GET: SupplierOrders/Details/5
         public async Task<IActionResult> Details(int? id)
@@ -78,26 +83,81 @@ namespace WebApplicationMVC.Controllers
         // POST: SupplierOrders/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, SupplierOrder order)
+        public async Task<IActionResult> Edit(int id, SupplierOrder updatedOrder)
         {
-            if (id != order.Id) return NotFound();
+            if (id != updatedOrder.Id) return NotFound();
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(order);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!_context.SupplierOrders.Any(e => e.Id == order.Id)) return NotFound();
-                    else throw;
-                }
+            if (!ModelState.IsValid)
                 return RedirectToAction(nameof(Index));
+
+            try
+            {
+                // Load existing order with items
+                var order = await _context.SupplierOrders
+                    .Include(o => o.Items)
+                        .ThenInclude(i => i.Consumable)
+                    .Include(o => o.Items)
+                        .ThenInclude(i => i.Medication)
+                    .FirstOrDefaultAsync(o => o.Id == id);
+
+                if (order == null) return NotFound();
+
+                // Check if the status is *changing* from anything else → Delivered
+                bool justDelivered = order.Status != SupplierOrderStatus.Delivered &&
+                                     updatedOrder.Status == SupplierOrderStatus.Delivered;
+
+                // Always update the status to match the new one
+                order.Status = updatedOrder.Status;
+
+                if (justDelivered)
+                {
+                    // Update received date
+                    order.RecievedAt = DateTime.UtcNow;
+
+                    foreach (var item in order.Items)
+                    {
+                        // 1️⃣ Update inventory
+                        if (item.ConsumableId.HasValue)
+                        {
+                            var inventoryItem = await _context.Inventory
+                                .FirstOrDefaultAsync(ii => ii.ConsumableId == item.ConsumableId);
+
+                            if (inventoryItem != null)
+                                inventoryItem.Quantity += item.Quantity;
+                        }
+                        else if (item.MedicationId.HasValue)
+                        {
+                            var inventoryItem = await _context.Inventory
+                                .FirstOrDefaultAsync(ii => ii.MedicationId == item.MedicationId);
+
+                            if (inventoryItem != null)
+                                inventoryItem.Quantity += item.Quantity;
+                        }
+
+                        // 2️⃣ Resolve any linked stock alerts
+                        if (item.StockAlertId.HasValue)
+                        {
+                            var alert = await _context.StockAlerts.FindAsync(item.StockAlertId.Value);
+                            if (alert != null)
+                                alert.IsResolved = true;
+                        }
+                    }
+                }
+
+                await _context.SaveChangesAsync();
             }
-            return View(order);
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!_context.SupplierOrders.Any(e => e.Id == updatedOrder.Id))
+                    return NotFound();
+                else
+                    throw;
+            }
+
+            return RedirectToAction(nameof(Index));
         }
+
+
 
         // GET: SupplierOrders/Delete/5
         public async Task<IActionResult> Delete(int? id)
