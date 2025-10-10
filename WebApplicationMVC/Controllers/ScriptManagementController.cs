@@ -52,9 +52,9 @@ namespace WebApplicationMVC.Controllers
         }
 
         // ============================================
-        // CREATE (GET) - FOR DOCTORS
+        // CREATE (GET) - FOR DOCTORS AND ADMIN
         // ============================================
-        [Authorize(Roles = "Doctor")]
+        [Authorize(Roles = "Doctor,Admin")]
         public async Task<IActionResult> Create(int patientId)
         {
             var patient = await _context.Patients
@@ -86,12 +86,22 @@ namespace WebApplicationMVC.Controllers
         // CREATE (POST)
         // ============================================
         [HttpPost]
-        [Authorize(Roles = "Doctor")]
+        [Authorize(Roles = "Doctor,Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PrescriptionCreateViewModel model)
         {
             if (!ModelState.IsValid)
             {
+                // Reload patient and ward data for the view
+                await ReloadCreateViewModel(model);
+                return View(model);
+            }
+
+            // Validate that items exist
+            if (model.Items == null || !model.Items.Any())
+            {
+                ModelState.AddModelError("", "Please add at least one item to the prescription.");
+                await ReloadCreateViewModel(model);
                 return View(model);
             }
 
@@ -108,6 +118,8 @@ namespace WebApplicationMVC.Controllers
 
             foreach (var item in model.Items)
             {
+                if (item == null) continue;
+
                 var newItem = new PrescriptionItem
                 {
                     Frequency = item.Frequency,
@@ -127,6 +139,26 @@ namespace WebApplicationMVC.Controllers
 
             TempData["Message"] = "Prescription created and pending approval.";
             return RedirectToAction(nameof(Index));
+        }
+
+        // Helper method to reload view model data
+        private async Task ReloadCreateViewModel(PrescriptionCreateViewModel model)
+        {
+            var patient = await _context.Patients
+                .Include(p => p.Ward)
+                    .ThenInclude(w => w.Medications)
+                        .ThenInclude(m => m.Medication)
+                .Include(p => p.Ward)
+                    .ThenInclude(w => w.Consumables)
+                        .ThenInclude(c => c.Consumable)
+                .FirstOrDefaultAsync(p => p.Id == model.PatientId);
+
+            if (patient != null)
+            {
+                model.Patient = patient;
+                model.WardMedications = patient.Ward?.Medications?.ToList() ?? new List<WardMedication>();
+                model.WardConsumables = patient.Ward?.Consumables?.ToList() ?? new List<WardConsumable>();
+            }
         }
 
         // ============================================

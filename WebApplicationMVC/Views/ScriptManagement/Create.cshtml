@@ -27,33 +27,54 @@
     </div>
 
     <!-- Patient Information Card -->
-    <div class="card mb-4 border-primary">
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0"><i class="bi bi-person-fill"></i> Patient Information</h5>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <p><strong>Name:</strong> @Model.Patient.FullName</p>
-                    <p><strong>Email:</strong> @Model.Patient.Email</p>
-                    <p><strong>Contact:</strong> @Model.Patient.ContactNumber</p>
-                </div>
-                <div class="col-md-6">
-                    <p><strong>Date of Birth:</strong> @Model.Patient.DateOfBirth.ToShortDateString()</p>
-                    <p><strong>Gender:</strong> @Model.Patient.Gender</p>
-                    @if (Model.Patient.Ward != null)
-                    {
-                        <p><strong>Ward:</strong> <span class="badge bg-info">@Model.Patient.Ward.Name</span></p>
-                    }
+    @if (Model?.Patient != null)
+    {
+        <div class="card mb-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-fill"></i> Patient Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Name:</strong> @Model.Patient.FullName</p>
+                        <p><strong>Email:</strong> @(Model.Patient.Email ?? "N/A")</p>
+                        <p><strong>Contact:</strong> @(Model.Patient.ContactNumber ?? "N/A")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Date of Birth:</strong> @Model.Patient.DateOfBirth.ToShortDateString()</p>
+                        <p><strong>Gender:</strong> @(Model.Patient.Gender ?? "N/A")</p>
+                        @if (Model.Patient.Ward != null)
+                        {
+                            <p><strong>Ward:</strong> <span class="badge bg-info">@Model.Patient.Ward.Name</span></p>
+                        }
+                        else
+                        {
+                            <p><strong>Ward:</strong> <span class="badge bg-secondary">Not Assigned</span></p>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    }
 
     <!-- Prescription Form -->
     <form asp-action="Create" method="post" id="prescriptionForm">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="PatientId" />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong><i class="bi bi-exclamation-triangle-fill"></i> Validation Errors:</strong>
+                <ul class="mb-0 mt-2">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
 
         <div class="card mb-4">
             <div class="card-header bg-secondary text-white">
@@ -94,7 +115,7 @@
                         <h6 class="mb-0"><i class="bi bi-capsule-pill"></i> Available Medications in Ward</h6>
                     </div>
                     <div class="card-body" style="max-height: 300px; overflow-y: auto;">
-                        @if (Model.WardMedications.Any())
+                        @if (Model?.WardMedications != null && Model.WardMedications.Any())
                         {
                             <table class="table table-sm table-hover">
                                 <thead>
@@ -109,7 +130,7 @@
                                     {
                                         <tr>
                                             <td><small>@med.Id</small></td>
-                                            <td><strong>@med.Medication.Name</strong><br /><small class="text-muted">@med.Medication.Description</small></td>
+                                            <td><strong>@(med.Medication?.Name ?? "Unknown")</strong><br /><small class="text-muted">@(med.Medication?.Description ?? "")</small></td>
                                             <td><span class="badge bg-primary">@med.Quantity</span></td>
                                         </tr>
                                     }
@@ -130,7 +151,7 @@
                         <h6 class="mb-0"><i class="bi bi-box-seam"></i> Available Consumables in Ward</h6>
                     </div>
                     <div class="card-body" style="max-height: 300px; overflow-y: auto;">
-                        @if (Model.WardConsumables.Any())
+                        @if (Model?.WardConsumables != null && Model.WardConsumables.Any())
                         {
                             <table class="table table-sm table-hover">
                                 <thead>
@@ -145,7 +166,7 @@
                                     {
                                         <tr>
                                             <td><small>@cons.Id</small></td>
-                                            <td><strong>@cons.Consumable.Name</strong><br /><small class="text-muted">@cons.Consumable.Description</small></td>
+                                            <td><strong>@(cons.Consumable?.Name ?? "Unknown")</strong><br /><small class="text-muted">@(cons.Consumable?.Description ?? "")</small></td>
                                             <td><span class="badge bg-info">@cons.Quantity</span></td>
                                         </tr>
                                     }
@@ -178,19 +199,27 @@
 
     <script>
         // Data for dropdowns
-        const medications = @Html.Raw(Json.Serialize(Model.WardMedications.Select(m => new {
-            id = m.Id,
-            name = m.Medication.Name,
-            description = m.Medication.Description,
-            quantity = m.Quantity
-        })));
+        const medications = @Html.Raw(Json.Serialize(
+            (Model?.WardMedications ?? new List<WebApplicationMVC.Models.WardMedication>())
+            .Where(m => m.Medication != null)
+            .Select(m => new {
+                id = m.Id,
+                name = m.Medication.Name ?? "Unknown",
+                description = m.Medication.Description ?? "",
+                quantity = m.Quantity
+            })
+        ));
 
-        const consumables = @Html.Raw(Json.Serialize(Model.WardConsumables.Select(c => new {
-            id = c.Id,
-            name = c.Consumable.Name,
-            description = c.Consumable.Description,
-            quantity = c.Quantity
-        })));
+        const consumables = @Html.Raw(Json.Serialize(
+            (Model?.WardConsumables ?? new List<WebApplicationMVC.Models.WardConsumable>())
+            .Where(c => c.Consumable != null)
+            .Select(c => new {
+                id = c.Id,
+                name = c.Consumable.Name ?? "Unknown",
+                description = c.Consumable.Description ?? "",
+                quantity = c.Quantity
+            })
+        ));
 
         let itemIndex = 0;
 
