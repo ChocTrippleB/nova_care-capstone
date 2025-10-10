@@ -209,6 +209,9 @@
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "Inventory")">Inventory</a>
                         </li>
+                        <li class="nav-item">
+                                <a class="nav-link" href="@Url.Action("Index", "ScriptManagement")">Scripts</a>
+                        </li>
                     }
                     
                     <!-- Admin-only -->
@@ -242,12 +245,11 @@
                             </a>
                         </li>
                         <!-- View Patient Folder -->
-                        <li class="nav-item">
-                            <a class="nav-link" href="@Url.Action("Index", "PatientFolder")">
-                                <i class="ti-folder menu-icon"></i>
-                                <span class="menu-title">Patient Folder</span>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Patient" asp-action="Index">
+                                    <i class="bi bi-folder2-open"></i> Patient Folder
+                                </a>
+                            </li>
                         <!-- Visit Patient  -->
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "Visit")">
@@ -325,7 +327,7 @@
                             </a>
                         </li>
                     }
-          <!-- Angie -->
+                    <!-- Angie -->
                     @if (isNurse)
                     {
                         <li class="nav-item">

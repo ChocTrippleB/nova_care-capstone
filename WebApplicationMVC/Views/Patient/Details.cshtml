@@ -341,6 +341,12 @@
                 <a href="@Url.Action("Create", "PatientMovements", new { patientId = Model.Id })" class="btn btn-info-custom">
                     <i class="bi bi-arrow-right"></i> Log New Movement
                 </a>
+                @if (User.IsInRole("Doctor") || User.IsInRole("Admin"))
+                {
+                    <a href="@Url.Action("Create", "ScriptManagement", new { patientId = Model.Id })" class="btn btn-prescription-custom">
+                        <i class="bi bi-prescription2"></i> Create Prescription
+                    </a>
+                }
                 <a href="@Url.Action("Index")" class="btn btn-secondary-custom">
                     <i class="bi bi-arrow-left"></i> Back to Patient List
                 </a>
@@ -687,6 +693,26 @@
             .btn-info-custom:hover {
                 transform: translateY(-2px);
                 box-shadow: 0 4px 12px rgba(74, 144, 164, 0.3);
+                color: white;
+            }
+
+        .btn-prescription-custom {
+            background: linear-gradient(135deg, #8B1538 0%, #B76E79 100%);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+            .btn-prescription-custom:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(139, 21, 56, 0.4);
                 color: white;
             }
 
