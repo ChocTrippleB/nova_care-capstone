@@ -12,6 +12,7 @@ namespace WebApplicationMVC.Models
         public int MedicationId { get; set; }
         public Medication Medication { get; set; } = null!;
         public int Quantity { get; set; } = 0;
+        public int Threshold { get; set; }
         public ICollection<StockAlert> StockAlerts { get; set; } = new List<StockAlert>();
         public ICollection<StockTake> StockTakes { get; set; } = new List<StockTake>();
         public ICollection<StockRequest> StockRequests { get; set; } = new List<StockRequest>();

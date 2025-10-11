@@ -6,10 +6,10 @@ namespace WebApplicationMVC.ViewModels.StockAlert
     {
         public int Id { get; set; }
         public int? MedicationId { get; set; }
-        public WardMedication? Medication { get; set; }
+        public Models.WardMedication? Medication { get; set; }
         //public string MedicationName { get; set; }
         public int? ConsumableId { get; set; }
-        public WardConsumable? Consumable { get; set; }
+        public Models.WardConsumable? Consumable { get; set; }
         //public string ConsumableName { get; set; }
         public int CurrentQuantity { get; set; }
         public int ReorderLevel { get; set; }

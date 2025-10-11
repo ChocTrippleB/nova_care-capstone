@@ -1,0 +1,178 @@
+@model WebApplicationMVC.ViewModels.WardMedication.WardMedicationIndexViewModel
+
+<div class="container mt-4">
+    <div class="mb-4 border-bottom pb-2">
+        <h1 class="h4 fw-bold txt mb-1">Medications to Ward</h1>
+        <p class="text-muted small mb-0">Assign medications to a ward and manage inventory levels.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Assignment Form -->
+    <div class="card mb-4 p-3">
+        <form id="assignForm" class="row g-3" method="post" asp-action="Create">
+            <div class="col-md-4">
+                <label for="WardSelect" class="form-label">Select Ward</label>
+                <select id="WardSelect" name="WardId" class="form-select" required>
+                    <option value="">Choose Ward</option>
+                    @foreach (var ward in Model.AvailableWards)
+                    {
+                        <option value="@ward.Value">@ward.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label for="MedicationSelect" class="form-label">Select Medication</label>
+                <select id="MedicationSelect" name="MedicationId" class="form-select" required>
+                    <option value="">Choose Medication</option>
+                    @foreach (var medication in Model.AvailableMedications)
+                    {
+                        <option value="@medication.Value">@medication.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label for="ThresholdInput" class="form-label">Re-Order Level</label>
+                <input type="number" id="ThresholdInput" name="Threshold" class="form-control" min="0" required>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-secondary w-100">Assign</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Ward Medications Table -->
+    <div class="card p-3">
+        <h5>Assigned Medications per Ward</h5>
+        <table class="table table-bordered" id="wardTable">
+            <thead>
+                <tr>
+                    <th>Ward</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var wardGroup in Model.Items.GroupBy(m => m.WardName))
+                {
+                    var collapseId = "collapse_" + wardGroup.Key.Replace(" ", "");
+                    <tr>
+                        <td>@wardGroup.Key</td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary toggle-btn"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#@collapseId"
+                                    aria-expanded="false"
+                                    aria-controls="@collapseId">
+                                Show Medications
+                            </button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <div class="collapse" id="@collapseId">
+                                <table class="table table-sm table-striped mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Medication</th>
+                                            <th>Quantity</th>
+                                            <th>Threshold</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var med in wardGroup)
+                                        {
+                                            <tr>
+                                                <td>@med.MedicationName</td>
+                                                <td>
+                                                    @if (med.Quantity < 10)
+                                                    {
+                                                        <span class="badge bg-danger">@med.Quantity (Low Stock)</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>@med.Quantity</span>
+                                                    }
+                                                </td>
+                                                <td>@med.Threshold</td>
+                                                <td class="text-end">
+                                                    <a asp-action="Edit"
+                                                       asp-route-id="@med.Id"
+                                                       class="btn btn-sm btn-outline-info me-1">
+                                                        <i class="bi bi-pencil me-1"></i> Edit
+                                                    </a>
+
+                                                    <a asp-action="Delete"
+                                                       asp-route-id="@med.Id"
+                                                       class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-trash me-1"></i> Delete
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const buttons = document.querySelectorAll(".toggle-btn");
+
+            buttons.forEach(button => {
+                const targetId = button.getAttribute("data-bs-target");
+                const collapseEl = document.querySelector(targetId);
+
+                if (collapseEl) {
+                    // Set initial button text
+                    button.textContent = collapseEl.classList.contains("show") ? "Hide Medications" : "Show Medications";
+
+                    // Listen for collapse events
+                    collapseEl.addEventListener("show.bs.collapse", () => {
+                        button.textContent = "Hide Medications";
+                    });
+
+                    collapseEl.addEventListener("hide.bs.collapse", () => {
+                        button.textContent = "Show Medications";
+                    });
+
+                    // Manual click handler as fallback
+                    button.addEventListener("click", function() {
+                        setTimeout(() => {
+                            if (collapseEl.classList.contains("show")) {
+                                button.textContent = "Hide Medications";
+                            } else {
+                                button.textContent = "Show Medications";
+                            }
+                        }, 350); // Wait for Bootstrap animation
+                    });
+                }
+            });
+        });
+    </script>
+}
+
+@section Styles {
+    <style>
+        .txt {
+            color: #8C1538;
+        }
+    </style>
+}

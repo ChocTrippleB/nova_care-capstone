@@ -46,14 +46,16 @@ namespace WebApplicationMVC.Controllers
                 .Where(p => p.IsActive)
                 .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName })
                 .ToList();
-            ViewData["PatientId"] = new SelectList(patients, "PatientId", "FullName", patientId);
+            // Use the actual anonymous type member name "Id"
+            ViewData["PatientId"] = new SelectList(patients, "Id", "FullName", patientId);
 
             ViewBag.Locations = new SelectList(new[]
             {
                 "General Ward","ICU","Emergency","Pediatrics","Radiology","Operating Theatre"
             });
 
-            ViewBag.Ward = _context.Ward
+            // Controller must provide Wards (plural) because view iterates ViewBag.Wards
+            ViewBag.Wards = _context.Ward
                 .Select(w => new { w.WardId, w.Name })
                 .ToList();
 
@@ -284,7 +286,7 @@ namespace WebApplicationMVC.Controllers
                 .Where(p => p.IsActive)
                 .Select(p => new { p.Id, FullName = p.FirstName + " " + p.LastName })
                 .ToList();
-            ViewData["PatientId"] = new SelectList(patients, "PatientId", "FullName", selectedPatient);
+            ViewData["PatientId"] = new SelectList(patients, "Id", "FullName", selectedPatient);
 
             var locations = new List<string>
             {
@@ -292,7 +294,10 @@ namespace WebApplicationMVC.Controllers
             };
             ViewBag.Locations = new SelectList(locations);
 
-            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name", selectedWard);
+            // Provide Wards (the view expects ViewBag.Wards)
+            ViewBag.Wards = _context.Ward
+                .Select(w => new { w.WardId, w.Name })
+                .ToList();
 
             var beds = selectedWard.HasValue
                 ? _context.Beds

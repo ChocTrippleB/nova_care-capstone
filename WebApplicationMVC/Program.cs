@@ -37,7 +37,7 @@ namespace WebApplicationMVC
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 // This sets the path to the login page users are redirected to if unauthenticated
-                options.LoginPath = "/LandingPage/LandingIndex";  // Change if your login page is elsewhere
+                options.LoginPath = "/Account/Login";  // Change if your login page is elsewhere
                                                        // If the AccessDenied isn't set, ASP.NET Core defaults the path to /Account/AccessDenied
             });
 
@@ -45,6 +45,7 @@ namespace WebApplicationMVC
             builder.Services.AddScoped<IEmailService, EmailService>();
             builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<StockAlertHelper>();
 
             var app = builder.Build();
 

@@ -12,10 +12,20 @@ namespace WebApplicationMVC.Models
         public int SupplierOrderId { get; set; }
         public SupplierOrder SupplierOrder { get; set; }
 
-        [Required]
-        public int ConsumableId { get; set; }
-        public Consumable Consumable { get; set; }
+        public int? ConsumableId { get; set; }
+        public Consumable? Consumable { get; set; }
 
+        public int? MedicationId { get; set; }
+        public Medication? Medication { get; set; }
+
+        [Required]
         public int Quantity { get; set; }
+
+        public int? StockAlertId { get; set; }
+        public StockAlert? StockAlert { get; set; }
+
+        [NotMapped]
+        public string ItemName => Consumable?.Name ?? Medication?.Name ?? "Unknown";
+
     }
 }

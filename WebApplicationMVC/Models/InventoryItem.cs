@@ -7,10 +7,16 @@ namespace WebApplicationMVC.Models
         [Key]
         public int Id { get; set; }
 
-        [Required]
-        public int ConsumableId { get; set; }
-        public Consumable Consumable { get; set; }
+       
+        public int? ConsumableId { get; set; }
+        public Consumable? Consumable { get; set; }
+
+        public int? MedicationId { get; set; }
+        public Medication? Medication { get; set; }
 
         public int Quantity { get; set; }
+        public int ReorderLevel { get; set; }
+
+        public DateTime LastUpdated { get; set; } = DateTime.Now;   
     }
 }
