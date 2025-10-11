@@ -229,19 +229,19 @@
                             </a>
                         </li> *@
                         <!-- Write Prescribe medication -->
-                        @* <li class="nav-item">
+                         @* <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "Prescription")">
                                 <i class="ti-pulse menu-icon"></i>
                                 <span class="menu-title">Prescribe</span>
                             </a>
-                        </li>
+                        </li> *@
                         <!-- Write Patient Discharge Instructions -->
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "DischargeInstruction")">
                                 <i class="ti-clipboard menu-icon"></i>
                                 <span class="menu-title">Discharge Instructions</span>
                             </a>
-                        </li> *@
+                        </li> 
                         <!-- Create Patient Schedule -->
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "VisitSchedule")">
@@ -442,9 +442,9 @@
                 </div>
             </div>
         </nav>
-    </header>
+   
     
-    }
+    
     <!-- Main Content -->
     <main class="container py-4">
         @RenderBody()

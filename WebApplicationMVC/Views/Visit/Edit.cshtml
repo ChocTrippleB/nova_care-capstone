@@ -57,7 +57,10 @@
                             <span asp-validation-for="IsFollowUp" class="text-danger"></span>
                         </div>
 
-
+                        <a asp-action="Details" asp-controller="Visit" asp-route-id="@Model.PatientId"
+                           class="btn btn-outline-secondary me-2">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </a>
                         <button type="submit" class="btn btn-success">Save Visit</button>
                     </form>
 

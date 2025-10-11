@@ -19,15 +19,22 @@ public partial class VisitSchedule
     [ForeignKey("Doctor")]
     public Guid DoctorId { get; set; }
 
+    [Required]
     public string ScheduleType { get; set; }
+
+    [Required]
     public DateTime ScheduledDate { get; set; }
 	public string? CancellationReason { get; set; }
+
+    [StringLength(300,ErrorMessage ="Reason cannot exceed 300 characters.")]
 	public string? Reason { get; set; }
 
     public bool? IsCompleted { get; set; }
 
-    public string Duration { get; set; } 
+    [Required]
+    public string Duration { get; set; }
 
+    [Required]
 	public string status { get; set; }
 
 	public bool IsDeleted { get; set; }=true;
