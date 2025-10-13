@@ -19,7 +19,11 @@
 		<div class="col-md-10 mx-auto">
 			<div class="card">
 				<div class="card-body">
-					<h4 class="card-title mb-4">Patient Table</h4>
+					<div class="card-header bg-primary text-white rounded-top py-3 ps-4 d-flex align-items-center">
+						<h4 class="mb-0">
+							<i class="bi bi-list me-2"></i> Patient Table
+						</h4>
+					</div>
 
 					<div class="table-responsive">
 						<table class="table table-bordered ">
@@ -46,8 +50,8 @@
 										<td>@item.ContactNumber</td>
 										<td>@item.Email</td>
 										<td>
-											<a asp-action="Details" asp-controller="Visit" asp-route-id="@item.Id" class="btn btn-primary btn-sm">
-												<i class="fas fa-folder-open"></i>Manage
+											<a asp-action="Details" asp-controller="Visit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">
+												<i class="bi bi-folder2-open"></i>Manage
 											</a>
 
 										</td>

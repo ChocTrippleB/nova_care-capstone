@@ -175,7 +175,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Addresses", (string)null);
+                    b.ToTable("Addresses");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.ApplicationRole", b =>
@@ -382,7 +382,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("Bed", (string)null);
+                    b.ToTable("Bed");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.CalenderNotifications", b =>
@@ -426,7 +426,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("Roles");
 
-                    b.ToTable("CalenderNotifications", (string)null);
+                    b.ToTable("CalenderNotifications");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Consumable", b =>
@@ -457,7 +457,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Consumable", (string)null);
+                    b.ToTable("Consumable");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.DischargeInstruction", b =>
@@ -506,7 +506,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("DischargeInstruction", (string)null);
+                    b.ToTable("DischargeInstruction");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.DispenseRecord", b =>
@@ -535,7 +535,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PrescriptionItemId");
 
-                    b.ToTable("DispenseRecord", (string)null);
+                    b.ToTable("DispenseRecord");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.InventoryItem", b =>
@@ -598,7 +598,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("AdministerMedications", (string)null);
+                    b.ToTable("AdministerMedications");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.DoctorNotifications", b =>
@@ -636,7 +636,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("AskForAssistance", (string)null);
+                    b.ToTable("AskForAssistance");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.MedicationTime", b =>
@@ -667,7 +667,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("MedicationTime", (string)null);
+                    b.ToTable("MedicationTime");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.MedicineSchedule", b =>
@@ -700,7 +700,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PrescriptionId");
 
-                    b.ToTable("MedicineSchedules", (string)null);
+                    b.ToTable("MedicineSchedules");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.PatientVitals", b =>
@@ -747,7 +747,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientID");
 
-                    b.ToTable("PatientVitals", (string)null);
+                    b.ToTable("PatientVitals");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.TreatPatient", b =>
@@ -777,7 +777,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatienId");
 
-                    b.ToTable("TreatPatients", (string)null);
+                    b.ToTable("TreatPatients");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.MedicalHistory", b =>
@@ -837,7 +837,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("MedicalHistory", (string)null);
+                    b.ToTable("MedicalHistory");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Medication", b =>
@@ -866,7 +866,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Medication", (string)null);
+                    b.ToTable("Medication");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Patient", b =>
@@ -933,7 +933,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("Patients", (string)null);
+                    b.ToTable("Patients");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientInstruction", b =>
@@ -944,13 +944,30 @@ namespace WebApplicationMVC.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<Guid?>("ApplicationUserId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("CancellationReason")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Category")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("InstructionText")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OtherDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -962,11 +979,11 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex("DoctorId");
 
                     b.HasIndex("VisitId");
 
-                    b.ToTable("PatientInstruction", (string)null);
+                    b.ToTable("PatientInstruction");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientMovement", b =>
@@ -1023,7 +1040,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("ToWardId");
 
-                    b.ToTable("PatientMovement", (string)null);
+                    b.ToTable("PatientMovement");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientVisit", b =>
@@ -1068,7 +1085,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("PatientVisit", (string)null);
+                    b.ToTable("PatientVisit");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Prescription", b =>
@@ -1106,7 +1123,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("Prescription", (string)null);
+                    b.ToTable("Prescription");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PrescriptionItem", b =>
@@ -1142,7 +1159,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("PrescriptionItem", (string)null);
+                    b.ToTable("PrescriptionItem");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockAlert", b =>
@@ -1186,7 +1203,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("StockAlerts", (string)null);
+                    b.ToTable("StockAlerts");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockRequest", b =>
@@ -1223,7 +1240,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("StockRequest", (string)null);
+                    b.ToTable("StockRequest");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockRequestItem", b =>
@@ -1263,7 +1280,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("StockRequestItem", (string)null);
+                    b.ToTable("StockRequestItem");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockTake", b =>
@@ -1305,7 +1322,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("StockItem", (string)null);
+                    b.ToTable("StockItem");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockTransaction", b =>
@@ -1337,7 +1354,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("StockItemId");
 
-                    b.ToTable("StockTransaction", (string)null);
+                    b.ToTable("StockTransaction");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.SupplierOrder", b =>
@@ -1440,7 +1457,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("VisitId");
 
-                    b.ToTable("VisitProcedure", (string)null);
+                    b.ToTable("VisitProcedure");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.VisitSchedule", b =>
@@ -1471,7 +1488,8 @@ namespace WebApplicationMVC.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Reason")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("ScheduleType")
                         .IsRequired()
@@ -1490,7 +1508,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("VisitSchedule", (string)null);
+                    b.ToTable("VisitSchedule");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Ward", b =>
@@ -1514,7 +1532,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("WardId");
 
-                    b.ToTable("Ward", (string)null);
+                    b.ToTable("Ward");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.WardConsumable", b =>
@@ -1546,7 +1564,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("WardConsumable", (string)null);
+                    b.ToTable("WardConsumable");
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.WardMedication", b =>
@@ -1575,7 +1593,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("WardMedication", (string)null);
+                    b.ToTable("WardMedication");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1918,16 +1936,19 @@ namespace WebApplicationMVC.Migrations
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientInstruction", b =>
                 {
-                    b.HasOne("WebApplicationMVC.Models.ApplicationUser", null)
+                    b.HasOne("WebApplicationMVC.Models.ApplicationUser", "Doctor")
                         .WithMany("PatientInstructions")
-                        .HasForeignKey("ApplicationUserId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("WebApplicationMVC.Models.PatientVisit", "Visit")
                         .WithMany("PatientInstructions")
                         .HasForeignKey("VisitId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Doctor");
 
                     b.Navigation("Visit");
                 });

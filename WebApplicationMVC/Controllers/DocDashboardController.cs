@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
 using WebApplicationMVC.ViewModels;
 
 namespace WebApplicationMVC.Controllers
@@ -8,9 +10,11 @@ namespace WebApplicationMVC.Controllers
 	public class DocDashboardController : Controller
 	{
 		private readonly AppDbContext _context;
-		public DocDashboardController(AppDbContext context)
+		private readonly UserManager<ApplicationUser> _userManager;
+		public DocDashboardController(AppDbContext context,UserManager<ApplicationUser> userManager)
 		{
 			_context = context;
+			_userManager = userManager;
 		}
 
 		public async Task<IActionResult> Index()
