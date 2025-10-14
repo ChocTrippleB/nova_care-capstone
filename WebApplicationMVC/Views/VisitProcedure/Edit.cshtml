@@ -2,16 +2,33 @@
 @{
     ViewData["Title"] = "Edit Procedures";
 }
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
 <div class="container mt-5">
+
     <h4>Edit Procedure</h4>
     <form asp-action="Edit" method="post">
         <input type="hidden" asp-for="Id" />
         <input type="hidden" asp-for="VisitId" />
 
         <div class="mb-3">
-            <label asp-for="ProcedureType" class="form-label">Type</label>
-            <input asp-for="ProcedureType" class="form-control" />
+            <label asp-for="ProceduralName" class="form-label fw-semibold">Procedure</label>
+            <select asp-for="ProceduralName" class="form-select" id="procedureSelect">
+                <option value="">-- Select Procedure --</option>
+                <option value="IV Drip Change">IV Drip Change</option>
+                <option value="Catheter Insertion">Catheter Insertion</option>
+                <option value="Wound Dressing">Wound Dressing</option>
+                <option value="Other">Other</option>
+            </select>
+            <span asp-validation-for="ProceduralName" class="text-danger"></span>
         </div>
+        <div class="mb-3" id="customProcedureGroup" style="display:none;">
+            <label asp-for="CustomProcedureName" class="form-label fw-semibold">Custom Procedure Name</label>
+            <input asp-for="CustomProcedureName" class="form-control" />
+            <span asp-validation-for="CustomProcedureName" class="text-danger"></span>
+        </div>
+
 
         <div class="mb-3">
             <label asp-for="Details" class="form-label">Details</label>
@@ -24,8 +41,30 @@
         </div>
 
         <button type="submit" class="btn btn-primary">Save Changes</button>
-        <a asp-action="Index" asp-route-visitId="@Model.VisitId" class="btn btn-secondary">Cancel</a>
+        <a asp-action="Index" asp-controller="VisitProcedure" asp-route-visitId="@Model.VisitId" class="btn btn-secondary">Cancel</a>
     </form>
 
 
 </div>
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const procedureSelect = document.getElementById("procedureSelect");
+            const customGroup = document.getElementById("customProcedureGroup");
+
+            function toggleCustomInput() {
+                customGroup.style.display = procedureSelect.value === "Other" ? "block" : "none";
+            }
+
+            procedureSelect.addEventListener("change", toggleCustomInput);
+            toggleCustomInput(); // Run on page load
+        });
+    </script>
+
+    
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+}

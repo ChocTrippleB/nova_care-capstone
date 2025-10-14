@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Models;
@@ -9,30 +10,34 @@ namespace WebApplicationMVC.Controllers
 	public class VisitProcedureController : Controller
 	{
 		private readonly AppDbContext _context;
-
-		public VisitProcedureController(AppDbContext context)
+		private readonly UserManager<ApplicationUser> _userManager;
+		public VisitProcedureController(AppDbContext context, UserManager<ApplicationUser> userManager)
 		{
 			_context = context;
+			_userManager = userManager;
 		}
 
-		public async Task<IActionResult> Index(int visitId)
+		public async Task<IActionResult> Index(int id)
 		{
 			var visit = await _context.PatientVisit
 				.Include(v => v.Patient)
-				.FirstOrDefaultAsync(v => v.Id == visitId);
+				.FirstOrDefaultAsync(v => v.Id == id);
 
 			if (visit == null) return NotFound();
 
 			var procedures = await _context.VisitProcedure
-			.Where(p => p.VisitId == visitId && p.IsDeleted)
+			.Where(p => p.VisitId == id && p.IsDeleted)
 			.ToListAsync();
 
 			var vm = new VisitProcedureViewModel
 			{
-				VisitId = visitId,
+				VisitId = visit.Id,  // or visit.VisitId
+				PatientId = visit.Patient.Id,
 				PatientName = $"{visit.Patient.FirstName} {visit.Patient.LastName}",
 				VisitDate = visit.VisitDate,
-				Procedures = procedures
+				Procedures = await _context.VisitProcedure
+		   .Where(p => p.VisitId == id && p.IsDeleted)
+		   .ToListAsync()
 			};
 
 			return View(vm);
@@ -42,19 +47,40 @@ namespace WebApplicationMVC.Controllers
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> CreateProcedure(VisitProcedure model)
+		public async Task<IActionResult> CreateProcedure(VisitProcedureViewModel model)
 		{
-			if (!ModelState.IsValid)
+			//if (!ModelState.IsValid)
+			//{
+			//	// Return back to same view with validation errors
+			//	return RedirectToAction("Index", new { id = model.VisitId });
+			//}
+			
+
+			if (model.ProceduralName == "Other" && string.IsNullOrWhiteSpace(model.CustomProcedureName))
 			{
-				// Optionally return to the same view with error
-				return RedirectToAction("Index", new { visitId = model.VisitId });
+				ModelState.AddModelError("CustomProcedureName", "Please specify the custom procedure name.");
+				return RedirectToAction("Index", new { id = model.VisitId });
 			}
 
-			_context.VisitProcedure.Add(model);
+			var user = await _userManager.GetUserAsync(User);
+
+			var procedure = new VisitProcedure
+			{
+				VisitId = model.VisitId,
+				ProceduralName = model.ProceduralName,
+				CustomProcedureName = model.ProceduralName == "Other" ? model.CustomProcedureName : null,
+				Details = model.Details,
+				TimePerformed = DateTime.Now,
+				ApplicationUserId = user?.Id
+			};
+
+			_context.VisitProcedure.Add(procedure);
 			await _context.SaveChangesAsync();
-			TempData["Success"] = "Procedure added successfully!";
-			return RedirectToAction("Index", new { visitId = model.VisitId });
+
+			TempData["SuccessMessage"] = "Procedure added successfully!";
+			return RedirectToAction("Index", new { id = model.VisitId });
 		}
+
 
 		public async Task<IActionResult> Edit(int id)
 		{
@@ -71,13 +97,19 @@ namespace WebApplicationMVC.Controllers
 			var procedure = await _context.VisitProcedure.FindAsync(id);
 			if (procedure == null) return NotFound();
 
-			procedure.ProcedureType = model.ProcedureType;
+			if (model.ProceduralName == "Other" && string.IsNullOrWhiteSpace(model.CustomProcedureName))
+			{
+				ModelState.AddModelError("CustomProcedureName", "Please specify the custom procedure name.");
+				return RedirectToAction("Index", new { id = model.VisitId });
+			}
+
+			procedure.ProceduralName = model.ProceduralName;
 			procedure.Details = model.Details;
 			procedure.TimePerformed = model.TimePerformed;
 
 			await _context.SaveChangesAsync();
-			TempData["Success"] = "Procedure updated successfully!";
-			return RedirectToAction("Index", new { visitId = model.VisitId });
+			TempData["SuccessMessage"] = "Procedure updated successfully!";
+			return RedirectToAction("Index", new { id = model.VisitId });
 		}
 
 
@@ -86,12 +118,15 @@ namespace WebApplicationMVC.Controllers
 		public async Task<IActionResult> Delete(int id)
 		{
 			var procedure = await _context.VisitProcedure.FindAsync(id);
-			if (procedure == null) return NotFound();
-
-			procedure.IsDeleted = false;
-			await _context.SaveChangesAsync();
-
-			return RedirectToAction("Index", new { visitId = procedure.VisitId });
+			if (procedure != null)
+			{
+				procedure.IsDeleted = false;
+				_context.VisitProcedure.Update(procedure);
+				await _context.SaveChangesAsync();
+				TempData["DeleteMessage"] = "Visit Procedure successfully deleted!";
+			}
+			
+			return RedirectToAction("Index", new { id = procedure.VisitId });
 		}
 	}
 }

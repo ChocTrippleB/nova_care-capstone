@@ -15,6 +15,7 @@ public partial class DischargeInstruction
     public Guid DoctorId { get; set; }
 
 	//Timestamp when the discharge instruction was created
+	
 	public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 	public DateTime? FollowUpDate { get; set; }
 	public DateTime? DischargeDate { get; set; }

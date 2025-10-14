@@ -1,0 +1,26 @@
+﻿@model WebApplicationMVC.Models.SupplierOrder
+@{
+    ViewData["Title"] = "Create Supplier Order";
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Create Supplier Order</h2>
+
+    <form asp-action="Create">
+        @for (int i = 0; i < Model.Items.Count; i++)
+        {
+            <div class="mb-3">
+                <label asp-for="@Model.Items.ElementAt(i).ConsumableId" class="form-label">Consumable ID</label>
+                <input asp-for="@Model.Items.ElementAt(i).ConsumableId" class="form-control" name="Items[@i].ConsumableId" />
+                <span asp-validation-for="@Model.Items.ElementAt(i).ConsumableId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="@Model.Items.ElementAt(i).Quantity" class="form-label">Ordered Quantity</label>
+                <input asp-for="@Model.Items.ElementAt(i).Quantity" class="form-control" name="Items[@i].Quantity" />
+                <span asp-validation-for="@Model.Items.ElementAt(i).Quantity" class="text-danger"></span>
+            </div>
+        }
+        <button type="submit" class="btn btn-success">Submit</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Net;
 using WebApplicationMVC.Models.Kananelo;
 
@@ -16,6 +17,11 @@ namespace WebApplicationMVC.Models
         [StringLength(50, ErrorMessage = "Last Name cannot exceed 50 characters")]
         [Display(Name = "Last Name")]
         public string? LastName { get; set; }
+
+        [NotMapped]
+        public string FullName => $"{FirstName} {LastName}";
+
+
         public DateTime? DateOfBirth { get; set; }
         public DateTime? LastLogin { get; set; }
         public bool IsActive { get; set; }

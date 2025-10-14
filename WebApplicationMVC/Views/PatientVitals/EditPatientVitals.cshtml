@@ -2,8 +2,8 @@
 @{
 	ViewData["Title"] = "Edit Patients Vitals";
 	var ListEmployees = ViewBag.Employee as List<SelectListItem>;
-	var ListPatients = ViewBag.Patient as List<SelectListItem>;
-}
+// 	var ListPatients = ViewBag.Patient as List<SelectListItem>;
+ }
 <h1>Edit Patients Vitals</h1>
 <form class="form-box" asp-action="EditPatientVitals" method="post">
 	<input type="hidden" asp-for="VitalsID" />
@@ -27,13 +27,8 @@
 
 	<div class="form-group col-md-6">
 		<label asp-for="PatientID">Patient</label>
-		<select asp-for="PatientID" asp-items="ViewBag.Patient" class="form-control mb-2" disabled>
-			<option value="">--Select Patient</option>
-			@foreach (var item in ListPatients)
-			{
-				<option value="@item.Value"> @(item.Value == Model.PatientID.ToString() ? "selected" : "")</option>
-			}
-			<input type="hidden" asp-for="PatientID" />
+		<select asp-for="PatientID" asp-items="ViewBag.Patient" class="form-control" disabled>
+			<option value="">--Select Patient--</option>
 			<span asp-validation-for="PatientID" class="text-danger"></span>
 		</select>
 	</div>

@@ -1,9 +1,11 @@
-﻿using WebApplicationMVC.Models.Kananelo;
+﻿using System.ComponentModel.DataAnnotations;
+using WebApplicationMVC.Models.Kananelo;
 
 namespace WebApplicationMVC.Models
 {
     public class Medication
     {
+        [Key]
         public int Id { get; set; }
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
@@ -12,6 +14,9 @@ namespace WebApplicationMVC.Models
         public bool IsDiscontinued { get; set; } = false;
 
         public ICollection<WardMedication> WardMedications { get; set; } = new List<WardMedication>();
-        
+
+        //Kananelo
+        public virtual ICollection<AdministerMedication> AdministerMedications { get; set; } = new List<AdministerMedication>();
+
     }
 }

@@ -41,7 +41,7 @@
                 },
                events:'@Url.Action("GetSchedule","VisitSchedule")?id=@Model.PatientId',
                        eventClick: function(info){
-                alert('Visit Schedule: ' + info.event.title + '\nReason: ' + info.event.extendedProps.description);
+                alert('Visit Schedule: ' + info.event.title + '\nReason: ' + info.event.extendedProps.reason);
             },
         
                 // Click empty date -> redirect to Create form
@@ -52,7 +52,7 @@
 
                 // Click event -> maybe later show details/edit
                 eventClick: function (info) {
-                    alert('Visit Schedule: ' + info.event.title);
+                    alert('VisitSchedule: ' + info.event.title);
                 }
 
             });

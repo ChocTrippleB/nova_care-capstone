@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebApplicationMVC.Models
 {
@@ -15,7 +16,9 @@ namespace WebApplicationMVC.Models
     {
         [Key]
         public int Id { get; set; }
-        public int PatientId { get; set; }
+
+        [ForeignKey("Patient")]
+		public int PatientId { get; set; }
         public Guid DoctorId { get; set; }
         public DateTime IssuedDate { get; set; } = DateTime.Now;
         public PrescriptionStatus Status { get; set; } = PrescriptionStatus.Pending;

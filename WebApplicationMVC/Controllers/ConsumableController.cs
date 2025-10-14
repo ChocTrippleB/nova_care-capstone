@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
@@ -37,6 +38,40 @@ namespace WebApplicationMVC.Controllers
 
             return View(viewModel);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles ="Admin")]
+        public async Task<IActionResult> AddExistingToInventory()
+        {
+            var consumables = await _context.Consumable
+                .Where(c => c.IsActive)
+                .ToListAsync();
+
+            var existingIds = await _context.Inventory
+                .Where(i => i.ConsumableId != null)
+                .Select(i => i.ConsumableId.Value)
+                .ToListAsync();
+
+            int addedCount = 0;
+
+            foreach (var c in consumables)
+            {
+                if (existingIds.Contains(c.Id)) continue;
+
+                _context.Inventory.Add(new InventoryItem
+                {
+                    ConsumableId = c.Id,
+                    Quantity = 0
+                });
+                addedCount++;
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["Message"] = $"{addedCount} consumables added to inventory.";
+            return RedirectToAction(nameof(Index));
+        }
+
 
         public IActionResult Create()
         {

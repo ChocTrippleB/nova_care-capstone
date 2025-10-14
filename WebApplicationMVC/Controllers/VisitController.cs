@@ -27,14 +27,16 @@ namespace WebApplicationMVC.Controllers
 		}
 
 		//This method is to search for a specific Patient by their first or last name
-		public async Task<IActionResult> Search(string searchString)
+		public async Task<IActionResult> Search(string query)
 		{
-			if (string.IsNullOrEmpty(searchString))
+			if (string.IsNullOrEmpty(query))
 			{
 				return RedirectToAction("Index");
 			}
+
 			var patients = await _context.Patients
-				.Where(p => p.FirstName.Contains(searchString) || p.LastName.Contains(searchString))
+				.Where(p => p.FirstName.Contains(query) ||
+				p.LastName.Contains(query))
 				.ToListAsync();
 			return View("Index", patients);
 		}
@@ -50,9 +52,9 @@ namespace WebApplicationMVC.Controllers
 				return NotFound();
 			}
 			var visits = await _context.PatientVisit.
-				Where(v => v.PatientId == id)
+				Where(v => v.PatientId == id && v.IsDeleted)
 				.Include(v => v.VisitProcedures)
-				.Include(v => v.Patient)
+				//.Include(v => v.Patient)
 				.OrderByDescending(v => v.VisitDate).
 				ToListAsync();
 
@@ -84,32 +86,41 @@ namespace WebApplicationMVC.Controllers
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Create(PatientVisit visit)
 		{
+			// Get logged-in doctor
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
 			{
-				ModelState.AddModelError("", "You must be logged in.");
+				ModelState.AddModelError("", "You must be logged in as a doctor.");
 				return View(visit);
 			}
-			 //Assign the logged-in user's Guid (ApplicationUser Id)
 
-		   visit.DoctorId = user.Id;
+			// Assign DoctorId automatically
+			visit.DoctorId = user.Id;
+
+			// Remove the Doctor navigation property from validation
+			ModelState.Remove("Doctor");
+			ModelState.Remove("Patient");
+
+			// Optional: set VisitDate if not coming from form
 			visit.VisitDate = DateTime.Now;
+
 			try
 			{
+				visit.Id = 0;
 				_context.PatientVisit.Add(visit);
-				TempData["SuccessMessage"] = "Instruction successfully added!";
 				await _context.SaveChangesAsync();
 
-				// Redirect to patient details after creating visit
-				return RedirectToAction("Details", new { id =visit.PatientId });
+				TempData["SuccessMessage"] = "Visit successfully added!";
+				return RedirectToAction("Details", "Visit", new { id = visit.PatientId });
 			}
-			catch (DbUpdateException)
+			catch (DbUpdateConcurrencyException) 
 			{
-				ModelState.AddModelError("", "Unable to save changes. Try again, and if the problem persists see your system administrator.");
+				ModelState.AddModelError("", "Unable to save changes. Try again.");
 			}
-			return View(visit);
 
+			return View(visit);
 		}
+
 
 		public async Task<IActionResult> Edit(int id)
 		{
@@ -154,16 +165,19 @@ namespace WebApplicationMVC.Controllers
 
 			return View(visit); // Show confirmation view
 		}
+		[HttpPost, ActionName("Delete")]
+		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> SotfDelete(int id)
 		{
 			var visit = await _context.PatientVisit.FindAsync(id);
-			if (visit != null)
-			{
+			if (visit == null)
+			return NotFound();
+
 				visit.IsDeleted = false;
-				await _context.SaveChangesAsync();
-			}
-			TempData["DeleteMessage"] = "Visit successfully deleted!";
-			return RedirectToAction("Details", new { id = visit.PatientId });
+			_context.PatientVisit.Update(visit);
+			await _context.SaveChangesAsync();
+				TempData["DeleteMessage"] = "Visit successfully deleted!";
+				return RedirectToAction("Details", new { id = visit.PatientId });
 		}
 
         // Helper method to get the current logged-in doctor's ID

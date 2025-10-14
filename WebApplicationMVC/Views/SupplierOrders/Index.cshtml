@@ -1,0 +1,135 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.SupplierOrder>
+@{
+    ViewData["Title"] = "Supplier Orders";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Supplier Orders</h2>
+        <a asp-action="Create" class="btn btn-primary">+ New Order</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No supplier orders found.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var order in Model)
+            {
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Order N-@order.Id</h5>
+
+                            <p class="mb-1">
+                                Status:
+                                <span class="badge @(order.Status switch
+                                      {
+                                          SupplierOrderStatus.Pending => "bg-warning text-dark",
+                                          SupplierOrderStatus.Processed => "bg-primary",
+                                          SupplierOrderStatus.Shipped => "bg-info text-dark",
+                                          SupplierOrderStatus.Delivered => "bg-success",
+                                          SupplierOrderStatus.Cancelled => "bg-danger",
+                                          _ => "bg-secondary"
+                                      })">@order.Status</span>
+                            </p>
+                            @foreach (var item in order.Items)
+                            {
+                                <p class="mb-1">Product: @item.ItemName</p>
+                                <p class="mb-1">Quantity: @item.Quantity</p>
+                            }
+
+                            <p class="mb-1"><strong>Ordered At:</strong> @order.OrderAt.ToShortDateString()</p>
+                            <p class="mb-3"><strong>Received:</strong> @(order.RecievedAt == default ? "-" : order.RecievedAt.ToShortDateString())</p>
+
+                            <div class="mt-auto d-flex gap-2">
+                                <!-- Button trigger modal -->
+                                <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#orderModal"
+                                        data-id="@order.Id"
+                                        data-status="@order.Status">
+                                    <i class="bi bi-eye"></i> Status
+                                </button>
+                                <form asp-action="Delete" asp-route-id="@order.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+        </div>
+    }
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="orderModal" tabindex="-1" aria-labelledby="orderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form asp-action="Edit" method="post" id="modalForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="orderModalLabel">Order Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="OrderId" name="Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select id="Status" name="Status" class="form-select">
+                            <option value="Pending">Pending</option>
+                            <option value="Processed">Processed</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Items</label>
+                        <ul id="ItemList" class="list-group">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-success">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var orderModal = document.getElementById('orderModal');
+        orderModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var orderId = button.getAttribute('data-id');
+            var status = button.getAttribute('data-status');
+
+            // Set hidden input
+            document.getElementById('OrderId').value = orderId;
+
+            // Set status dropdown
+            document.getElementById('Status').value = status;
+
+            // Fetch order items via AJAX
+            fetch(`/SupplierOrders/GetItems/${orderId}`)
+                .then(response => response.json())
+                .then(data => {
+                    var itemList = document.getElementById('ItemList');
+                    itemList.innerHTML = "";
+                    data.forEach(item => {
+                        var li = document.createElement('li');
+                        li.className = "list-group-item";
+                        li.textContent = `Item: ${item.Name} — Qty: ${item.Quantity}`;
+                        itemList.appendChild(li);
+                    });
+                });
+        });
+    </script>
+}

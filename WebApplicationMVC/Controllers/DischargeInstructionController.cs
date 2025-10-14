@@ -11,29 +11,29 @@ namespace WebApplicationMVC.Controllers
 	public class DischargeInstructionController : Controller
 	{
 		private readonly AppDbContext _context;
-		private readonly UserManager<IdentityUser> _userManager;
+		private readonly UserManager<ApplicationUser> _userManager;
 
-		public DischargeInstructionController(AppDbContext context, UserManager<IdentityUser> userManager)
+		public DischargeInstructionController(AppDbContext context, UserManager<ApplicationUser> userManager)
 		{
 			_context = context;
 			_userManager = userManager;
 		}
 
 		//Get all Patients list
-		public IActionResult Index()
+		public async Task<IActionResult> Index()
 		{
-			var patients = _context.Patients.ToListAsync();
+			var patients =  await _context.Patients.ToListAsync();
 			return View(patients);
 		}
 		//Search for a specific Patient by their first or last name
-		public async Task<IActionResult> Search(string searchString)
+		public async Task<IActionResult> Search(string query)
 		{
-			if (string.IsNullOrEmpty(searchString))
+			if (string.IsNullOrEmpty(query))
 			{
 				return RedirectToAction("Index");
 			}
 			var patients = await _context.Patients
-				.Where(p => p.FirstName.Contains(searchString) || p.LastName.Contains(searchString))
+				.Where(p => p.FirstName.Contains(query) || p.LastName.Contains(query))
 				.ToListAsync();
 			return View("Index", patients);
 		}
@@ -48,7 +48,6 @@ namespace WebApplicationMVC.Controllers
 			}
 			var dischargeInstructions = await _context.DischargeInstruction
 				.Where(di => di.PatientId == id && di.IsDeleted)
-				.Include(di => di.Doctor)
 				.ToListAsync();
 			var vm = new PatientView
 			{
@@ -86,24 +85,25 @@ namespace WebApplicationMVC.Controllers
 				return View(instruction);
 			}
 
-			// Convert string user.Id to Guid for DoctorId assignment
-			if (Guid.TryParse(user.Id, out Guid doctorGuid))
-			{
-				instruction.DoctorId = doctorGuid;
-			}
-			else
-			{
-				ModelState.AddModelError("", "Invalid user ID format.");
-				return View(instruction);
-			}
+			instruction.DoctorId = user.Id;
+
+			//// Convert string user.Id to Guid for DoctorId assignment
+			//if (Guid.TryParse(user.Id, out Guid doctorGuid))
+			//{
+			//	instruction.DoctorId = doctorGuid;
+			//}
+			//else
+			//{
+			//	ModelState.AddModelError("", "Invalid user ID format.");
+			//	return View(instruction);
+			//}
 
 			ModelState.Remove("DoctorId"); // remove required check from binder
-
+			instruction.CreatedAt = DateTime.Now;
+			instruction.DischargeDate = DateTime.Now;
 			try
 			{
-				instruction.CreatedAt = DateTime.UtcNow;
-				
-
+				instruction.Id = 0;
 				_context.DischargeInstruction.Add(instruction);
 
 				// Update patient status
@@ -116,7 +116,7 @@ namespace WebApplicationMVC.Controllers
 				await _context.SaveChangesAsync();
 
 				TempData["SuccessMessage"] = "Discharge instruction successfully created!";
-				return RedirectToAction("Details", "DischargeInstruction", new { patientId = instruction.PatientId });
+				return RedirectToAction("Details", "DischargeInstruction", new { id = instruction.PatientId });
 			}
 			catch (DBConcurrencyException)
 			{
@@ -190,7 +190,7 @@ namespace WebApplicationMVC.Controllers
 				instruction.IsDeleted = false;
 				_context.Update(instruction);
 				await _context.SaveChangesAsync();
-				TempData["SuccessMessage"] = "Discharge instruction successfully deleted!";
+				TempData["DeleteMessage"] = "Discharge instruction successfully deleted!";
 			}
 
 

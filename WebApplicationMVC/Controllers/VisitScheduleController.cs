@@ -30,14 +30,14 @@ namespace WebApplicationMVC.Controllers
 		}
 
 		//Search for a specific Patient by their first or last name
-		public async Task<IActionResult> Search(string searchString)
+		public async Task<IActionResult> Search(string query)
 		{
-			if (string.IsNullOrEmpty(searchString))
+			if (string.IsNullOrEmpty(query))
 			{
 				return RedirectToAction("Index");
 			}
 			var patients = await _context.Patients
-				.Where(p => p.FirstName.Contains(searchString) || p.LastName.Contains(searchString))
+				.Where(p => p.FirstName.Contains(query) || p.LastName.Contains(query))
 				.ToListAsync();
 			return View("Index", patients);
 		}
@@ -81,16 +81,26 @@ namespace WebApplicationMVC.Controllers
 		[HttpGet]
 		public async Task<IActionResult> GetSchedule(int id)
 		{
-			var schedules = await _context.VisitSchedule
-				.Where(vs => vs.PatientId == id && vs.IsDeleted)
-				.Select(vs => new
+					var schedules = await _context.VisitSchedule
+			.Where(vs => vs.PatientId == id && vs.IsDeleted)
+			.Select(vs => new
+			{
+				id = vs.Id,
+				title = $"{vs.status} Visit ({vs.Duration})",
+				start = vs.ScheduledDate.ToString("yyyy-MM-ddTHH:mm:ss"),
+				end = vs.ScheduledDate.AddHours(1).ToString("yyyy-MM-ddTHH:mm:ss"),
+				color = vs.status == "Confirmed" ? "#198754" :
+						vs.status == "InProgress" ? "#ffc107" :
+						vs.status == "Completed" ? "#0d6efd" :
+						vs.status == "Cancelled" ? "#dc3545" : "#6c757d",
+				extendedProps = new
 				{
-					id = vs.Id,
-					title = vs.IsCompleted == true ? "Completed" : "Scheduled",
-					start = vs.ScheduledDate.ToString("yyyy-MM-ddTHH:mm:ss"),
-					end = vs.ScheduledDate.AddHours(1).ToString("yyyy-MM-ddTHH:mm:ss"),
-				})
-				.ToListAsync();
+					reason = vs.Reason,
+					status = vs.status,
+					duration = vs.Duration
+				}
+			})
+			.ToListAsync(); 
 			return Json(schedules);
 		}
 		//It Gets the create form 
@@ -117,7 +127,7 @@ namespace WebApplicationMVC.Controllers
 		public async Task<IActionResult> Create(VisitSchedule schedule)
 		{
 			// 🔍 Debug line to inspect incoming Id
-			Console.WriteLine($"Incoming VisitSchedule.Id: {schedule.Id}");
+			//Console.WriteLine($"Incoming VisitSchedule.Id: {schedule.Id}");
 
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
@@ -137,11 +147,12 @@ namespace WebApplicationMVC.Controllers
 				return View(schedule);
 			}
 
-			ModelState.Remove("DoctorId"); // remove required check from binder
+			ModelState.Remove("DoctorId"); // remove required check from binder/ validation
 
 			try
 			{
 				schedule.Id = 0;
+				schedule.status = "Confirmed"; // or "Scheduled"
 				_context.Add(schedule);
 				await _context.SaveChangesAsync();
 
@@ -176,19 +187,25 @@ namespace WebApplicationMVC.Controllers
 				PatientId = schedule.PatientId,
 				ScheduledDate = schedule.ScheduledDate,
 				Reason = schedule.Reason,
-				IsCompleted = schedule.IsCompleted
+				Duration= schedule.Duration,
+				status=schedule.status
 			};
 
 			return View(vm);
 		}
 
-		// POST: VisitSchedule/Edit/5
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> Edit(int id, VisitScheduleViewModel vm)
 		{
 			if (id != vm.Id)
 				return NotFound();
+
+			// Validate cancellation reason before checking ModelState
+			if (vm.status == "Cancelled" && string.IsNullOrWhiteSpace(vm.CancellationReason))
+			{
+				ModelState.AddModelError("CancellationReason", "Please provide a reason for cancellation.");
+			}
 
 			if (ModelState.IsValid)
 			{
@@ -200,14 +217,17 @@ namespace WebApplicationMVC.Controllers
 
 					// Update properties
 					schedule.PatientId = vm.PatientId;
+					schedule.ScheduleType = vm.ScheduleType;
 					schedule.ScheduledDate = vm.ScheduledDate;
 					schedule.Reason = vm.Reason;
-					schedule.IsCompleted = vm.IsCompleted;
+					schedule.Duration = vm.Duration;
+					schedule.status = vm.status;
+					schedule.CancellationReason = vm.status == "Cancelled" ? vm.CancellationReason : null;
 
 					_context.Update(schedule);
 					await _context.SaveChangesAsync();
-					TempData["Success"] = "Schedule updated successfully!";
 
+					TempData["SuccessMessage"] = "Schedule updated successfully!";
 					return RedirectToAction("Details", "VisitSchedule", new { id = vm.PatientId });
 				}
 				catch (DbUpdateConcurrencyException)
@@ -222,31 +242,6 @@ namespace WebApplicationMVC.Controllers
 			// If validation fails, return to view
 			return View(vm);
 		}
-
-		//[HttpPost]
-		//[ValidateAntiForgeryToken]
-		//public async Task<IActionResult> Edit(int id, VisitScheduleViewModel model)
-		//{
-		//	if (id != model.Id)
-		//		return NotFound();
-
-		//	if (ModelState.IsValid)
-		//	{
-		//		var schedule = await _context.VisitSchedule.FirstOrDefaultAsync(e => e.Id == model.Id);
-
-		//		if (schedule == null ) 
-		//			return NotFound();
-
-		//		schedule.ScheduledDate = model.ScheduledDate;
-		//		schedule.Reason = model.Reason;
-		//		schedule.IsCompleted = model.IsCompleted;
-
-		//		
-		//		await _context.SaveChangesAsync();
-		//		return RedirectToAction("Details", "VisitSchedule", new { id = schedule.PatientId });
-		//	}
-		//	return View(model);
-		//}
 
 		//Get method for Delete
 		public async Task<IActionResult> Delete(int id)
@@ -264,7 +259,7 @@ namespace WebApplicationMVC.Controllers
 				PatientId = schedule.PatientId,
 				ScheduledDate = schedule.ScheduledDate,
 				Reason = schedule.Reason,
-				IsCompleted = schedule.IsCompleted
+				//IsCompleted = schedule.IsCompleted
 			};
 			return View(model);
 		}
@@ -327,14 +322,15 @@ namespace WebApplicationMVC.Controllers
 				document.Add(new Paragraph($"Date: {patient.ScheduledDate:dd-MM-yyyy}"));
 				document.Add(new Paragraph($"Time: {patient.ScheduledDate:hh:mm tt}"));
 				document.Add(new Paragraph($"Status: {patient.Reason}"));
-				document.Add(new Paragraph($"Notes: {patient.IsCompleted}"));
+				document.Add(new Paragraph($"Notes: {patient.Duration}"));
+				document.Add(new Paragraph($"Status: {patient.status}"));
 
 				//Close the document
 				document.Close();
 
 				//Convert the memory stream to a byte array and return as a file download
 				byte[] fileBytes = ms.ToArray();
-				return File(fileBytes, "application/pdf", $"Appointment_{patient.Id}.pdf");
+				return File(fileBytes, "application/pdf", $"Appointment_{patient.Patient.FullName}.pdf");
 			}
 
 		}
