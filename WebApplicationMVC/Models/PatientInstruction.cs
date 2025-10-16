@@ -32,8 +32,9 @@ public partial class PatientInstruction
     public DateTime CreatedAt { get; set; }
 	public Guid DoctorId { get; set; }
 
+	public DateTime? CompletedAt { get; set; }
 
-    public virtual ApplicationUser Doctor { get; set; }
+	public virtual ApplicationUser Doctor { get; set; }
 
 	public virtual PatientVisit Visit { get; set; } = null!;
 
