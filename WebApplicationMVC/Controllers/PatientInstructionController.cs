@@ -212,5 +212,9 @@ namespace WebApplicationMVC.Controllers
 			}
 			return RedirectToAction("Index", "PatientInstruction", new { id = instruction.VisitId });
 		}
+		
+		
+
+		
 	}
 }

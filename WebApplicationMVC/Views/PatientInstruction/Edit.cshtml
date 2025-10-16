@@ -73,7 +73,8 @@
                         <!-- Valid Until -->
                         <div class="mb-3">
                             <label asp-for="ValidUntil" class="form-label"></label>
-                            <input asp-for="ValidUntil" type="date" class="form-control" />
+                            <input asp-for="ValidUntil" type="date" class="form-control"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")" />
                         </div>
 
                         <!-- Buttons -->
