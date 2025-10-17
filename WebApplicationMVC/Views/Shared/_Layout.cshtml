@@ -336,7 +336,7 @@
                             </a>
                         </li>
                     }
-                    <!-- Angie -->
+                  @*   <!-- Angie -->
                     @if (isNurse)
                     {
                         <li class="nav-item">
@@ -385,7 +385,7 @@
                                 <li class="nav-item">
 =======
                         </li>
-                    }
+                    } *@
                     <!-- Angie -->
                     @if (isPatient)
                     {
@@ -422,18 +422,12 @@
                     @if (isNurse)
                     {
                         <li class="nav-item">
->>>>>>> 2ecc0ec7af431a69ddc733300dc01fb07adf633f
-
-                                    <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
-=======
                             <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
->>>>>>> e331ff6abd3f3ccd99664bbc1da960ceae32b479
-
                         </li>
                         <li class="nav-item">
 
                                 <a class="nav-link" asp-area="" asp-action="Index" asp-controller="NurseInstruction" >
-                                    Nurse Instruction View
+                                    Nurse Instructions
                                 </a>
 
                         </li> 
@@ -477,11 +471,13 @@
                             <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
 
                         </li>
-                       @*  <li class="nav-item">
+                      <li class="nav-item">
 
-                            <a class="nav-link" asp-area="" asp-controller="DoctorsInstructions" asp-action="IndexInstructions">Doctors Instructions</a>
+                                <a class="nav-link" asp-area="" asp-action="Index" asp-controller="NurseInstruction" >
+                                    Matron Instructions
+                                </a>
 
-                        </li> *@
+                        </li> 
                         <li class="nav-item">
 
                             <a class="nav-link" asp-area="" asp-controller="MedicineSchedule" asp-action="IndexSchedule">Schedule Dispensment level</a>
