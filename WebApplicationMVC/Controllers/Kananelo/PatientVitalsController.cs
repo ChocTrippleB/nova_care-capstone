@@ -167,5 +167,43 @@ namespace WebApplicationMVC.Controllers.Kananelo
                 throw;
             }
         }
-    }
+		// test patient vitals chart
+		public IActionResult Index(int patientId)
+		{
+			var patient = app.Patients.FirstOrDefault(p => p.Id == patientId);
+			if (patient == null) return NotFound();
+
+			ViewBag.PatientId = patientId;
+			ViewBag.PatientName = $"{patient.FirstName} {patient.LastName}";
+			return View();
+		}
+
+		[HttpGet]
+		public IActionResult GetVitalsData(int patientId, string metric)
+		{
+			var vitals = app.PatientVitals
+				.Where(v => v.PatientID == patientId)
+				.OrderBy(v => v.VitalsID)
+				.ToList();
+
+			var data = vitals.Select((v, i) => new
+			{
+				Reading = $"Reading {i + 1}",
+				Value = metric switch
+				{
+					"Temperature" => v.Temperature,
+					"HeartRate" => v.HeartRate,
+					"RaspiratoryRate" => v.RaspiratoryRate,
+					"SystolicBp" => v.SystolicBp,
+					"DiastolicBp" => v.DiastolicBp,
+					"OxygenSaturation" => v.OxygenSaturation,
+					"PainLevel" => v.PainLevel,
+					"BloodGlueCose" => v.BloodGlueCose,
+					_ => 0
+				}
+			});
+
+			return Json(data);
+		}
+	}
 }

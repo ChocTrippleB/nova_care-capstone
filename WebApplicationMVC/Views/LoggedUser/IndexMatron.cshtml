@@ -1,95 +1,103 @@
 ﻿@model WebApplicationMVC.Models.ApplicationUser
 @{
-    ViewData["Title"] = "Nurse Dashboard";
+    ViewData["Title"] = "Matron Dashboard";
     Layout = null;
 }
 <head>
     <link href="~/css/dashboard.css" rel="stylesheet">
 </head>
 
-    <!-- Header -->
-    <div class="header">
-        <div>
-            <div class="welcome-text">
-                @if (ViewBag.LastName != null)
-                {
-                    <span>
-                        Welcome Back, Matron @ViewBag.LastName
-                    </span>
-                }
-            </div>
-            <div class="datetime" id="currentDateTime"></div>
+<!-- Header -->
+<div class="header">
+    <div>
+        <div class="welcome-text">
+            @if (ViewBag.LastName != null)
+            {
+                <span>
+                    Welcome Back, Matron @ViewBag.LastName
+                </span>
+            }
         </div>
-        <div>
-            <a asp-action="SendNotification" asp-controller="DoctorNotification" class="card-button" style="width: auto;">Emergency Alert</a>
+        <div class="datetime" id="currentDateTime"></div>
+    </div>
+    <div>
+        <a asp-action="SendNotification" asp-controller="DoctorNotification" class="card-button" style="width: auto;">Emergency Alert</a>
+    </div>
+</div>
+
+<!-- Profile Card -->
+<div class="profile-card">
+    <div class="profile-header">
+        <img src="~/assets/img/Logos/User.jpg" alt="Profile" class="profile-avatar">
+        <div class="profile-info">
+            @if (ViewBag.LastName != null)
+            {
+                <h2>Matron, @ViewBag.LastName - Currently Logged In</h2>
+            }
+            <p>Chief Medical Officer | Department of Internal Medicine</p>
         </div>
     </div>
+</div>
 
-    <!-- Profile Card -->
-    <div class="profile-card">
-        <div class="profile-header">
-            <img src="~/assets/img/Logos/User.jpg" alt="Profile" class="profile-avatar">
-            <div class="profile-info">
-                @if (ViewBag.LastName != null)
-                {
-                    <h2>Matron, @ViewBag.LastName - Currently Logged In</h2>
-                }
-                <p>Chief Medical Officer | Department of Internal Medicine</p>
-            </div>
-        </div>
+<!-- Cards Grid -->
+<div class="cards-grid">
+    <!--First-->
+    <div class="card">
+        <img src="~/assets/img/Kananelo/Instructions.jpg" alt="View Instructions" class="card-image" />
+        <h3 class="card-title">View Instructions</h3>
+        <p class="card-description">View the instructions that were given by the Doctor to each patient in the system, to be able to excersise them.</p>
+        <a asp-action="Index" asp-controller="NurseInstruction" class="card-button">
+            <span>Nurse Instructions</span>
+        </a>
+        @*  <a asp-action="IndexInstructions" asp-controller="DoctorsInstructions" class="card-button">View Instructions</a> *@
+    </div>
+    <!--Second-->
+    <div class="card">
+        <img src="~/assets/img/Kananelo/VitalsMonitor.jpg" alt="Add Vitals" class="card-image" />
+        <h3 class="card-title">View Vitals</h3>
+        <p class="card-description">View the patient's' Vital Signs </p>
+        <a asp-action="IndexVitals" asp-controller="PatientVitals" class="card-button">Vitals</a>
+    </div>
+    <!--Third-->
+    <div class="card">
+        <img src="~/assets/img/Kananelo/Time.jpg" alt="Dispence times" class="card-image" />
+        <h3 class="card-title">Medication Times</h3>
+        <p class="card-description">View the times that the patients are supposed to take their medications provided by the Doctor.</p>
+        <a asp-action="IndexTime" asp-controller="MedicineTime" class="card-button">Medicine Times</a>
     </div>
 
-    <!-- Cards Grid -->
-    <div class="cards-grid">
-        <!--First-->
-        <div class="card">
-            <img src="~/assets/img/Kananelo/Instructions.jpg" alt="View Instructions" class="card-image" />
-            <h3 class="card-title">View Instructions</h3>
-            <p class="card-description">View the instructions that were given by the Doctor to each patient in the system, to be able to excersise them.</p>
-            <a asp-action="Index" asp-controller="NurseInstruction" class="card-button">
-                <span>Nurse Instructions</span>
-            </a>
-        </div>
-        <!--Second-->
-        <div class="card">
-            <img src="~/assets/img/Kananelo/VitalsMonitor.jpg" alt="Add Vitals" class="card-image" />
-            <h3 class="card-title">View Vitals</h3>
-            <p class="card-description">View the patient's' Vital Signs </p>
-            <a asp-action="IndexVitals" asp-controller="PatientVitals" class="card-button">Vitals</a>
-        </div>
-        <!--Third-->
-        <div class="card">
-            <img src="~/assets/img/Kananelo/Time.jpg" alt="Dispence times" class="card-image" />
-            <h3 class="card-title">Medication Times</h3>
-            <p class="card-description">View the times that the patients are supposed to take their medications provided by the Doctor.</p>
-            <a asp-action="IndexTime" asp-controller="MedicineTime" class="card-button">Medicine Times</a>
-        </div>
-
-        <!--Forth-->
-        <div class="card">
-            <img src="~/assets/img/Kananelo/Schedule.jpg" alt="View schedule" class="card-image" />
-            <h3 class="card-title">View Schedule</h3>
-            <p class="card-description">View The Medical Schedule allowed to be handed out for the logged in person  </p>
-            <a asp-action="IndexSchedule" asp-controller="MedicineSchedule" class="card-button">View Schedule</a>
-        </div>
-
-        <!--Fiveth-->
-        <div class="card">
-            <img src="~/assets/img/Kananelo/Administer.jpg" alt="View schedule" class="card-image" />
-            <h3 class="card-title">Administer Medications</h3>
-            <p class="card-description">Hand out prescribed medications for patient's </p>
-            <a asp-action="AdministerIndex" asp-controller="HomAdministerMeds" class="card-button">Administer Medication</a>
-        </div>
-
-        <!--Sixth-->
-        <div class="card">
-            <img src="~/assets/img/Kananelo/treatpatient.jpg" alt="View schedule" class="card-image" />
-            <h3 class="card-title">Treatment</h3>
-            <p class="card-description">View and Add patient treatments that have been and can be applied. </p>
-            <a asp-action="PatientTreatmentIndex" asp-controller="PatientTreatment" class="card-button">Treatments</a>
-        </div>
-
+    <!--Forth-->
+    <div class="card">
+        <img src="~/assets/img/Kananelo/Schedule.jpg" alt="View schedule" class="card-image" />
+        <h3 class="card-title">View Schedule</h3>
+        <p class="card-description">View The Medical Schedule allowed to be handed out for the logged in person  </p>
+        <a asp-action="IndexSchedule" asp-controller="MedicineSchedule" class="card-button">View Schedule</a>
     </div>
+
+    <!--Fiveth-->
+    <div class="card">
+        <img src="~/assets/img/Kananelo/Administer.jpg" alt="View schedule" class="card-image" />
+        <h3 class="card-title">Administer Medications</h3>
+        <p class="card-description">Hand out prescribed medications for patient's </p>
+        <a asp-action="AdministerIndex" asp-controller="HomAdministerMeds" class="card-button">Administer Medication</a>
+    </div>
+
+    <!--Sixth-->
+    <div class="card">
+        <img src="~/assets/img/Kananelo/treatpatient.jpg" alt="View schedule" class="card-image" />
+        <h3 class="card-title">Treatment</h3>
+        <p class="card-description">View and Add patient treatments that have been and can be applied. </p>
+        <a asp-action="PatientTreatmentIndex" asp-controller="PatientTreatment" class="card-button">Treatments</a>
+    </div>
+    <!--Seventh-->
+    <div class="card">
+        <img src="~/assets/img/Kananelo/prescriptions.jpg" alt="View schedule" class="card-image" />
+        <h3 class="card-title">Prescriptions</h3>
+        <p class="card-description">View patients prescribed medications by the Doctor and all the additional instructions </p>
+        <a asp-action="PatientTreatmentIndex" asp-controller="PatientTreatment" class="card-button">Preacriptions</a>
+    </div>
+
+</div>
 
 
 

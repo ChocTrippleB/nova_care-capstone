@@ -87,7 +87,10 @@
                         <td>@ViewBag.RoleName</td>
                         <td>@data.ApplicationUser.LastName</td>
                         <td>
-                            <a asp-action="EditPatientVitals" asp-controller="PatientVitals" asp-route-id="@data.VitalsID" class="btn btn-outline-success">Edit</a>
+                            <a asp-action="EditPatientVitals" asp-controller="PatientVitals" asp-route-id="@data.VitalsID" class="btn btn-outline-success">Edit</a> &nbsp; &nbsp; 
+                            <a asp-action="Index" asp-controller="PatientVitals" asp-route-patientId="@data.PatientID" class="btn btn-outline-success">
+                                View Chart
+                            </a>
                         </td>
                     </tr>
                 }
