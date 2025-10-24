@@ -462,66 +462,66 @@ namespace WebApplicationMVC.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: Patient/DischargeQueue
-        public async Task<IActionResult> DischargeQueue()
-        {
-            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    //    // GET: Patient/DischargeQueue
+    //    public async Task<IActionResult> DischargeQueue()
+    //    {
+    //        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var patients = await _context.Patients
-                .Where(p => p.Status == "ReadyForDischarge")
-                .Include(p => p.Doctor)
-                .Include(p => p.Ward)
-                .Include(p => p.DischargeInstructions)
-                .ToListAsync();
+    //        var patients = await _context.Patients
+    //            .Where(p => p.Status == "ReadyForDischarge")
+    //            .Include(p => p.Doctor)
+    //            .Include(p => p.Ward)
+    //            .Include(p => p.DischargeInstructions)
+    //            .ToListAsync();
 
-            return View(patients);
-        }
+    //        return View(patients);
+    //    }
 
-        // GET: Patient/ReviewDischarge/5
-        public async Task<IActionResult> ReviewDischarge(int id)
-        {
-            var patient = await _context.Patients
-                .Include(p => p.Doctor)
-                .Include(p => p.Ward)
-                .Include(p => p.DischargeInstructions)
-                .FirstOrDefaultAsync(p => p.Id == id);
+    //    // GET: Patient/ReviewDischarge/5
+    //    public async Task<IActionResult> ReviewDischarge(int id)
+    //    {
+    //        var patient = await _context.Patients
+    //            .Include(p => p.Doctor)
+    //            .Include(p => p.Ward)
+    //            .Include(p => p.DischargeInstructions)
+    //            .FirstOrDefaultAsync(p => p.Id == id);
 
-            if (patient == null)
-                return NotFound();
+    //        if (patient == null)
+    //            return NotFound();
 
-            return View(patient);
-        }
+    //        return View(patient);
+    //    }
 
-        // POST: Patient/FinalizeDischarge/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> FinalizeDischarge(int id)
-        {
-            var patient = await _context.Patients.FindAsync(id);
-            if (patient == null)
-                return NotFound();
+    //    // POST: Patient/FinalizeDischarge/5
+    //    [HttpPost]
+    //    [ValidateAntiForgeryToken]
+    //    public async Task<IActionResult> FinalizeDischarge(int id)
+    //    {
+    //        var patient = await _context.Patients.FindAsync(id);
+    //        if (patient == null)
+    //            return NotFound();
 
-            // Get current logged in user ID
-            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    //        // Get current logged in user ID
+    //        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            patient.Status = "Discharged";
-            patient.IsActive = false;
-            patient.DischargeDate = DateTime.Now;
+    //        patient.Status = "Discharged";
+    //        patient.IsActive = true;
+    //        patient.DischargeDate = DateTime.Now;
 
-            var instructions = await _context.DischargeInstruction
-                .Where(di => di.PatientId == id)
-                .ToListAsync();
+    //        var instructions = await _context.DischargeInstruction
+    //            .Where(di => di.PatientId == id)
+    //            .ToListAsync();
 
-            foreach (var di in instructions)
-            {
-                di.IsReviewedByAdmin = true;
-                di.IsFinalized = true;
-            }
+    //        foreach (var di in instructions)
+    //        {
+    //            di.IsReviewedByAdmin = true;
+    //            di.IsFinalized = true;
+    //        }
 
-            await _context.SaveChangesAsync();
+    //        await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Patient successfully discharged.";
-            return RedirectToAction(nameof(DischargeQueue));
-        }
+    //        TempData["SuccessMessage"] = "Patient successfully discharged.";
+    //        return RedirectToAction(nameof(DischargeQueue));
+    //    }
     }
 }
