@@ -6,7 +6,7 @@
 <head>
     <link href="~/css/dashboard.css" rel="stylesheet">
 </head>
-<div class="main-content">
+
     <!-- Header -->
     <div class="header">
         <div>
@@ -46,7 +46,9 @@
             <img src="~/assets/img/Kananelo/Instructions.jpg" alt="View Instructions" class="card-image" />
             <h3 class="card-title">View Instructions</h3>
             <p class="card-description">View the instructions that were given by the Doctor to each patient in the system, to be able to excersise them.</p>
-            <a asp-action="IndexInstructions" asp-controller="DoctorsInstructions" class="card-button">View Instructions</a>
+            <a asp-action="Index" asp-controller="NurseInstruction" class="card-button">
+                <span>Nurse Instructions</span>
+            </a>
         </div>
         <!--Second-->
         <div class="card">
@@ -89,5 +91,5 @@
 
     </div>
 
-</div>
+
 
