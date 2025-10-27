@@ -74,7 +74,13 @@
         loadChart('Temperature');
 
     </script>
-}
+}<br/>
+@* <a asp-action="DownloadVitalsPdf"
+   asp-controller="PatientVitals"
+   asp-route-id="@Model.First().PatientID"
+   class="btn btn-outline-danger">
+    <i class="bi bi-file-earmark-pdf"></i> Download PDF
+</a> *@
 <br />
 <a class="btn btn-danger" asp-controller="PatientVitals" asp-action="IndexVitals" >
                             <span>Back to Vitals</span>
