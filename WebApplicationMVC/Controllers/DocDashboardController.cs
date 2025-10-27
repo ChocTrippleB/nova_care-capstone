@@ -22,14 +22,20 @@ namespace WebApplicationMVC.Controllers
 			var model = new DashBoardViewModel
 			{
 				TotalPatients = await _context.Patients.CountAsync(),
-				TotalSchedules = await _context.VisitSchedule.CountAsync(),
-				//CompletedSchedules = await _context.VisitSchedule.CountAsync(v => v.IsCompleted == true),
-				//PendingSchedules = await _context.VisitSchedule.CountAsync(v => v.IsCompleted == false || v.IsCompleted == null),
-				Prescriptions = await _context.Prescription.CountAsync(),   // assuming you have this table
-				DischargedPatients = await _context.DischargeInstruction.CountAsync() // assuming you have this table
+				 ActivePatients = await _context.Patients.CountAsync(p => p.Status == "Admitted"),
+				 DischargedPatients = await _context.Patients.CountAsync(p => p.Status == "Discharged"),
+
+
+
+				ConfirmedVisits = _context.VisitSchedule.Count(v => v.status == "Confirmed"),
+				ScheduledVisits = _context.VisitSchedule.Count(v => v.status == "Scheduled"),
+				CompletedVisits = _context.VisitSchedule.Count(v => v.status == "Completed"),
+				CancelledVisits = _context.VisitSchedule.Count(v => v.status == "Cancelled")
 			};
 
 			return View(model);
 		}
+
+
 	}
 }

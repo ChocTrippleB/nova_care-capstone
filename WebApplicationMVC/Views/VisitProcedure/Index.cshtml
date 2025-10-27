@@ -49,7 +49,7 @@
     <!-- Header & Add Button -->
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">Procedures for @Model.PatientName (@Model.VisitDate.ToShortDateString())</h4>
-        <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#addProcedureModal">
+        <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addProcedureModal">
             <i class="bi bi-plus-circle me-1"></i> Add Procedure
         </button>
     </div>
@@ -113,7 +113,7 @@
             <div class="modal-content">
             <form asp-action="CreateProcedure" asp-controller="VisitProcedure" method="post">
                         @Html.AntiForgeryToken()
-                    <div class="modal-header">
+                    <div class="modal-header card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top">
                         <h5 class="modal-title" id="addProcedureLabel">New Procedure</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
