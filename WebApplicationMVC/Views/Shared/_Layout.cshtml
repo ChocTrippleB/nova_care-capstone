@@ -97,7 +97,7 @@
             transition: background 0.3s ease;
         }
 
-<<<<<<< HEAD
+
         /* Main content container */
         /* main.container {
                     background: rgba(248, 249, 250, 0.95);
@@ -108,7 +108,7 @@
                     margin-bottom: 2rem;
                     border: 1px solid rgba(214, 214, 216, 0.5);
                  }  */
-=======
+
         .sidebar-toggle:hover {
             background: rgba(255, 255, 255, 0.1);
         }
@@ -311,7 +311,6 @@
         .sidebar::-webkit-scrollbar-thumb:hover {
             background: rgba(255, 255, 255, 0.5);
         }
->>>>>>> 83911945516f9ac64e672d0cda8afc35ee37ac24
 
         /* Section titles */
         .section-title {
@@ -364,9 +363,9 @@
         }
     </style>
 </head>
-<<<<<<< HEAD
+
 <body class="d-flex flex-column min-vh-100">
-    <header>
+   @*  <header>
         <!-- Dark Navbar -->
         <nav class="navbar navbar-expand-xl navbar-medical sticky-top">
             <div class="container">
@@ -493,7 +492,7 @@
                                     <i class="bi bi-journal-text menu-icon"></i>
                                     <span class="menu-title">Instructions</span>
                                 </a>
-                            </li> *@
+                            </li> 
 
                             <!-- Prescribe Medication -->
                             <li class="nav-item">
@@ -523,11 +522,12 @@
 
                             <a class="nav-link" asp-area="" asp-controller="DoctorNotification" asp-action="NotificationIndex">Home</a>
 
-                        </li> *@
+                        </li> 
 
 
                         }
                         <!-- Doctor - Rembu-->
+
                         <!-- Angie - Patient Section -->
                         @if (isPatient)
                         {
@@ -563,7 +563,7 @@
                             </li>
                         }
 
-                        <!-- Angie - Nurse Section -->
+                        
                         @if (isNurse)
                         {
                             <li class="nav-item">
@@ -603,11 +603,16 @@
                         @if (isMatron)
                         {
                             <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="DoctorNotification" asp-action="NotificationIndex">Needed assistance</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="LoggedUser" asp-action="IndexNurse">Home</a>
                             </li>
-                            @*  <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="DoctorsInstructions" asp-action="IndexInstructions">Doctors Instructions</a>
-                        </li> *@
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-action="Index" asp-controller="NurseInstruction">
+                                    Matron Instruction View
+                                </a>
+                            </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="MedicineSchedule" asp-action="IndexSchedule">Schedule Dispensment level</a>
                             </li>
@@ -686,8 +691,11 @@
                             <li class="nav-item"><a class="nav-link" href="@Url.Action("Login", "Account")">Login</a></li>
                             <li class="nav-item"><a class="nav-link" href="@Url.Action("Register", "Account")">Register</a></li>
                         }
-=======
-<body>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header> *@
     <!-- Top Header -->
     <header class="top-header">
         <button class="sidebar-toggle" id="sidebarToggle">
@@ -719,7 +727,7 @@
                                 </button>
                             </form>
                         </li>
->>>>>>> 83911945516f9ac64e672d0cda8afc35ee37ac24
+
                     </ul>
                 </div>
             }
