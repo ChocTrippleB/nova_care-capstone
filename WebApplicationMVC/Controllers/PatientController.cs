@@ -1,4 +1,6 @@
 using AspNetCoreGeneratedDocument;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -421,64 +423,64 @@ namespace WebApplicationMVC.Controllers
             return RedirectToAction(nameof(WardStatus), new { id = patientId });
         }
 
-		//Changes done By Rembu 
-		// GET: Patient/ReviewDischarge/5
-		public async Task<IActionResult> ReviewDischarge(int id)
-		{
-			var patient = await _context.Patients
-				.Include(p => p.Doctor)
-				.Include(p => p.Ward)
-				.Include(p => p.DischargeInstructions)
-				.FirstOrDefaultAsync(p => p.Id == id);
+        //Changes done By Rembu 
+        // GET: Patient/ReviewDischarge/5
+        public async Task<IActionResult> ReviewDischarge(int id)
+        {
+            var patient = await _context.Patients
+                .Include(p => p.Doctor)
+                .Include(p => p.Ward)
+                .Include(p => p.DischargeInstructions)
+                .FirstOrDefaultAsync(p => p.Id == id);
 
-			if (patient == null)
-				return NotFound();
-			
-			return View(patient);
-		}
+            if (patient == null)
+                return NotFound();
 
-		public async Task<IActionResult> DischargeQueue()
-		{
-			var patients = await _context.Patients
-				.Where(p => p.Status == "ReadyForDischarge")
-				.Include(p => p.Doctor)
-				.Include(p => p.Ward)
-				.Include(p => p.DischargeInstructions)
-				.Where(p => p.DischargeInstructions.Any()) // Ensures instructions exist
-				.ToListAsync();
+            return View(patient);
+        }
 
-			return View(patients);
-		}
+        public async Task<IActionResult> DischargeQueue()
+        {
+            var patients = await _context.Patients
+                .Where(p => p.Status == "ReadyForDischarge")
+                .Include(p => p.Doctor)
+                .Include(p => p.Ward)
+                .Include(p => p.DischargeInstructions)
+                .Where(p => p.DischargeInstructions.Any()) // Ensures instructions exist
+                .ToListAsync();
 
-		// POST: Discharge patient (final check-out)
-		[HttpPost]
+            return View(patients);
+        }
+
+        // POST: Discharge patient (final check-out)
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DischargePatient(int patientId, string notes = "")
         {
             var patient = await _context.Patients
                 .Include(p => p.Ward)
                 //Changes Rembu included
-                .Include(p=>p.DischargeInstructions)
+                .Include(p => p.DischargeInstructions)
                 .FirstOrDefaultAsync(p => p.Id == patientId);
 
             if (patient == null) return NotFound();
 
-			//Changes Rembu included
-			//Ensure all discharge instructions exists
+            //Changes Rembu included
+            //Ensure all discharge instructions exists
             var instructions = patient.DischargeInstructions;
             if (instructions == null || !instructions.Any())
             {
                 ModelState.AddModelError("", "Discharge instructions are required before discharge.");
                 return RedirectToAction(nameof(ReviewDischarge), new { id = patientId });
-			}
-			// Finalize instructions
-			foreach (var di in instructions)
-			{
-				di.IsReviewedByAdmin = true;
-				di.IsFinalized = true;
-			}
+            }
+            // Finalize instructions
+            foreach (var di in instructions)
+            {
+                di.IsReviewedByAdmin = true;
+                di.IsFinalized = true;
+            }
 
-
+			var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
 			var movement = new PatientMovement
             {
@@ -488,8 +490,9 @@ namespace WebApplicationMVC.Controllers
                 FromWardId = patient.WardId,
                 MovedAt = DateTime.Now,
                 Type = MovementType.Discharge,
-                Notes = notes
-            };
+                Notes = notes,
+				MovedById = Guid.TryParse(userId, out var guid) ? guid : Guid.Empty
+			};
 
             // Frees up bed
             var bed = await _context.Beds.FirstOrDefaultAsync(b => b.PatientId == patientId);
@@ -506,15 +509,169 @@ namespace WebApplicationMVC.Controllers
 
             _context.PatientMovement.Add(movement);
             _context.Update(patient);
-            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Patient successfully discharged.";
+			await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Index","Patient");
         }
 
 
 
-       
+        //this method enables a ward ward admin to dowload a pdf report for discharged patients
+        public  IActionResult DownloadDischargeReport(int id)
+        {
+			        var patient = _context.Patients
+	        .Include(p => p.Ward)
+	        .FirstOrDefault(p => p.Id == id);
 
+			var dischargeInstructions = _context.DischargeInstruction
+				.Where(d => d.PatientId == id)
+				.ToList();
 
-    }
+			using (var ms = new MemoryStream())
+			{
+				var doc = new Document(PageSize.A4, 50, 50, 80, 50);
+				PdfWriter.GetInstance(doc, ms).CloseStream = false;
+				doc.Open();
+
+				// ====== HEADER ======
+				var headerTable = new PdfPTable(2) { WidthPercentage = 100 };
+				headerTable.SetWidths(new float[] { 70f, 30f });
+
+				// Left: logo
+				string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets", "img", "Logos", "transparentlogo.png");
+				if (System.IO.File.Exists(logoPath))
+				{
+					var logo = iTextSharp.text.Image.GetInstance(logoPath);
+					logo.ScaleToFit(100f, 60f);
+					var logoCell = new PdfPCell(logo)
+					{
+						Border = Rectangle.NO_BORDER,
+						HorizontalAlignment = Element.ALIGN_LEFT
+					};
+					headerTable.AddCell(logoCell);
+				}
+				else
+				{
+					headerTable.AddCell(new PdfPCell(new Phrase("Hospital Logo")) { Border = Rectangle.NO_BORDER });
+				}
+
+				// Right: date
+				var dateCell = new PdfPCell(new Phrase(DateTime.Now.ToString("dd MMM yyyy HH:mm"),
+					FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.NORMAL, new BaseColor(0, 0, 0))))
+				{
+					Border = Rectangle.NO_BORDER,
+					HorizontalAlignment = Element.ALIGN_RIGHT,
+					VerticalAlignment = Element.ALIGN_TOP
+				};
+				headerTable.AddCell(dateCell);
+				doc.Add(headerTable);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== TITLE ======
+				var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18, new BaseColor(0, 0, 0));
+				var title = new Paragraph("Discharge Instruction Report", titleFont)
+				{
+					Alignment = Element.ALIGN_CENTER
+				};
+				doc.Add(title);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== PATIENT INFO CARD ======
+				var infoTable = new PdfPTable(1)
+				{
+					WidthPercentage = 90,
+					HorizontalAlignment = Element.ALIGN_CENTER
+				};
+
+				string infoText = $"Name: {patient.FirstName} {patient.LastName}\n" +
+								  $"Gender: {patient.Gender}\n" +
+								  $"Admission Date: {patient.AdmissionDate:dd MMM yyyy}\n" +
+								  $"Ward: {patient.Ward?.Name ?? "N/A"}\n" +
+								  $"Status: {patient.Status}";
+
+				var infoCell = new PdfPCell(new Phrase(infoText,
+					FontFactory.GetFont(FontFactory.HELVETICA, 11, new BaseColor(0, 0, 0))))
+				{
+					Border = Rectangle.BOX,
+					BorderColor = new BaseColor(139, 21, 56), // Maroon border
+					Padding = 10,
+					BackgroundColor = new BaseColor(248, 249, 250) // Light gray background
+				};
+				infoTable.AddCell(infoCell);
+				doc.Add(infoTable);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== DISCHARGE INSTRUCTIONS HEADER ======
+				var sectionHeaderTable = new PdfPTable(1) { WidthPercentage = 100 };
+				var headerCell = new PdfPCell(new Phrase("Discharge Instructions",
+					FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 13, new BaseColor(0, 0, 0))))
+				{
+					BackgroundColor = new BaseColor(139, 21, 56), // Maroon
+					Padding = 8,
+					HorizontalAlignment = Element.ALIGN_LEFT,
+					Border = Rectangle.NO_BORDER
+				};
+				sectionHeaderTable.AddCell(headerCell);
+				doc.Add(sectionHeaderTable);
+				doc.Add(new Paragraph(" "));
+
+				// ====== INSTRUCTIONS TABLE ======
+				var table = new PdfPTable(4) { WidthPercentage = 100 };
+				table.SetWidths(new float[] { 40, 25, 20, 15 });
+
+				// Headers
+				string[] headers = { "Instructions", "Diagnosis", "Discharge Date", "Follow-Up" };
+				foreach (var h in headers)
+				{
+					var cell = new PdfPCell(new Phrase(h,
+						FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 11, new BaseColor(0, 0, 0))))
+					{
+						BackgroundColor = new BaseColor(245, 245, 245),
+						Padding = 6,
+						HorizontalAlignment = Element.ALIGN_CENTER
+					};
+					table.AddCell(cell);
+				}
+
+				// Rows
+				Font rowFont = FontFactory.GetFont(FontFactory.HELVETICA, 10, new BaseColor(0, 0, 0));
+				foreach (var di in dischargeInstructions)
+				{
+					table.AddCell(new PdfPCell(new Phrase(di.Instructions ?? "—", rowFont)) { Padding = 5 });
+					table.AddCell(new PdfPCell(new Phrase(di.DiagnosisSummary ?? "—", rowFont)) { Padding = 5 });
+					table.AddCell(new PdfPCell(new Phrase(di.DischargeDate?.ToString("dd MMM yyyy") ?? "—", rowFont)) { Padding = 5 });
+					table.AddCell(new PdfPCell(new Phrase(di.FollowUpDate?.ToString("dd MMM yyyy") ?? "—", rowFont)) { Padding = 5 });
+				}
+
+				doc.Add(table);
+				doc.Add(new Paragraph("\n\n"));
+
+				// ====== REPORT SCRIPT FOOTER ======
+				var scriptTitle = new Paragraph("Report Script", FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12, new BaseColor(139, 21, 56)))
+				{
+					Alignment = Element.ALIGN_CENTER
+				};
+				doc.Add(scriptTitle);
+				doc.Add(new Paragraph("This report summarizes the discharge instructions, diagnosis, and follow-up plan provided to the patient upon discharge.",
+					FontFactory.GetFont(FontFactory.HELVETICA, 10, new BaseColor(0, 0, 0)))
+				{
+					Alignment = Element.ALIGN_CENTER
+				});
+				doc.Add(new Paragraph("\n"));
+
+				// ====== FOOTER ======
+				var footer = new Paragraph("Generated by Ward Management System", FontFactory.GetFont(FontFactory.HELVETICA_OBLIQUE, 9, new BaseColor(100, 100, 100)))
+				{
+					Alignment = Element.ALIGN_CENTER
+				};
+				doc.Add(footer);
+
+				doc.Close();
+				ms.Position = 0;
+				return File(ms.ToArray(), "application/pdf", $"DischargeReport_{patient.FirstName}_{patient.LastName}.pdf");
+			}
+
+		}
+	}
 }

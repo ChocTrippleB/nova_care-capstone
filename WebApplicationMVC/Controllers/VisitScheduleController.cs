@@ -1,5 +1,6 @@
 ﻿using iTextSharp.text;
 using iTextSharp.text.pdf;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -285,54 +286,141 @@ namespace WebApplicationMVC.Controllers
 
 		public async Task<IActionResult> DownloadPdf(int id)
 		{
-			var patient = await _context.VisitSchedule
-				.Include(p => p.Patient)
-				.FirstOrDefaultAsync(p => p.Id == id);
+			var visit = await _context.VisitSchedule
+				.Include(v => v.Patient)
+				.FirstOrDefaultAsync(v => v.Id == id);
 
-
-			if (patient == null)
+			if (visit == null)
 				return NotFound();
 
-
-			//// Generate PDF logic here (using a library like iTextSharp, PdfSharp, etc.)
-			//// For demonstration, we'll return a simple text file as a placeholder
-			//var pdfContent = $"Patient: {patient.FirstName} {patient.LastName}\n\nAppointments:\n";
-			//foreach (var appt in patient.Appointment)
-			//{
-			//	pdfContent += $"- {appt.AppointmentType} on {appt.AppointmentDate.ToString("g")} (Status: {appt.Status})\n";
-			//}
-			//var byteArray = System.Text.Encoding.UTF8.GetBytes(pdfContent);
-			//var stream = new MemoryStream(byteArray);
-			//return File(stream, "application/pdf", $"Patient_{patient.PatientId}_Appointments.pdf");
-
-			//Create a memory stream to hold the PDF data
 			using (var ms = new MemoryStream())
 			{
-				//Create a new document object 
-				Document document = new Document(PageSize.A4);
+				var doc = new Document(PageSize.A4, 50, 50, 80, 50);
+				PdfWriter.GetInstance(doc, ms).CloseStream = false;
+				doc.Open();
 
-				//Create a Pdf`Writer instance to write to the memory stream
-				PdfWriter.GetInstance(document, ms);
+				// ====== HEADER ======
+				var headerTable = new PdfPTable(2);
+				headerTable.WidthPercentage = 100;
+				float[] widths = { 70f, 30f };
+				headerTable.SetWidths(widths);
 
-				//open the document for writing
-				document.Open();
+				// Left cell - logo
+				string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "assets", "img", "Logos", "transparentlogo.png");
+				if (System.IO.File.Exists(logoPath))
+				{
+					var logo = iTextSharp.text.Image.GetInstance(logoPath);
+					logo.ScaleToFit(120f, 80f);
+					logo.Alignment = Element.ALIGN_CENTER;
 
-				//Add content to the PDF document
-				document.Add(new Paragraph($" Appointment Report for: {patient.Patient.FirstName} {patient.Patient.LastName}"));
-				document.Add(new Paragraph($"Date: {patient.ScheduledDate:dd-MM-yyyy}"));
-				document.Add(new Paragraph($"Time: {patient.ScheduledDate:hh:mm tt}"));
-				document.Add(new Paragraph($"Status: {patient.Reason}"));
-				document.Add(new Paragraph($"Notes: {patient.Duration}"));
-				document.Add(new Paragraph($"Status: {patient.status}"));
+					PdfPCell logoCell = new PdfPCell(logo)
+					{
+						Border = Rectangle.NO_BORDER,
+						HorizontalAlignment = Element.ALIGN_CENTER
+					};
+					headerTable.AddCell(logoCell);
+				}
+				else
+				{
+					headerTable.AddCell(new PdfPCell(new Phrase("Hospital Logo")) { Border = Rectangle.NO_BORDER });
+				}
 
-				//Close the document
-				document.Close();
+				// Right cell - date
+				var dateCell = new PdfPCell(new Phrase(
+					DateTime.Now.ToString("dd MMM yyyy HH:mm"),
+					FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.NORMAL, new BaseColor(0, 0, 0))
+				));
+				dateCell.Border = Rectangle.NO_BORDER;
+				dateCell.HorizontalAlignment = Element.ALIGN_RIGHT;
+				dateCell.VerticalAlignment = Element.ALIGN_TOP;
+				headerTable.AddCell(dateCell);
 
-				//Convert the memory stream to a byte array and return as a file download
-				byte[] fileBytes = ms.ToArray();
-				return File(fileBytes, "application/pdf", $"Appointment_{patient.Patient.FullName}.pdf");
+				doc.Add(headerTable);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== TITLE ======
+				var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18, new BaseColor(0, 0, 0));
+				var title = new Paragraph("Appointment Schedule Report", titleFont);
+				title.Alignment = Element.ALIGN_CENTER;
+				doc.Add(title);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== PATIENT INFO ======
+				var infoTable = new PdfPTable(1);
+				infoTable.WidthPercentage = 70;
+				infoTable.HorizontalAlignment = Element.ALIGN_CENTER;
+
+				var infoText = $"Name: {visit.Patient.FirstName} {visit.Patient.LastName}\n" +
+							   $"Date of Birth: {visit.Patient.DateOfBirth:dd MMM yyyy}\n" +
+							   $"Gender: {visit.Patient.Gender}\n" +
+							   $"Contact: {visit.Patient.ContactNumber}";
+							  
+
+				var infoCell = new PdfPCell(new Phrase(infoText,
+					FontFactory.GetFont(FontFactory.HELVETICA, 11, new BaseColor(0, 0, 0))))
+				{
+					Border = Rectangle.NO_BORDER,
+					PaddingBottom = 10,
+					HorizontalAlignment = Element.ALIGN_CENTER
+				};
+				infoTable.AddCell(infoCell);
+				doc.Add(infoTable);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== APPOINTMENT DETAILS TABLE ======
+				var sectionTitle = new Paragraph("Appointment Details",
+					FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 13, new BaseColor(0, 0, 0)))
+				{
+					Alignment = Element.ALIGN_CENTER
+				};
+				doc.Add(sectionTitle);
+				doc.Add(new Paragraph(" "));
+
+				var table = new PdfPTable(4);
+				table.WidthPercentage = 100;
+				table.SetWidths(new float[] { 25, 25, 25, 25 });
+
+				// Header styling
+				BaseColor headerColor = new BaseColor(230, 230, 250); // light gray/lavender tone
+				Font headerFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 11, new BaseColor(0, 0, 0));
+				string[] headers = { "Appointment Date", "Time", "Reason", "Status" };
+
+				foreach (var header in headers)
+				{
+					PdfPCell cell = new PdfPCell(new Phrase(header, headerFont))
+					{
+						BackgroundColor = headerColor,
+						HorizontalAlignment = Element.ALIGN_CENTER,
+						Padding = 5
+					};
+					table.AddCell(cell);
+				}
+
+				// Appointment data
+				Font cellFont = FontFactory.GetFont(FontFactory.HELVETICA, 10, new BaseColor(0, 0, 0));
+				table.AddCell(new PdfPCell(new Phrase(visit.ScheduledDate.ToString("dd MMM yyyy"), cellFont)) { Padding = 5 });
+				table.AddCell(new PdfPCell(new Phrase(visit.ScheduledDate.ToString("hh:mm tt"), cellFont)) { Padding = 5 });
+				table.AddCell(new PdfPCell(new Phrase(visit.Reason ?? "N/A", cellFont)) { Padding = 5 });
+				table.AddCell(new PdfPCell(new Phrase(visit.status ?? "N/A", cellFont)) { Padding = 5 });
+
+				doc.Add(table);
+				doc.Add(new Paragraph("\n\n"));
+
+				// ====== FOOTER ======
+				var footer = new Paragraph("Generated by Ward Management System",
+					FontFactory.GetFont(FontFactory.HELVETICA_OBLIQUE, 9, new BaseColor(100, 100, 100)))
+				{
+					Alignment = Element.ALIGN_CENTER
+				};
+				doc.Add(footer);
+
+				// Finalize document
+				doc.Close();
+				ms.Position = 0;
+
+				return File(ms.ToArray(), "application/pdf", $"Appointment_{visit.Patient.FirstName}_{visit.Patient.LastName}.pdf");
 			}
-
 		}
+
 	}
 }
