@@ -548,10 +548,10 @@ namespace WebApplicationMVC.Controllers
 
             _context.PatientMovement.Add(movement);
             _context.Update(patient);
-            TempData["SuccessMessage"] = "Patient successfully discharged.";
+           
 			await _context.SaveChangesAsync();
-
-            return RedirectToAction("Index","Patient");
+			TempData["SuccessMessage"] = "Patient successfully discharged.";
+			return RedirectToAction("ReviewDischarge","Patient",new { id= patientId });
         }
 
 
