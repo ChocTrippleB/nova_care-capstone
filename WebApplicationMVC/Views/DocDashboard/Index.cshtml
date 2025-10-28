@@ -2,75 +2,210 @@
 @{
     ViewData["Title"] = "Dashboard";
 }
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-<div class="container mt-4">
-    <h2 class="mb-4"><i class="ti-dashboard"></i> Dashboard</h2>
-
-    <div class="row g-4">
-        <!-- Patients -->
-        <div class="col-md-4">
+<div class="container mt-3">
+    <div class="row g-3">
+        <!-- Total Patients -->
+        <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 text-center p-3">
                 <div class="card-body">
-                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
-                    <h5 class="fw-bold">Total Patients</h5>
-                    <h3>@Model.TotalPatients</h3>
+                    <i class="bi bi-people-fill fs-3 text-primary"></i>
+                    <h6 class="mt-2 mb-0">Total Patients</h6>
+                    <h5 class="fw-bold text-dark">@Model.TotalPatients</h5>
                 </div>
             </div>
         </div>
 
-        <!-- Scheduled Visits -->
-        <div class="col-md-4">
+        <!-- Admitted Patients -->
+        <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 text-center p-3">
                 <div class="card-body">
-                    <i class="fas fa-calendar-alt fa-2x text-success mb-2"></i>
-                    <h5 class="fw-bold">Scheduled Visits</h5>
-                    <h3>@Model.TotalSchedules</h3>
-                </div>
-            </div>
-        </div>
-
-        <!-- Completed Visits -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 text-center p-3">
-                <div class="card-body">
-                    <i class="fas fa-check-circle fa-2x text-info mb-2"></i>
-                    <h5 class="fw-bold">Completed Visits</h5>
-                    <h3>@Model.CompletedSchedules</h3>
-                </div>
-            </div>
-        </div>
-
-        <!-- Pending Visits -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 text-center p-3">
-                <div class="card-body">
-                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
-                    <h5 class="fw-bold">Pending Visits</h5>
-                    <h3>@Model.PendingSchedules</h3>
-                </div>
-            </div>
-        </div>
-
-        <!-- Prescriptions -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 text-center p-3">
-                <div class="card-body">
-                    <i class="fas fa-pills fa-2x text-danger mb-2"></i>
-                    <h5 class="fw-bold">Prescriptions</h5>
-                    <h3>@Model.Prescriptions</h3>
+                    <i class="bi bi-person-check-fill fs-3 text-success"></i>
+                    <h6 class="mt-2 mb-0">Admitted Patients</h6>
+                    <h5 class="fw-bold text-dark">@Model.ActivePatients</h5>
                 </div>
             </div>
         </div>
 
         <!-- Discharged Patients -->
-        <div class="col-md-4">
+        <div class="col-6 col-md-3">
             <div class="card shadow-sm border-0 text-center p-3">
                 <div class="card-body">
-                    <i class="fas fa-bed fa-2x text-secondary mb-2"></i>
-                    <h5 class="fw-bold">Discharged Patients</h5>
-                    <h3>@Model.DischargedPatients</h3>
+                    <i class="bi bi-box-arrow-right fs-3 text-warning"></i>
+                    <h6 class="mt-2 mb-0">Discharged</h6>
+                    <h5 class="fw-bold text-dark">@Model.DischargedPatients</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- View All Button -->
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm border-0 text-center p-3" style="border-radius: 12px;">
+                <div class="card-body">
+                    <i class="bi bi-list-ul fs-3 text-black"></i> <!-- icon visible -->
+                    <h6 class="mt-2 mb-2 text-black">All Patients</h6> <!-- title visible -->
+                    <a asp-controller="PatientFolder" asp-action="Index" class="btn w-100"
+                       style="background-color: #800000; color: #fff; border-radius: 6px;">
+                        View All
+                    </a>
                 </div>
             </div>
         </div>
     </div>
+
+   
 </div>
+
+<!-- Visit Schedule Status Chart -->
+<div class="col-12 mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light fw-bold" style="color:#800000;">
+            <i class="bi bi-pie-chart-fill me-2 text-primary"></i> Visit Schedule Summary
+        </div>
+        <div class="card-body">
+            <canvas id="visitStatusChart" style="min-height: 300px; width:100%;"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- jQuery (required for site.js) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.min.js"></script>
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Include Chart.js inside Scripts section -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('visitStatusChart');
+
+            if (!ctx) return; // Safety check
+
+            const labels = ["Confirmed", "Scheduled", "Completed", "Cancelled"];
+                   const counts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new[] {
+                Model.ConfirmedVisits,
+                Model.ScheduledVisits,
+                Model.CompletedVisits,
+                Model.CancelledVisits
+        }));
+
+            const backgroundColors = [
+                '#198754', // Confirmed - green
+                '#0dcaf0', // Scheduled - light blue
+                '#0d6efd', // Completed - blue
+                '#dc3545'  // Cancelled - red
+            ];
+
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: backgroundColors,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#333',
+                                font: { size: 13 }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Visit Schedules by Status',
+                            color: '#800000',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}
+
+
+@* <!-- Visit Schedule Status Chart -->
+<div class="col-12 mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light fw-bold" style="color:#800000;">
+            <i class="bi bi-pie-chart-fill me-2 text-primary"></i> Visit Schedule Summary
+        </div>
+        <div class="card-body">
+            <canvas id="visitStatusChart" style="min-height: 300px; width:100%;"></canvas>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const canvas = document.getElementById('visitStatusChart');
+
+            // ✅ Ensure canvas is visible and has space
+            canvas.height = 300;
+            canvas.width = 600;
+
+            const ctx = canvas.getContext('2d');
+
+            const labels = ["Confirmed", "Scheduled", "Completed", "Cancelled"];
+            const counts = [12, 8, 15, 5];
+
+            const backgroundColors = [
+                '#198754', // Confirmed - green
+                '#0dcaf0', // Scheduled - light blue
+                '#0d6efd', // Completed - blue
+                '#dc3545'  // Cancelled - red
+            ];
+
+            const chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: backgroundColors,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#333',
+                                font: { size: 13 }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Visit Schedules by Status',
+                            color: '#800000',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    }
+                }
+            });
+
+            // ✅ Force update in case layout delayed
+            setTimeout(() => chart.update(), 500);
+        });
+    </script>
+}
+ *@

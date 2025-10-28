@@ -91,6 +91,12 @@
                             <a asp-action="Index" asp-controller="PatientVitals" asp-route-patientId="@data.PatientID" class="btn btn-outline-success">
                                 View Chart
                             </a>
+                            <a asp-action="DownloadVitalsPdf"
+                               asp-controller="PatientVitals"
+                               asp-route-id="@data.PatientID"
+                               class="btn btn-outline-danger">
+                                <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                            </a>
                         </td>
                     </tr>
                 }

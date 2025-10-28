@@ -13,6 +13,7 @@
         <table class="table table-bordered table-hover align-middle">
             <thead class="table-light">
                 <tr>
+                    <th>#</th>
                     <th>Visit Date</th>
                     <th>Visit Type</th>
                     <th>Doctor</th>
@@ -30,6 +31,7 @@
                 @foreach (var i in Model.Instructions)
                 {
                     <tr>
+                        <td>@i.Id</td>
                         <td>@i.Visit.VisitDate.ToShortDateString()</td>
                         <td>@i.Visit.VisitType</td>
                         <td>@i.Visit.Doctor.FullName</td>
