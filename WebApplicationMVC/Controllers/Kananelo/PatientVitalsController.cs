@@ -248,7 +248,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
 				headerTable.SetWidths(new float[] { 70f, 30f });
 
 				// Logo
-				string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets","img","Logos", "logo.jpg");
+				string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets","img","Logos", "transparentlogo.jpg");
 				if (System.IO.File.Exists(logoPath))
 				{
 					var logo = iTextSharp.text.Image.GetInstance(logoPath);
