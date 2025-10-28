@@ -19,23 +19,52 @@ namespace WebApplicationMVC.Controllers
 
 		public async Task<IActionResult> Index()
 		{
+			//Displays visit schedules are Is Deleted = true
+			var visits = await _context.VisitSchedule
+				.Where(v => v.IsDeleted)
+				.ToListAsync();
+
+			//Displays patients counts based on Is Active = true
+			var patients = await _context.Patients
+				.Where(p => p.IsActive)
+				.ToListAsync();
+
+			
+			
+			// Get all instructions with their visit and patient info
+			var instructions = await _context.PatientInstruction
+				.Where(pi => pi.IsDeleted)
+				.Include(pi => pi.Visit)
+					.ThenInclude(v => v.Patient)
+				.OrderByDescending(pi => pi.CreatedAt)
+				.Take(5) // Optional: limit to recent 20
+				.ToListAsync();
+
+
 			var model = new DashBoardViewModel
 			{
-				TotalPatients = await _context.Patients.CountAsync(),
-				 ActivePatients = await _context.Patients.CountAsync(p => p.Status == "Admitted"),
-				 DischargedPatients = await _context.Patients.CountAsync(p => p.Status == "Discharged"),
+				// Patient counts
+				TotalPatients = patients.Count(),
+				ActivePatients = patients.Count(p => p.Status == "Admitted"),
+				DischargedPatients = patients.Count(p => p.Status == "Discharged"),
 
 
+				// Pie chart data
+				ConfirmedVisits = visits.Count(v => v.status == "Confirmed"),
+				ScheduledVisits = visits.Count(v => v.status == "Scheduled"),
+				CompletedVisits = visits.Count(v => v.status == "Completed"),
+				CancelledVisits = visits.Count(v => v.status == "Cancelled"),
 
-				ConfirmedVisits = _context.VisitSchedule.Count(v => v.status == "Confirmed"),
-				ScheduledVisits = _context.VisitSchedule.Count(v => v.status == "Scheduled"),
-				CompletedVisits = _context.VisitSchedule.Count(v => v.status == "Completed"),
-				CancelledVisits = _context.VisitSchedule.Count(v => v.status == "Cancelled")
+
+				// Recent Instructions
+				PatientInstructions = instructions
+
 			};
 
 			return View(model);
 		}
 
+		
 
 	}
 }

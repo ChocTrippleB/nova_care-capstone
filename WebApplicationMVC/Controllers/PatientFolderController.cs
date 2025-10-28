@@ -17,7 +17,7 @@ namespace WebApplicationMVC.Controllers
 		public async Task<IActionResult> Index()
 		{
 			var folder = await _context.Patients
-				.Include(p=>p.IsActive)
+				.Where(p=>p.IsActive)
 				.ToListAsync();
 			return View(folder);
 		}
