@@ -472,7 +472,7 @@
 
                             <!-- View Patient Folder -->
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Patient" asp-action="Index">
+                                <a class="nav-link" asp-controller="PatientFolder" asp-action="Index">
                                     <i class="bi bi-folder2-open menu-icon"></i>
                                     <span class="menu-title">Patient Folder</span>
                                 </a>
@@ -518,12 +518,15 @@
                                 </a>
                             </li>
 
-                            @* <li class="nav-item">
+                            <li class="nav-item">
+                                <a class="nav-link"  href="@Url.Action("NotificationIndex","DoctorNotification")">
+                                     <i class="bi bi-bell menu-icon"></i>
+                                    <span class="menu-title">Requests</span>
+                                </a>
 
-                            <a class="nav-link" asp-area="" asp-controller="DoctorNotification" asp-action="NotificationIndex">Home</a>
+                            </li>
 
                         </li> 
-
 
                         }
                         <!-- Doctor - Rembu-->

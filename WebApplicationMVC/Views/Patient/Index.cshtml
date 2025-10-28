@@ -114,12 +114,19 @@
                             <td class="text-center">
                                 <a href="@Url.Action("Details", new { id = p.Id })" class="btn-action view"><i class="bi bi-folder2"></i></a>
                                 <a href="@Url.Action("Edit", new { id = p.Id })" class="btn-action edit"><i class="bi bi-pencil"></i></a>
-                                <form asp-action="SoftDelete" method="post" class="d-inline">
+                                <a href="@Url.Action("DischargeQueue")" class="btn btn-danger-custom" title="Discharge">
+                                    <i class="bi bi-box-arrow-right"></i> 
+                                </a>
+                               @*  <form asp-action="SoftDelete" method="post" class="d-inline">
                                     <input type="hidden" name="id" value="@p.Id" />
                                     <button type="submit" class="btn-action discharge" title="Discharge" onclick="return confirm('Discharge this patient?');">
                                         <i class="bi bi-box-arrow-right"></i>
                                     </button>
-                                </form>
+
+                                   
+
+
+                                </form> *@
                             </td>
                         </tr>
                     }

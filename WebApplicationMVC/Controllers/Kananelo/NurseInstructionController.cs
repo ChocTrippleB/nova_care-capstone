@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.ViewModels;
+using System.IO;
+using System.Threading.Tasks;
+using System.Linq;
 
 namespace WebApplicationMVC.Models.Kananelo
 {
@@ -70,57 +73,56 @@ namespace WebApplicationMVC.Models.Kananelo
 
 			return RedirectToAction("ViewInstructions","NurseInstruction", new { patientId = instruction.Visit.PatientId });
 		}
-		//This method prints the instructions for a specific patient
-		public IActionResult DownloadPdf(int id)
+
+		// Re-enabled PDF download with async, null-safety and using MemoryStream properly
+		public async Task<IActionResult> DownloadPdf(int id)
 		{
-			var patient = _context.Patients.Find(id);
-			var instructions = _context.PatientInstruction
+			var patient = await _context.Patients
+				.Include(p => p.Ward)
+				.FirstOrDefaultAsync(p => p.Id == id);
+
+			if (patient == null) return NotFound();
+
+			var instructions = await _context.PatientInstruction
 				.Include(i => i.Visit)
 				.ThenInclude(v => v.Doctor)
 				.Where(i => i.Visit.PatientId == id && i.Status == "Completed")
-				.ToList();
+				.ToListAsync();
 
-			using (var ms = new MemoryStream())
+			using var ms = new MemoryStream();
+			var doc = new Document();
+			var writer = PdfWriter.GetInstance(doc, ms);
+			writer.CloseStream = false;
+			doc.Open();
+
+			doc.Add(new Paragraph($"Instruction for : {patient.FirstName} {patient.LastName}"));
+			doc.Add(new Paragraph($"Date of Birth: {patient.DateOfBirth.ToShortDateString() ?? string.Empty}"));
+			doc.Add(new Paragraph($"Gender: {patient.Gender}"));
+			doc.Add(new Paragraph($"Contact: {patient.ContactNumber}"));
+			doc.Add(new Paragraph($"Ward: {patient.Ward?.Name ?? string.Empty}"));
+			doc.Add(new Paragraph(" "));
+			doc.Add(new Paragraph("Completed Instructions:"));
+			doc.Add(new Paragraph(" "));
+
+			var table = new PdfPTable(4) { WidthPercentage = 100 };
+			table.AddCell("Visit Date");
+			table.AddCell("Doctor");
+			table.AddCell("Instruction");
+			table.AddCell("Completed At");
+
+			foreach (var i in instructions)
 			{
-				var doc = new Document();
-				PdfWriter.GetInstance(doc, ms).CloseStream = false;
-				doc.Open();
-
-				// Header
-				
-				doc.Add(new Paragraph($"Instruction for : {patient.FirstName} {patient.LastName}"));
-				doc.Add(new Paragraph($"Date of Birth: {patient.DateOfBirth.ToShortDateString()}"));
-				doc.Add(new Paragraph($"Gender: {patient.Gender}"));
-				doc.Add(new Paragraph($"Contact: {patient.ContactNumber}"));
-				doc.Add(new Paragraph($"Ward: {patient.Ward?.Name}"));
-				doc.Add(new Paragraph(" "));
-				doc.Add(new Paragraph("Completed Instructions:"));
-				doc.Add(new Paragraph(" "));
-
-				// Table
-				var table = new PdfPTable(4);
-				table.AddCell("Visit Date");
-				table.AddCell("Doctor");
-				table.AddCell("Instruction");
-				table.AddCell("Completed At");
-
-				foreach (var i in instructions)
-				{
-					table.AddCell(i.Visit.VisitDate.ToShortDateString());
-					table.AddCell(i.Visit.Doctor.FullName);
-					table.AddCell(i.InstructionText);
-					table.AddCell(i.CompletedAt?.ToString("dd MMM yyyy HH:mm"));
-				}
-				
-				doc.Add(table);
-				// Footer
-				doc.Close();
-
-				// Reset the memory stream position
-				ms.Position = 0;
-				// Return the PDF file
-				return File(ms.ToArray(), "application/pdf", $"Instructions_{patient.FirstName}_{patient.LastName}.pdf");
+				table.AddCell(i.Visit?.VisitDate.ToShortDateString() ?? string.Empty);
+				table.AddCell(i.Visit?.Doctor?.FullName ?? string.Empty);
+				table.AddCell(i.InstructionText ?? string.Empty);
+				table.AddCell(i.CompletedAt?.ToString("dd MMM yyyy HH:mm") ?? string.Empty);
 			}
+
+			doc.Add(table);
+			doc.Close();
+
+			var bytes = ms.ToArray();
+			return File(bytes, "application/pdf", $"Instructions_{patient.FirstName}_{patient.LastName}.pdf");
 		}
 		//USE THIS ONE !!!
 
