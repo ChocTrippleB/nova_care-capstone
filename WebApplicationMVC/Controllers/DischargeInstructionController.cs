@@ -22,7 +22,9 @@ namespace WebApplicationMVC.Controllers
 		//Get all Patients list
 		public async Task<IActionResult> Index()
 		{
-			var patients =  await _context.Patients.ToListAsync();
+			var patients =  await _context.Patients
+				.Where(p=>p.IsActive)
+				.ToListAsync();
 			return View(patients);
 		}
 		//Search for a specific Patient by their first or last name

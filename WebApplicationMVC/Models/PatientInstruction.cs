@@ -25,7 +25,7 @@ public partial class PatientInstruction
 										 //   FollowUp
 										 //other
 	public string? OtherDetails { get; set; }
-	public string Status { get; set; } 
+	public string Status { get; set; } //Active, Completed, Cancelled,Draft
 	public string? CancellationReason { get; set; }
 	public DateTime? ValidUntil { get; set; }
 	public bool IsDeleted { get; set; } = true;

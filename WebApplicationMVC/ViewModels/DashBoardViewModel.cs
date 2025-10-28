@@ -1,4 +1,6 @@
-﻿namespace WebApplicationMVC.ViewModels
+﻿using WebApplicationMVC.Models;
+
+namespace WebApplicationMVC.ViewModels
 {
 	public class DashBoardViewModel
 	{
@@ -11,5 +13,9 @@
 		public int ScheduledVisits { get; set; }
 		public int CompletedVisits { get; set; }
 		public int CancelledVisits { get; set; }
+
+		
+		// Panel data
+		public List<PatientInstruction> PatientInstructions { get; set; } = new();
 	}
 }

@@ -12,7 +12,8 @@ public partial class VisitProcedure
     public int Id { get; set; }
     [ForeignKey("PatientVisit")]
     public int VisitId { get; set; }
-
+	[Required]
+	[StringLength(80,ErrorMessage ="Procedural Name characteres should not exceed 80.")]
 	public string ProceduralName { get; set; }
 	public string? CustomProcedureName { get; set; }
 	
