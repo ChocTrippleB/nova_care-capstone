@@ -1,6 +1,7 @@
 ﻿@model IEnumerable<WebApplicationMVC.Models.Patient>
 @{
     ViewData["Title"] = "Discharged Patients";
+    string period = ViewBag.Period as string ?? "day"; // from controller
 }
 
 <div class="page-header mb-4">
@@ -38,7 +39,7 @@
                         @{
                             var avgStay = Model
                             .Where(p => p.DischargeDate.HasValue)
-                            .Select(p => (p.DischargeDate.Value - p.AdmissionDate).Days)
+                            .Select(p => (p.DischargeDate.Value - p.AdmissionDate).TotalDays)
                             .DefaultIfEmpty(0)
                             .Average();
                             @Math.Round(avgStay, 1)
@@ -49,6 +50,18 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="mb-3">
+        <form method="get" class="d-flex align-items-center gap-2">
+            <label for="period">Show:</label>
+            <select id="period" name="period" class="form-select" onchange="this.form.submit()">
+                <option value="day" selected="@(period == "day")">Today</option>
+                <option value="week" selected="@(period == "week")">This Week</option>
+                <option value="month" selected="@(period == "month")">This Month</option>
+            </select>
+        </form>
     </div>
 
     <!-- Discharged Patients Table -->
@@ -74,7 +87,8 @@
                 <tbody>
                     @foreach (var p in Model)
                     {
-                        <tr>
+                        var isToday = p.DischargeDate.HasValue && p.DischargeDate.Value.Date == DateTime.Today;
+                        <tr class="@(isToday ? "table-highlight-today" : "")">
                             <td><strong>#@p.Id</strong></td>
                             <td>@p.FirstName @p.LastName</td>
                             <td>@p.Gender</td>
@@ -82,7 +96,13 @@
                             <td>@(p.Ward != null ? p.Ward.Name : "—")</td>
                             <td>@p.AdmissionDate.ToString("MMM dd, yyyy")</td>
                             <td>@p.DischargeDate?.ToString("MMM dd, yyyy")</td>
-                            <td><span class="badge status-discharged">Discharged</span></td>
+                            <td>
+                                <span class="badge status-discharged">Discharged</span>
+                                @if (isToday)
+                                {
+                                    <span class="badge bg-warning text-dark ms-1">Today</span>
+                                }
+                            </td>
                             <td class="text-center">
                                 <a href="@Url.Action("Details", "Patient", new { id = p.Id })"
                                    class="btn-action view" title="View Patient Folder">
@@ -219,5 +239,11 @@ else
             .btn-action:hover {
                 opacity: 0.85;
             }
+
+       
+        .table-highlight-today {
+            background-color: #fff3cd;
+            font-weight: 600;
+        }
     </style>
 }

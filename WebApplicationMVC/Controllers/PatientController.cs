@@ -332,15 +332,54 @@ namespace WebApplicationMVC.Controllers
         }
 
         // GET: RecycleBin
-        public async Task<IActionResult> RecycleBin()
+        // GET: RecycleBin
+        public async Task<IActionResult> RecycleBin(string period = "day")
         {
             var dischargedPatients = await _context.Patients
                 .Where(p => !p.IsActive)
                 .Include(p => p.Ward)
                 .ToListAsync();
 
+            var today = DateTime.Today;
+
+            // Filter by period
+            if (period == "day")
+            {
+                dischargedPatients = dischargedPatients
+                    .Where(p => p.DischargeDate.HasValue && p.DischargeDate.Value.Date == today)
+                    .ToList();
+            }
+            else if (period == "week")
+            {
+                var startOfWeek = today.AddDays(-(int)today.DayOfWeek);
+                dischargedPatients = dischargedPatients
+                    .Where(p => p.DischargeDate.HasValue && p.DischargeDate.Value.Date >= startOfWeek)
+                    .ToList();
+            }
+            else if (period == "month")
+            {
+                dischargedPatients = dischargedPatients
+                    .Where(p => p.DischargeDate.HasValue &&
+                                p.DischargeDate.Value.Month == today.Month &&
+                                p.DischargeDate.Value.Year == today.Year)
+                    .ToList();
+            }
+
+            // Stats
+            var totalToday = dischargedPatients.Count;
+            var stays = dischargedPatients
+                .Where(p => p.DischargeDate.HasValue)
+                .Select(p => (p.DischargeDate.Value - p.AdmissionDate).TotalDays);
+
+            double avgStay = stays.Any() ? Math.Round(stays.Average(), 1) : 0;
+
+            ViewBag.TotalToday = totalToday;
+            ViewBag.AvgStay = avgStay;
+            ViewBag.Period = period;
+
             return View(dischargedPatients);
         }
+
 
         // GET: Ward Status for a patient
         public async Task<IActionResult> WardStatus(int id)
@@ -450,7 +489,7 @@ namespace WebApplicationMVC.Controllers
 			return View(patients);
 		}
 
-		// POST: Discharge patient (final check-out)
+		// POST: Discharge patient (final check out)
 		[HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DischargePatient(int patientId, string notes = "")
