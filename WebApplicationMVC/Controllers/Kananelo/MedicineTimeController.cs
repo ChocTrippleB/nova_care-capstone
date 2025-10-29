@@ -109,7 +109,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
 				
 				app.Add(mediceniTime);
                 await app.SaveChangesAsync();
-                return RedirectToAction(nameof(IndexTime));
+				//success message
+				TempData["SuccessMessage"] = "Time Added successfully!.";
+				return RedirectToAction(nameof(IndexTime));
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -175,15 +177,17 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			//map the ward id correctly so it assigns it with the one associated with the patient
 			mediceni.WardId = patient.WardId;
 			try
-        {
-             app.Update(mediceni);
-             await app.SaveChangesAsync();
-             return RedirectToAction(nameof(IndexTime));
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-           throw;
-        }
+            {
+                 app.Update(mediceni);
+                 await app.SaveChangesAsync();
+				//success message
+				TempData["SuccessMessage"] = "Time Edited successfully!.";
+				return RedirectToAction(nameof(IndexTime));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+               throw;
+            }
             
             
         }
