@@ -25,16 +25,31 @@ namespace WebApplicationMVC.Controllers
         }
 
         // GET: Patient
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString)
         {
-            var patients = await _context.Patients
+            var query = _context.Patients
                 .Include(p => p.Doctor)
                 .Include(p => p.Ward)
                 .Include(p => p.Addresses)
-                .ToListAsync();
+                .Where(p => p.IsActive);
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                query = query.Where(p =>
+                    (p.FirstName + " " + p.LastName).Contains(searchString) ||
+                    (p.Ward != null && p.Ward.Name.Contains(searchString))
+                );
+            }
+
+            var patients = await query.ToListAsync();
+
+            
+            ViewBag.ActivePatientsCount = patients.Count(p => p.IsActive);
+            ViewBag.ReadyForDischargeCount = patients.Count(p => p.Status == "ReadyForDischarge");
 
             return View(patients);
         }
+
 
 
         // GET: Patient/Details/5
@@ -57,22 +72,61 @@ namespace WebApplicationMVC.Controllers
         // GET: Patient/Create
         public async Task<IActionResult> Create()
         {
+            Patient? patient = null;
+
+            // Check if a patient is being reactivated
+            if (TempData["ReactivatePatientId"] is int reactivateId)
+            {
+                patient = await _context.Patients
+                    .Include(p => p.Addresses)
+                    .Include(p => p.MedicalHistory)
+                    .FirstOrDefaultAsync(p => p.Id == reactivateId);
+
+                if (patient != null)
+                {
+                    //  for re-admission
+                    patient.IsActive = true;
+                    patient.Status = "Admitted";
+                    patient.DischargeDate = null;
+                }
+            }
+
+            // Dropdowns
             var doctors = await _userManager.GetUsersInRoleAsync("Doctor");
-            ViewBag.Doctors = new SelectList(doctors, "Id", "FullName");
-            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name");
-            ViewBag.Beds = _context.Beds.Where(b => !b.IsOccupied).Include(b => b.Ward).ToList();
-            return View();
+
+            
+            ViewBag.Doctors = new SelectList(doctors, "Id", "FullName", (Guid?)patient?.DoctorId);
+
+            
+            ViewBag.Wards = new SelectList(_context.Ward, "WardId", "Name", (int?)patient?.WardId);
+
+           
+            ViewBag.Beds = _context.Beds
+                .Where(b => !b.IsOccupied)
+                .Include(b => b.Ward)
+                .ToList();
+
+            return View(patient ?? new Patient());
         }
+
+
+
+
+
+
 
         // POST: Patient/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            Patient patient,
-            Address address,
-            int BedId,
-            MedicalHistory medicalHistory)
+    Patient patient,
+    Address address,
+    int? BedId,
+    MedicalHistory medicalHistory)
         {
+            if (patient == null)
+                return BadRequest("Patient data is required.");
+
             // Remove validation for fields we'll set programmatically
             ModelState.Remove("medicalHistory.Id");
             ModelState.Remove("medicalHistory.Patient");
@@ -80,60 +134,109 @@ namespace WebApplicationMVC.Controllers
 
             if (ModelState.IsValid)
             {
-                // Set up patient basic info
-                patient.IsActive = true;
-                patient.AdmissionDate = DateTime.Now;
-                patient.Status = "Admitted";
-                patient.Addresses = new List<Address> { address };
+                Patient? existingPatient = null;
 
-                // Add patient first to generate Id
-                _context.Patients.Add(patient);
-                await _context.SaveChangesAsync();
-
-                // Now set the Id in medical history and add it
-                medicalHistory.HistoryId = patient.Id;
-                medicalHistory.CreatedOn = DateTime.Now;
-
-                _context.MedicalHistory.Add(medicalHistory);
-                await _context.SaveChangesAsync();
-
-                // Handle bed assignment
-                var bed = await _context.Beds.FindAsync(BedId);
-                if (bed != null)
+                // Check if this is a reactivated patient
+                if (TempData["ReactivatePatientId"] is int reactivateId)
                 {
-                    bed.IsOccupied = true;
-                    bed.PatientId = patient.Id;
-                    _context.Update(bed);
+                    existingPatient = await _context.Patients
+                        .Include(p => p.Addresses)
+                        .Include(p => p.MedicalHistory)
+                        .FirstOrDefaultAsync(p => p.Id == reactivateId);
+                }
 
-                    // Get ward name for the movement record
-                    var ward = await _context.Ward.FindAsync(patient.WardId);
+                if (existingPatient != null)
+                {
+                    // Update existing patient
+                    existingPatient.FirstName = patient.FirstName;
+                    existingPatient.LastName = patient.LastName;
+                    existingPatient.DoctorId = patient.DoctorId;
+                    existingPatient.WardId = patient.WardId;
+                    existingPatient.IsActive = true;
+                    existingPatient.Status = "Admitted";
+                    existingPatient.DischargeDate = null;
 
-                    // Create initial admission movement record
-                    var admissionMovement = new PatientMovement
+                    // Add new address if provided
+                    if (address != null)
                     {
-                        PatientId = patient.Id,
-                        FromLocation = "Admission",
-                        ToLocation = ward?.Name ?? "Ward " + patient.WardId.ToString(),
-                        ToWardId = patient.WardId,
-                        ToBedId = BedId,
-                        MovedAt = patient.AdmissionDate,
-                        Type = MovementType.Admission
-                    };
+                        existingPatient.Addresses.Add(address);
+                    }
 
-                    _context.PatientMovement.Add(admissionMovement);
+                    // Add new medical history if provided
+                    if (medicalHistory != null)
+                    {
+                        medicalHistory.HistoryId = existingPatient.Id;
+                        medicalHistory.CreatedOn = DateTime.Now;
+                        _context.MedicalHistory.Add(medicalHistory);
+                    }
+
+                    _context.Update(existingPatient);
                     await _context.SaveChangesAsync();
+                }
+                else
+                {
+                    // New patient
+                    patient.IsActive = true;
+                    patient.Status = "Admitted";
+                    patient.AdmissionDate = DateTime.Now;
+                    patient.Addresses = address != null ? new List<Address> { address } : new List<Address>();
+
+                    _context.Patients.Add(patient);
+                    await _context.SaveChangesAsync();
+
+                    if (medicalHistory != null)
+                    {
+                        medicalHistory.HistoryId = patient.Id;
+                        medicalHistory.CreatedOn = DateTime.Now;
+                        _context.MedicalHistory.Add(medicalHistory);
+                        await _context.SaveChangesAsync();
+                    }
+
+                    existingPatient = patient; // For bed assignment
+                }
+
+                // Handle bed assignment safely
+                if (BedId.HasValue)
+                {
+                    var bed = await _context.Beds.FindAsync(BedId.Value);
+                    if (bed != null && !bed.IsOccupied)
+                    {
+                        bed.IsOccupied = true;
+                        bed.PatientId = existingPatient.Id;
+                        _context.Update(bed);
+
+                        var ward = await _context.Ward.FindAsync(existingPatient.WardId);
+
+                        // Create patient movement
+                        var movement = new PatientMovement
+                        {
+                            PatientId = existingPatient.Id,
+                            FromLocation = "Admission",
+                            ToLocation = ward?.Name ?? $"Ward {existingPatient.WardId}",
+                            ToWardId = existingPatient.WardId,
+                            ToBedId = BedId.Value,
+                            MovedAt = existingPatient.AdmissionDate,
+                            Type = MovementType.Admission
+                        };
+                        _context.PatientMovement.Add(movement);
+                        await _context.SaveChangesAsync();
+                    }
                 }
 
                 return RedirectToAction(nameof(Index));
             }
 
-            // Repopulate dropdowns if validation fails
+            // If model state fails, repopulate dropdowns for the view
             var doctors = await _userManager.GetUsersInRoleAsync("Doctor");
-            ViewBag.Doctors = new SelectList(doctors, "Id", "FullName", patient.DoctorId);
-            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name", patient.WardId);
-            ViewBag.Beds = _context.Beds.Where(b => !b.IsOccupied).Include(b => b.Ward).ToList();
-            return View(patient);
+            ViewBag.Doctors = new SelectList(doctors, "Id", "FullName", patient?.DoctorId ?? Guid.Empty);
+            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name", patient?.WardId ?? 0);
+            ViewBag.Beds = _context.Beds.Include(b => b.Ward).ToList();
+
+            return View(patient ?? new Patient());
         }
+
+
+
 
         // GET: Patient/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -303,19 +406,33 @@ namespace WebApplicationMVC.Controllers
         // POST: Reactivate
         [HttpPost]
         [ValidateAntiForgeryToken]
+        // GET: Patient/Reactivate/5
         public async Task<IActionResult> Reactivate(int id)
         {
-            var patient = await _context.Patients.FindAsync(id);
-            if (patient != null)
+            var patient = await _context.Patients
+                .Include(p => p.Addresses)
+                .Include(p => p.MedicalHistory)
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (patient == null) return NotFound();
+
+            
+            var currentBed = await _context.Beds.FirstOrDefaultAsync(b => b.PatientId == patient.Id);
+            if (currentBed != null)
             {
-                patient.IsActive = true;
-                patient.Status = "Admitted";
-                patient.DischargeDate = null;
-                _context.Update(patient);
+                currentBed.PatientId = null;
+                currentBed.IsOccupied = false;
+                _context.Update(currentBed);
                 await _context.SaveChangesAsync();
             }
-            return RedirectToAction(nameof(Index));
+
+            
+            TempData["ReactivatePatientId"] = patient.Id;
+
+            
+            return RedirectToAction("Create");
         }
+
 
         // GET: Search
         public async Task<IActionResult> Search(string query)
@@ -333,7 +450,7 @@ namespace WebApplicationMVC.Controllers
             return View("Index", results);
         }
 
-        // GET: RecycleBin
+        
         // GET: RecycleBin
         public async Task<IActionResult> RecycleBin(string period = "day")
         {
@@ -481,11 +598,9 @@ namespace WebApplicationMVC.Controllers
         public async Task<IActionResult> DischargeQueue()
         {
             var patients = await _context.Patients
-                .Where(p => p.Status == "ReadyForDischarge")
+                .Where(p => p.Status == "ReadyForDischarge" && p.IsActive)
                 .Include(p => p.Doctor)
                 .Include(p => p.Ward)
-                .Include(p => p.DischargeInstructions)
-                .Where(p => p.DischargeInstructions.Any()) // Ensures instructions exist
                 .ToListAsync();
 
             return View(patients);
