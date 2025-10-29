@@ -17,13 +17,17 @@ namespace WebApplicationMVC.Controllers.Kananelo
         private readonly AppDbContext app;
 		private readonly RoleManager<ApplicationRole>roleManager;
         private readonly UserManager<ApplicationUser> userManager;
+		public readonly IWebHostEnvironment _env;
 
-		public PatientVitalsController(AppDbContext app, UserManager<ApplicationUser> userManager,RoleManager<ApplicationRole> role)
+		public PatientVitalsController(AppDbContext app, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
 		{
 			this.app = app;
-			this.roleManager = role;
+			this.roleManager = roleManager;
 			this.userManager = userManager;
+			_env = env;
 		}
+
+
 
 
 		//Return all the patients together with their vitals(change second employee to be patient Names)
@@ -108,7 +112,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 app.Add(vitals);
                 await app.SaveChangesAsync();
-                return RedirectToAction(nameof(IndexVitals));
+				//success message
+				TempData["SuccessMessage"] = "Vitals added successfully!.";
+				return RedirectToAction(nameof(IndexVitals));
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -163,7 +169,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 app.Update(vitals);
                 await app.SaveChangesAsync();
-                return RedirectToAction(nameof(IndexVitals));
+				//success message
+				TempData["SuccessMessage"] = "Vitals Edited successfully!.";
+				return RedirectToAction(nameof(IndexVitals));
             }
             catch(DbUpdateConcurrencyException)
             {
@@ -248,7 +256,8 @@ namespace WebApplicationMVC.Controllers.Kananelo
 				headerTable.SetWidths(new float[] { 70f, 30f });
 
 				// Logo
-				string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets","img","Logos", "transparentlogo.jpg");
+				//string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets","img","Logos", "transparentlogo.jpg");
+				string logoPath = Path.Combine(_env.WebRootPath, "assets", "img", "Logos", "transparentlogo.png");
 				if (System.IO.File.Exists(logoPath))
 				{
 					var logo = iTextSharp.text.Image.GetInstance(logoPath);

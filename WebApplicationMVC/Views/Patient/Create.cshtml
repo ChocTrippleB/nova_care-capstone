@@ -11,7 +11,6 @@
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
     <div class="row">
-        <!-- LEFT COLUMN ---------------------------------------------------->
         <div class="col-md-6">
             <fieldset class="border p-3 mb-4 fieldset-custom">
                 <legend class="w-auto px-2">Personal Information</legend>
@@ -51,7 +50,7 @@
                 </div>
 
                 <div class="form-group mb-3">
-                    <label asp-for="Doctor"></label>
+                    <label asp-for="DoctorId"></label>
                     <select asp-for="DoctorId" class="form-control" asp-items="ViewBag.Doctors">
                         <option value="">-- Select Doctor --</option>
                     </select>
@@ -59,7 +58,7 @@
                 </div>
 
                 <div class="form-group mb-3">
-                    <label asp-for="Ward"></label>
+                    <label asp-for="WardId"></label>
                     <select asp-for="WardId" class="form-control ward-select" asp-items="ViewBag.Wards" onchange="filterBedsByWard()">
                         <option value="">-- Select Ward --</option>
                     </select>
@@ -70,32 +69,31 @@
             <fieldset class="border p-3 fieldset-custom">
                 <legend class="w-auto px-2">Address</legend>
 
+                @* Use collection index to bind properly *@
                 <div class="form-group mb-3">
                     <label>Street</label>
-                    <input name="address.Street" class="form-control" />
+                    <input name="Addresses[0].Street" class="form-control" />
                 </div>
                 <div class="form-group mb-3">
                     <label>City</label>
-                    <input name="address.City" class="form-control" />
+                    <input name="Addresses[0].City" class="form-control" />
                 </div>
                 <div class="form-group mb-3">
                     <label>Province</label>
-                    <input name="address.Province" class="form-control" />
+                    <input name="Addresses[0].Province" class="form-control" />
                 </div>
                 <div class="form-group mb-3">
                     <label>Postal Code</label>
-                    <input name="address.PostalCode" class="form-control" />
+                    <input name="Addresses[0].PostalCode" class="form-control" />
                 </div>
                 <div class="form-group mb-3">
                     <label>Country</label>
-                    <input name="address.Country" value="South Africa" class="form-control" />
+                    <input name="Addresses[0].Country" value="South Africa" class="form-control" />
                 </div>
             </fieldset>
         </div>
 
-        <!-- RIGHT COLUMN --------------------------------------------------->
         <div class="col-md-6">
-            <!-- Bed selection -->
             <div class="card-custom border-success mb-4">
                 <div class="card-header-custom bg-success text-white">
                     <i class="bi bi-hospital-fill"></i> Select Available Bed
@@ -123,6 +121,7 @@
 
                             <div class="col-4 mb-3 bed-item" data-ward-id="@bed.WardId">
                                 <div class="bed-card @statusClass">
+                                    @* Use plain name="BedId" for manual binding *@
                                     <input class="form-check-input bed-radio"
                                            type="radio"
                                            name="BedId"
@@ -144,145 +143,167 @@
                 </div>
             </div>
 
-            <!-- Medical History -->
             <div class="card-custom border-secondary">
                 <div class="card-header-custom bg-secondary text-white">
                     <i class="bi bi-clipboard2-pulse"></i> Medical History
                 </div>
                 <div class="card-body-custom">
-                    <!-- Allergies -->
+                    @* Instantiate MedicalHistory before rendering *@
+                    @{
+                        var mh = Model.MedicalHistory ?? new WebApplicationMVC.Models.MedicalHistory();
+                    }
+
                     <div class="mb-3">
                         <label class="form-label fw-bold">Do you have allergies?</label><br />
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.HasAllergies" value="true" />
+                                   name="MedicalHistory.HasAllergies"
+                                   value="true"
+                                   @(mh.HasAllergies ? "checked" : "") />
                             <label class="form-check-label">Yes</label>
                         </div>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.HasAllergies" value="false" checked />
+                                   name="MedicalHistory.HasAllergies"
+                                   value="false"
+                                   @(!mh.HasAllergies ? "checked" : "") />
                             <label class="form-check-label">No</label>
                         </div>
                         <div class="mt-2">
                             <label for="AllergyDetails">Allergy details</label>
-                            <input class="form-control" name="medicalHistory.AllergyDetails" id="AllergyDetails" />
+                            <input class="form-control" name="MedicalHistory.AllergyDetails" id="AllergyDetails" value="@mh.AllergyDetails" />
                         </div>
                     </div>
 
-                    <!-- Chronic Illness -->
                     <div class="mb-3">
                         <label class="form-label fw-bold">Do you have any chronic illness?</label><br />
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.HasChronicIllness" value="true" />
+                                   name="MedicalHistory.HasChronicIllness"
+                                   value="true"
+                                   @(mh.HasChronicIllness ? "checked" : "") />
                             <label class="form-check-label">Yes</label>
                         </div>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.HasChronicIllness" value="false" checked />
+                                   name="MedicalHistory.HasChronicIllness"
+                                   value="false"
+                                   @(!mh.HasChronicIllness ? "checked" : "") />
                             <label class="form-check-label">No</label>
                         </div>
                         <div class="mt-2">
                             <label for="ChronicIllnessDetails">Details (if any)</label>
-                            <input class="form-control" name="medicalHistory.ChronicIllnessDetails" id="ChronicIllnessDetails" />
+                            <input class="form-control" name="MedicalHistory.ChronicIllnessDetails" id="ChronicIllnessDetails" value="@mh.ChronicIllnessDetails" />
                         </div>
                     </div>
 
-                    <!-- Pregnancy -->
                     <div class="mb-3">
                         <label class="form-label fw-bold">Are you currently pregnant?</label><br />
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.IsPregnant" value="true" />
+                                   name="MedicalHistory.IsPregnant"
+                                   value="true"
+                                   @(mh.IsPregnant ? "checked" : "") />
                             <label class="form-check-label">Yes</label>
                         </div>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.IsPregnant" value="false" checked />
+                                   name="MedicalHistory.IsPregnant"
+                                   value="false"
+                                   @(!mh.IsPregnant ? "checked" : "") />
                             <label class="form-check-label">No</label>
                         </div>
                     </div>
 
-                    <!-- Contraceptives -->
                     <div class="mb-3">
                         <label class="form-label fw-bold">Do you use contraceptives?</label><br />
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.UsesContraceptives" value="true" />
+                                   name="MedicalHistory.UsesContraceptives"
+                                   value="true"
+                                   @(mh.UsesContraceptives ? "checked" : "") />
                             <label class="form-check-label">Yes</label>
                         </div>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.UsesContraceptives" value="false" checked />
+                                   name="MedicalHistory.UsesContraceptives"
+                                   value="false"
+                                   @(!mh.UsesContraceptives ? "checked" : "") />
                             <label class="form-check-label">No</label>
                         </div>
                     </div>
 
-                    <!-- Smoking -->
                     <div class="mb-3">
                         <label class="form-label fw-bold">Do you smoke?</label><br />
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.Smokes" value="true" />
+                                   name="MedicalHistory.Smokes"
+                                   value="true"
+                                   @(mh.Smokes ? "checked" : "") />
                             <label class="form-check-label">Yes</label>
                         </div>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.Smokes" value="false" checked />
+                                   name="MedicalHistory.Smokes"
+                                   value="false"
+                                   @(!mh.Smokes ? "checked" : "") />
                             <label class="form-check-label">No</label>
                         </div>
                     </div>
 
-                    <!-- Alcohol -->
                     <div class="mb-3">
                         <label class="form-label fw-bold">Do you drink alcohol?</label><br />
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.DrinksAlcohol" value="true" />
+                                   name="MedicalHistory.DrinksAlcohol"
+                                   value="true"
+                                   @(mh.DrinksAlcohol ? "checked" : "") />
                             <label class="form-check-label">Yes</label>
                         </div>
                         <div class="form-check form-check-inline">
                             <input class="form-check-input" type="radio"
-                                   name="medicalHistory.DrinksAlcohol" value="false" checked />
+                                   name="MedicalHistory.DrinksAlcohol"
+                                   value="false"
+                                   @(!mh.DrinksAlcohol ? "checked" : "") />
                             <label class="form-check-label">No</label>
                         </div>
                     </div>
 
-                    <!-- Family History -->
                     <div class="mb-3">
                         <h6 class="fw-bold">Family History</h6>
 
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox"
-                                   name="medicalHistory.FamilyHeartDisease" value="true">
+                                   name="MedicalHistory.FamilyHeartDisease" value="true"
+                                   @(mh.FamilyHeartDisease ? "checked" : "")>
                             <label class="form-check-label">Heart Disease</label>
                         </div>
 
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox"
-                                   name="medicalHistory.FamilyDiabetes" value="true">
+                                   name="MedicalHistory.FamilyDiabetes" value="true"
+                                   @(mh.FamilyDiabetes ? "checked" : "")>
                             <label class="form-check-label">Diabetes</label>
                         </div>
 
-                        <div class="form-check">
+                        <div classs="form-check">
                             <input class="form-check-input" type="checkbox"
-                                   name="medicalHistory.FamilyCancer" value="true">
+                                   name="MedicalHistory.FamilyCancer" value="true"
+                                   @(mh.FamilyCancer ? "checked" : "")>
                             <label class="form-check-label">Cancer</label>
                         </div>
                     </div>
 
-                    <!-- Other Notes -->
                     <div class="mb-3">
                         <label for="OtherNotes" class="fw-bold">Additional notes</label>
                         <textarea class="form-control"
-                                  name="medicalHistory.OtherNotes"
+                                  name="MedicalHistory.OtherNotes"
                                   id="OtherNotes"
                                   rows="3"
-                                  placeholder="Any other medical information..."></textarea>
+                                  placeholder="Any other medical information...">@mh.OtherNotes</textarea>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 
@@ -551,7 +572,6 @@
             });
         }
 
-        // Initialize on page load
         document.addEventListener('DOMContentLoaded', function() {
             filterBedsByWard();
         });
