@@ -1,4 +1,4 @@
-﻿@model WebApplicationMVC.Models.PatientVisit
+﻿@model WebApplicationMVC.ViewModels.PatientVisitViewModel
 @{
     ViewData["Title"] = "Add Visit";
 }
@@ -12,7 +12,7 @@
     <div class="row">
         <div class="col-md-8 mx-auto">
             <div class="card shadow-lg border-0 rounded-top">
-                <div class="card-header bg-primary text-white text-center rounded-top">
+                <div class="card-header  text-white text-center rounded-top" style="background-color: #8B1538; padding: 1rem 1.5rem;">
                     <h4 class="mb-0">
                         <i class="fas fa-user-puls me-2"></i> Add Patient Visit
                     </h4>
@@ -20,7 +20,7 @@
                 <div class="card-body p-4">
                     <form asp-action="Create" method="post" id="visitForm">
                         @Html.AntiForgeryToken()
-
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
                         <input type="hidden" asp-for="PatientId" />
 
                         <!-- Visit Type -->
@@ -68,9 +68,9 @@
                         <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
                             <div class="modal-dialog">
                                 <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="confirmModalLabel">Confirm Save</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <div class="modal-header  text-white" style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                                        <h5 class="modal-title" id="confirmModalLabel"><i class="fas fa-question-circle me-2"></i> Confirm Save</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
                                     <div class="modal-body">
                                         Are you sure you want to save this visit?
@@ -106,4 +106,8 @@
 
         // The modal submit button naturally submits the form
     </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

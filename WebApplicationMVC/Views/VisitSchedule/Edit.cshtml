@@ -9,100 +9,121 @@
 <div class="container mt-5">
     <div class="row">
         <div class="col-md-8 mx-auto">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h4 class="card-title mb-4 text-center">Edit Visit</h4>
 
+            <div class="card shadow-lg border-0 rounded-top mt-4">
+                <!-- Header -->
+                <div class="card-header text-white text-center rounded-top"
+                     style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pen-fill me-2"></i> Edit Patient Schedule
+                    </h4>
+                </div>
+
+                <div class="card-body px-4 py-4">
                     <form id="appointForm" asp-action="Edit" method="post">
                         <!-- Hidden fields -->
                         <input type="hidden" asp-for="Id" />
                         <input type="hidden" asp-for="PatientId" />
 
-                        <!-- Appointment Type -->
+                        <div class="row g-3">
+                            <!-- Appointment Type -->
+                            <div class="col-md-6">
+                                <label asp-for="ScheduleType" class="form-label fw-semibold">Appointment Type</label>
+                                <select asp-for="ScheduleType" class="form-select">
+                                    <option value="">-- Select Type --</option>
+                                    <option>Follow-up</option>
+                                    <option>Dressing</option>
+                                    <option>IV Drip</option>
+                                    <option>Consultation</option>
+                                    <option>Surgery</option>
+                                    <option>Check-up</option>
+                                </select>
+                                <span asp-validation-for="ScheduleType" class="text-danger small"></span>
+                            </div>
 
-                        <div class="mb-3">
-                            <label asp-for="ScheduleType" class="form-label fw-semibold">Appointment Type</label>
-                            <select asp-for="ScheduleType" class="form-select">
-                                <option value="">-- Select Type --</option>
-                                <option>Follow-up</option>
-                                <option>Dressing</option>
-                                <option>IV Drip</option>
-                                <option>Consultation</option>
-                                <option>Surgery</option>
-                                <option>Check-up</option>
-                            </select>
-                            <span asp-validation-for="ScheduleType" class="text-danger"></span>
-                        </div>
-                        <!-- Date & Time -->
-                        <div class="mb-3">
-                            <label asp-for="ScheduledDate" class="form-label fw-semibold">Date & Time</label>
-                            <input asp-for="ScheduledDate" type="datetime-local"
-                                   class="form-control"
-                                   value="@Model.ScheduledDate.ToString("yyyy-MM-ddTHH:mm")" />
-                            <span asp-validation-for="ScheduledDate" class="text-danger small"></span>
+                            <!-- Duration -->
+                            <div class="col-md-6">
+                                <label asp-for="Duration" class="form-label fw-semibold">Duration</label>
+                                <select asp-for="Duration" class="form-select">
+                                    <option value="">-- Select Duration --</option>
+                                    <option>15 minutes</option>
+                                    <option>30 minutes</option>
+                                    <option>45 minutes</option>
+                                    <option>60 minutes</option>
+                                    <option>90 minutes</option>
+                                </select>
+                                <span asp-validation-for="Duration" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Date & Time -->
+                            <div class="col-md-6">
+                                <label asp-for="ScheduledDate" class="form-label fw-semibold">Date & Time</label>
+                                <input asp-for="ScheduledDate" type="datetime-local"
+                                       class="form-control"
+                                       value="@Model.ScheduledDate.ToString("yyyy-MM-ddTHH:mm")" />
+                                <span asp-validation-for="ScheduledDate" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Status -->
+                            <div class="col-md-6">
+                                <label asp-for="status" class="form-label fw-semibold">Status</label>
+                                <select asp-for="status" class="form-select" id="statusSelect">
+                                    <option value="Confirmed">Confirmed</option>
+                                    <option value="Scheduled">Scheduled</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                                <span asp-validation-for="status" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Reason -->
+                            <div class="col-12">
+                                <label asp-for="Reason" class="form-label fw-semibold">Reason</label>
+                                <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Reason" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Cancellation Reason -->
+                            <div class="col-12" id="cancelReasonGroup" style="display:none;">
+                                <label asp-for="CancellationReason" class="form-label fw-semibold">Reason for Cancellation</label>
+                                <textarea asp-for="CancellationReason" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="CancellationReason" class="text-danger small"></span>
+                            </div>
                         </div>
 
-                        <!-- Reason -->
-                        <div class="mb-3">
-                            <label asp-for="Reason" class="form-label">Reason</label>
-                            <textarea asp-for="Reason" class="form-control"></textarea>
-                            <span asp-validation-for="Reason" class="text-danger small"></span>
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a asp-controller="VisitSchedule" asp-action="Details" asp-route-id="@Model.PatientId"
+                               class="btn btn-secondary d-flex align-items-center">
+                                <i class="bi bi-arrow-left me-2"></i> Cancel
+                            </a>
+                            <button type="button" class="btn btn-success d-flex align-items-center" id="SaveAppBtn">
+                                <i class="bi bi-save me-2"></i> Save Changes
+                            </button>
                         </div>
-
-                        <!-- Status Dropdown -->
-                        <div class="mb-3">
-                            <label asp-for="status" class="form-label fw-semibold"></label>
-                            <select asp-for="status" class="form-select" id="statusSelect">
-                                <option value="Confirmed">Confirmed</option>
-                                <option value="Scheduled">Scheduled</option>
-                                <option value="Completed">Completed</option>
-                                <option value="Cancelled">Cancelled</option>
-                            </select>
-                            <span asp-validation-for="status" class="text-danger"></span>
-                        </div>
-
-                        <!-- Cancellation Reason -->
-                        <div class="mb-3" id="cancelReasonGroup" style="display:none;">
-                            <label asp-for="CancellationReason" class="form-label fw-semibold">Reason for Cancellation</label>
-                            <textarea asp-for="CancellationReason" class="form-control" rows="3"></textarea>
-                            <span asp-validation-for="CancellationReason" class="text-danger"></span>
-                        </div>
-                        <!-- Duration -->
-                        <div class="mb-3">
-                            <label asp-for="Duration" class="form-label fw-semibold">Duration (minutes)</label>
-                            <select asp-for="Duration" class="form-select">
-                                <option value="">-- Select Type --</option>
-                                <option>15 minutes</option>
-                                <option>30 minutes</option>
-                                <option>45 minutes</option>
-                                <option>60 minutes</option>
-                                <option>90 minutes</option>
-                            </select>
-                            <span asp-validation-for="Duration" class="text-danger"></span>
-                        </div>
-
-
-                        <!-- Open Modal Button -->
-                        <button type="button" class="btn btn-primary" id="SaveAppBtn">Save Changes</button>
-                        <a asp-controller="VisitSchedule" asp-action="Details" asp-route-id="@Model.PatientId" class="btn btn-secondary">Cancel</a>
                     </form>
                 </div>
+            </div>
+
+           
+
 
                 <!-- Confirmation Modal -->
                 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="confirmModalLabel">Confirm Save</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <div class="modal-header  text-white" style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                                <h5 class="modal-title" id="confirmModalLabel"><i class="fas fa-question-circle me-2"></i> Confirm Save</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
                                 Are you sure you want to save the changes to this appointment?
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x me-1"></i>Cancel</button>
                                 <!-- ✅ This button submits the form -->
-                                <button type="submit" class="btn btn-success" form="appointForm">Save</button>
+                                <button type="submit" class="btn btn-success" form="appointForm"> 
+                                    <i class="fas fa-check me-1"></i> Yes, Save</button>
                             </div>
                         </div>
                     </div>
@@ -111,7 +132,7 @@
             </div>
         </div>
     </div>
-</div>
+
 
 
 @section Scripts {

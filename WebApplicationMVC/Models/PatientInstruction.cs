@@ -18,7 +18,8 @@ public partial class PatientInstruction
     [StringLength(300,ErrorMessage ="Instructions cannot exceed 300 characters.")]
 	public string InstructionText { get; set; } = null!;
 
-    public string? Category { get; set; }//General,	//Medication,
+	//Care Category
+	public string? Category { get; set; }//General,	//Medication,
 										 //   Diet,
 										 //   Exercise,
 										 //   PostSurgery,

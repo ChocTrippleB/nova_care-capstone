@@ -13,10 +13,12 @@ namespace WebApplicationMVC.Models.Kananelo
 	public class NurseInstructionController : Controller
 	{
 		private readonly AppDbContext _context;
+		public readonly IWebHostEnvironment _env;
 
-		public NurseInstructionController(AppDbContext context)
+		public NurseInstructionController(AppDbContext context, IWebHostEnvironment env)
 		{
 			_context = context;
+			_env = env;
 		}
 		//
 		public async Task<IActionResult> Index()
@@ -151,7 +153,8 @@ namespace WebApplicationMVC.Models.Kananelo
 				headerTable.SetWidths(widths);
 
 				// Left cell - logo (centered horizontally)
-				string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets", "img", "Logos", "transparentlogo.png");
+				//string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets", "img", "Logos", "transparentlogo.png");
+				string logoPath = Path.Combine(_env.WebRootPath, "assets", "img", "Logos", "transparentlogo.png");
 				if (System.IO.File.Exists(logoPath))
 				{
 					var logo = iTextSharp.text.Image.GetInstance(logoPath);

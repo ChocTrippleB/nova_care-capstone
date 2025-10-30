@@ -1074,6 +1074,7 @@ namespace WebApplicationMVC.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("VisitType")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -1446,7 +1447,8 @@ namespace WebApplicationMVC.Migrations
 
                     b.Property<string>("ProceduralName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.Property<DateTime?>("TimePerformed")
                         .HasColumnType("datetime2");
@@ -1479,7 +1481,8 @@ namespace WebApplicationMVC.Migrations
 
                     b.Property<string>("Duration")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<bool?>("IsCompleted")
                         .HasColumnType("bit");

@@ -32,7 +32,8 @@ public partial class VisitSchedule
     public bool? IsCompleted { get; set; }
 
     [Required]
-    public string Duration { get; set; }
+    [StringLength(50, ErrorMessage = "Duration characters cannot exceed 50.")]
+	public string Duration { get; set; }
 
     [Required]
 	public string status { get; set; }

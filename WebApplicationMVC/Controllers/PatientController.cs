@@ -16,13 +16,15 @@ namespace WebApplicationMVC.Controllers
         private readonly AppDbContext _context;
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
+        public readonly IWebHostEnvironment _env;
 
-        public PatientController(AppDbContext context, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager)
+        public PatientController(AppDbContext context, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager,IWebHostEnvironment env)
         {
             _context = context;
             _roleManager = roleManager;
             _userManager = userManager;
-        }
+            _env = env;
+		}
 
         // GET: Patient
         public async Task<IActionResult> Index(string searchString)
@@ -693,7 +695,8 @@ namespace WebApplicationMVC.Controllers
 				headerTable.SetWidths(new float[] { 70f, 30f });
 
 				// Left: logo
-				string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets", "img", "Logos", "transparentlogo.png");
+                string logoPath = Path.Combine(_env.WebRootPath, "assets", "img", "Logos", "transparentlogo.png");
+				//string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets", "img", "Logos", "transparentlogo.png");
 				if (System.IO.File.Exists(logoPath))
 				{
 					var logo = iTextSharp.text.Image.GetInstance(logoPath);

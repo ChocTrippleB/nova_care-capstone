@@ -65,69 +65,70 @@ namespace WebApplicationMVC.Controllers
 			if (patient == null)
 				return NotFound();
 
-			var model = new DischargeInstruction
+			var viewModel = new DischargeInstructionViewModel
 			{
 				PatientId = patient.Id,
-				DischargeDate = date ?? DateTime.Now,
-				CreatedAt = DateTime.UtcNow
+				FollowUpDate = null // or set a default if needed
 			};
 
-			ViewBag.Patient = patient;
-			return View(model);
+			ViewBag.Patient = patient; // optional, if you want to show patient name/details in the view
+			return View(viewModel);
 		}
 		// The Post method to handle the form submission for creating a new Discharge Instruction
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Create(DischargeInstruction instruction)
+		public async Task<IActionResult> Create(DischargeInstructionViewModel vm)
 		{
+			// Get the currently logged-in user
 			var user = await _userManager.GetUserAsync(User);
+			// Ensure the user is logged in
 			if (user == null)
 			{
 				ModelState.AddModelError("", "You must be logged in.");
-				return View(instruction);
+				return View(vm);
 			}
+			// Validate the model
+			if (!ModelState.IsValid)
+			{
+				return View(vm);
+			}
+			// Create a new DischargeInstruction entity
+			var instruction = new DischargeInstruction
+			{
+				PatientId = vm.PatientId,
+				DoctorId = user.Id,
+				Instructions = vm.Instructions,
+				DiagnosisSummary = vm.DiagnosisSummary,
+				FollowUpDate = vm.FollowUpDate,
+				CreatedAt = DateTime.UtcNow,
+				DischargeDate = DateTime.UtcNow
+			};
 
-			instruction.DoctorId = user.Id;
-
-			//// Convert string user.Id to Guid for DoctorId assignment
-			//if (Guid.TryParse(user.Id, out Guid doctorGuid))
-			//{
-			//	instruction.DoctorId = doctorGuid;
-			//}
-			//else
-			//{
-			//	ModelState.AddModelError("", "Invalid user ID format.");
-			//	return View(instruction);
-			//}
-
-			ModelState.Remove("DoctorId"); // remove required check from binder
-			instruction.CreatedAt = DateTime.Now;
-			instruction.DischargeDate = DateTime.Now;
 			try
 			{
-				instruction.Id = 0;
 				_context.DischargeInstruction.Add(instruction);
 
-				// Update patient status
-				var patient = await _context.Patients.FindAsync(instruction.PatientId);
+				// Update the patient's status to "ReadyForDischarge"
+				var patient = await _context.Patients.FindAsync(vm.PatientId);
 				if (patient != null)
 				{
 					patient.Status = "ReadyForDischarge";
 				}
-
+				// Save changes to the database
 				await _context.SaveChangesAsync();
-
+				// Set a success message in TempData
 				TempData["SuccessMessage"] = "Discharge instruction successfully created!";
-				return RedirectToAction("Details", "DischargeInstruction", new { id = instruction.PatientId });
+				return RedirectToAction("Details", "DischargeInstruction", new { id = vm.PatientId });
 			}
 			catch (DBConcurrencyException)
 			{
 				ModelState.AddModelError("", "Unable to save changes. Try again.");
 			}
-
-			//ViewBag.Patient = await _context.Patients.FindAsync(instruction.PatientId);
-			return View(instruction);
+			
+			return View(vm);
 		}
+
+
 		//The get method to display the form for editing an existing Discharge Instruction
 		public async Task<IActionResult> Edit(int id)
 		{
@@ -141,6 +142,9 @@ namespace WebApplicationMVC.Controllers
 			//ViewBag.Patient = instruction.Patient;
 			return View(instruction);
 		}
+
+
+
 		//The post method to handle the form submission for editing an existing Discharge Instruction
 		[HttpPost]
 		[ValidateAntiForgeryToken]

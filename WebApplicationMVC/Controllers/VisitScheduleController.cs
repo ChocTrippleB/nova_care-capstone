@@ -16,17 +16,21 @@ namespace WebApplicationMVC.Controllers
 	{
 		private readonly AppDbContext _context;
 		private readonly UserManager<ApplicationUser> _userManager;
+		public readonly IWebHostEnvironment _env;
 
-		public VisitScheduleController(AppDbContext context, UserManager<ApplicationUser> userManager)
+		public VisitScheduleController(AppDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
 		{
 			_context = context;
 			_userManager = userManager;
+			_env = env;
 		}
 
 		//Display list of Patients list
 		public async Task<IActionResult> Index()
 		{
-			var patients = await _context.Patients.ToListAsync();
+			var patients = await _context.Patients
+				.Where(p=> p.IsActive)
+				.ToListAsync();
 			return View(patients);
 		}
 
@@ -135,6 +139,10 @@ namespace WebApplicationMVC.Controllers
 			{
 				ModelState.AddModelError("", "You must be logged in.");
 				return View(schedule);
+			}
+			if (!ModelState.IsValid)
+			{
+				return View(schedule); // prevent invalid submissions
 			}
 
 			// Convert string user.Id to Guid for DoctorId assignment
@@ -258,8 +266,11 @@ namespace WebApplicationMVC.Controllers
 			{
 				Id = schedule.Id,
 				PatientId = schedule.PatientId,
+				ScheduleType = schedule.ScheduleType,
 				ScheduledDate = schedule.ScheduledDate,
 				Reason = schedule.Reason,
+				Duration=schedule.Duration,
+				status=schedule.status
 				//IsCompleted = schedule.IsCompleted
 			};
 			return View(model);
@@ -306,7 +317,8 @@ namespace WebApplicationMVC.Controllers
 				headerTable.SetWidths(widths);
 
 				// Left cell - logo
-				string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "assets", "img", "Logos", "transparentlogo.png");
+				//string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "assets", "img", "Logos", "logo.png");
+				string logoPath = Path.Combine(_env.WebRootPath, "assets", "img", "Logos", "transparentlogo.png");
 				if (System.IO.File.Exists(logoPath))
 				{
 					var logo = iTextSharp.text.Image.GetInstance(logoPath);

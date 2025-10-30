@@ -9,7 +9,7 @@
     <div class="row mb-3">
         <div class="col">
             <a asp-action="Details" asp-controller="Visit" asp-route-id="@Model.PatientId" class="btn btn-outline-primary">
-                <i class="fas fa-arrow-left"></i> Back to Patient List
+                <i class="fas fa-arrow-left"></i> Back to Visit List
             </a>
         </div>
 
@@ -82,9 +82,10 @@
                                             <div class="modal-dialog">
                                                 <div class="modal-content">
                                                     <form asp-action="Delete" asp-route-id="@proc.Id" method="post">
-                                                        <div class="modal-header">
-                                                            <h5 class="modal-title">Confirm Delete</h5>
-                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        <div class="card-header bg-danger text-white text-center rounded-top-4 py-3">
+                                                            <h4 class="mb-0">
+                                                                <i class="fa-solid fa-triangle-exclamation me-2"></i> Confirm Delete
+                                                            </h4>
                                                         </div>
                                                         <div class="modal-body">
                                                             Are you sure you want to delete <strong>@proc.ProceduralName</strong>?
@@ -155,7 +156,7 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Save</button>
+                                <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i> Save</button>
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                             </div>
                         </form>
