@@ -29,17 +29,24 @@ namespace WebApplicationMVC.Controllers
 				.Where(p => p.IsActive)
 				.ToListAsync();
 
-			
-			
-			// Get all instructions with their visit and patient info
-			var instructions = await _context.PatientInstruction
-				.Where(pi => pi.IsDeleted)
-				.Include(pi => pi.Visit)
-					.ThenInclude(v => v.Patient)
-				.OrderByDescending(pi => pi.CreatedAt)
-				.Take(5) // Optional: limit to recent 20
-				.ToListAsync();
 
+
+			// Get all instructions with their visit and patient info
+					var instructions = await _context.PatientInstruction
+			.Where(pi => pi.IsDeleted
+				&& pi.Status != "Completed"
+				&& pi.Visit.Patient.IsActive)
+			.Include(pi => pi.Visit)
+				.ThenInclude(v => v.Patient)
+			.OrderByDescending(pi => pi.CreatedAt)
+			.ToListAsync();
+
+			//Get discharge instructions
+			var readyForDischargePatients = await _context.Patients
+			.Include(p => p.DischargeInstructions)
+			.Where(p => p.Status == "ReadyForDischarge" && p.IsActive)
+			.ToListAsync();
+			ViewBag.ReadyForDischargePatients = readyForDischargePatients;
 
 			var model = new DashBoardViewModel
 			{

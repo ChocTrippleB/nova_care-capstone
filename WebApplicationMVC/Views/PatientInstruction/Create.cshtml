@@ -1,4 +1,4 @@
-﻿@model WebApplicationMVC.Models.PatientInstruction
+﻿@model WebApplicationMVC.ViewModels.PatientInstructionCreateViewModel
 @{
     ViewData["Title"] = "Create Patient Instruction";
 }
@@ -21,6 +21,7 @@
                 <div class="card-body p-4">
                     <form id="instructionForm" asp-action="Create" method="post">
                         @Html.AntiForgeryToken()
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
                         <input type="hidden" asp-for="VisitId" />
 
                         <div class="mb-3">
