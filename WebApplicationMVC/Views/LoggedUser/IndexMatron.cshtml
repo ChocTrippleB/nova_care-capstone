@@ -63,7 +63,7 @@
         <h3 class="card-title">View Instructions</h3>
         <p class="card-description">View the instructions that were given by the Doctor to each patient in the system, to be able to excersise them.</p>
         <a asp-action="Index" asp-controller="NurseInstruction" class="card-button">
-            <span>Nurse Instructions</span>
+            <span>Matron Instructions</span>
         </a>
         @*  <a asp-action="IndexInstructions" asp-controller="DoctorsInstructions" class="card-button">View Instructions</a> *@
     </div>
@@ -114,6 +114,16 @@
     </div>
 
 </div>
-
-
+<br/>
+<br/>
+<div class="header">
+    <div>
+        <form method="post" asp-controller="Account" asp-action="Logout">
+            <button type="submit" class="card-button" style="width: auto;">
+                Logout
+            </button>
+        </form>
+        @* <a asp-controller="Account" asp-action="Logout" class="card-button" style="width: auto;">LogOut</a> *@
+    </div>
+</div>
 
