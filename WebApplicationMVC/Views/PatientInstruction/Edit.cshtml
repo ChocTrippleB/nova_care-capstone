@@ -10,9 +10,12 @@
     <div class="row">
         <div class="col-md-8 mx-auto">
             <div class="card shadow-lg border-0 rounded-3">
-                <div class="card-header bg-primary text-white text-center rounded-top">
+
+                <!-- Header -->
+                <div class="card-header text-white text-center rounded-top-4"
+                     style="background-color: #8B1538; padding: 1.25rem;">
                     <h4 class="mb-0">
-                        <i class="bi bi-journal-check me-2"></i> Edit Patient Instruction
+                        <i class="fas fa-notes-medical me-2"></i> Edit Patient Instruction
                     </h4>
                 </div>
 
@@ -44,7 +47,7 @@
                             </select>
                         </div>
 
-                        <!-- Other Details (hidden until "Other" selected) -->
+                        <!-- Other Details -->
                         <div class="collapse mb-3" id="otherDetails">
                             <label asp-for="OtherDetails" class="form-label"></label>
                             <textarea asp-for="OtherDetails" class="form-control"></textarea>
@@ -57,7 +60,6 @@
                             <select asp-for="Status" class="form-select" id="statusSelect">
                                 <option>Active</option>
                                 <option>Draft</option>
-                                <option>Completed</option>
                                 <option>Cancelled</option>
                                 <option>Expired</option>
                             </select>
@@ -79,8 +81,9 @@
 
                         <!-- Buttons -->
                         <div class="d-flex justify-content-end mt-4 gap-3">
-                            <button type="submit" class="btn btn-success shadow-sm px-4 py-2">
-                                <i class="fas fa-check me-2"></i> Save Instruction
+                            <button type="submit" class="btn btn-success text-white shadow-sm px-4 py-2"
+                                    >
+                                <i class="fas fa-check me-2"></i> Save Changes
                             </button>
                             <a asp-action="Index"
                                asp-controller="PatientInstruction"
@@ -105,21 +108,17 @@
             const statusSelect = document.getElementById("statusSelect");
             const cancelReasonGroup = document.getElementById("cancelReasonGroup");
 
-            // Toggle "Other Details" visibility
             function toggleOtherDetails() {
                 categorySelect.value === "Other" ? otherDetails.show() : otherDetails.hide();
             }
 
-            // Toggle "Cancellation Reason" visibility
             function toggleCancelReason() {
                 cancelReasonGroup.style.display = statusSelect.value === "Cancelled" ? "block" : "none";
             }
 
-            // Event listeners
             categorySelect.addEventListener("change", toggleOtherDetails);
             statusSelect.addEventListener("change", toggleCancelReason);
 
-            // Run once on page load
             toggleOtherDetails();
             toggleCancelReason();
         });

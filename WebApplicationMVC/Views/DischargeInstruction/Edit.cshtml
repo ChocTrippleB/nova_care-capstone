@@ -10,11 +10,16 @@
     <div class="row justify-content-center">
         <div class="col-lg-8 col-md-10">
             <div class="card shadow-lg border-0 rounded-4">
-                <div class="card-body p-5">
-                    <h3 class="text-center mb-4 fw-semibold">
-                        <i class="fa-solid fa-notes-medical me-2"></i> Edit Discharge Instruction
-                    </h3>
 
+                <!-- Header -->
+                <div class="card-header text-white text-center rounded-top"
+                     style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pen-fill me-2"></i> Edit Discharge Instruction
+                    </h4>
+                </div>
+
+                <div class="card-body p-5">
                     <form id="appointForm" asp-controller="DischargeInstruction" asp-action="Edit" method="post">
                         @Html.AntiForgeryToken()
                         <input type="hidden" asp-for="PatientId" />
@@ -24,7 +29,8 @@
                             <label asp-for="DiagnosisSummary" class="form-label fw-semibold">
                                 <i class="fa-solid fa-stethoscope me-2 text-secondary"></i> Diagnosis Summary
                             </label>
-                            <textarea asp-for="DiagnosisSummary" class="form-control shadow-sm" rows="3" placeholder="Enter diagnosis summary..."></textarea>
+                            <textarea asp-for="DiagnosisSummary" class="form-control shadow-sm" rows="3"
+                                      placeholder="Enter diagnosis summary..."></textarea>
                             <span asp-validation-for="DiagnosisSummary" class="text-danger small"></span>
                         </div>
 
@@ -33,13 +39,14 @@
                             <label asp-for="Instructions" class="form-label fw-semibold">
                                 <i class="fa-solid fa-file-medical me-2 text-secondary"></i> Instructions
                             </label>
-                            <textarea asp-for="Instructions" class="form-control shadow-sm" rows="3" placeholder="Enter discharge instructions..." required></textarea>
+                            <textarea asp-for="Instructions" class="form-control shadow-sm" rows="3"
+                                      placeholder="Enter discharge instructions..." required></textarea>
                             <span asp-validation-for="Instructions" class="text-danger small"></span>
                         </div>
 
                         <!-- Discharge Date -->
                         <div class="mb-3">
-                            <label asp-for="DischargeDate" class="form-label fw-semibold"></label>
+                            <label asp-for="DischargeDate" class="form-label fw-semibold">Discharge Date</label>
                             <input asp-for="DischargeDate" type="date" class="form-control" />
                             <span asp-validation-for="DischargeDate" class="text-danger"></span>
                         </div>
@@ -52,12 +59,12 @@
                         </div>
 
                         <!-- Buttons -->
-                        <div class="d-flex justify-content-end pt-3">
+                        <div class="d-flex justify-content-end pt-3 gap-2">
                             <a asp-action="Details" asp-controller="DischargeInstruction" asp-route-id="@Model.PatientId"
-                               class="btn btn-outline-secondary me-2">
+                               class="btn btn-outline-secondary d-flex align-items-center">
                                 <i class="fa-solid fa-xmark me-1"></i> Cancel
                             </a>
-                            <button type="button" class="btn btn-success shadow-sm" id="saveAppBtn">
+                            <button type="button" class="btn btn-success shadow-sm d-flex align-items-center" id="saveAppBtn">
                                 <i class="fa-solid fa-floppy-disk me-1"></i> Save
                             </button>
                         </div>
@@ -81,11 +88,11 @@
             <div class="modal-body text-center py-4">
                 <p class="mb-0">Are you sure you want to update this discharge instruction?</p>
             </div>
-            <div class="modal-footer justify-content-center">
-                <button type="button" class="btn btn-outline-secondary px-4 " data-bs-dismiss="modal">
+            <div class="modal-footer justify-content-center gap-2">
+                <button type="button" class="btn btn-outline-secondary px-4 d-flex align-items-center" data-bs-dismiss="modal">
                     <i class="fa-solid fa-arrow-left me-1"></i> Back
                 </button>
-                <button type="button" class="btn btn-success px-4 " id="confirmSaveBtn">
+                <button type="button" class="btn btn-success px-4 d-flex align-items-center" id="confirmSaveBtn">
                     <i class="fa-solid fa-check me-1"></i> Save
                 </button>
             </div>

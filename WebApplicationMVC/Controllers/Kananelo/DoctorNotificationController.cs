@@ -124,12 +124,19 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
 				app.AskForAssistance.Add(notifications);
 				await app.SaveChangesAsync();
+
+				
+
 				if (roles.Contains("Nurse"))
 				{
+					//success message
+					TempData["SuccessMessage"] = "Request sent successfully!.";
 					return RedirectToAction("IndexNurse", "LoggedUser");
 				}
 				else if (roles.Contains("Matron"))
 				{
+					//success message
+					TempData["SuccessMessage"] = "Request sent successfully!.";
 					return RedirectToAction("IndexMatron", "LoggedUser");
 				}
 				else

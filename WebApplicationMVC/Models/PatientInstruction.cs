@@ -18,14 +18,15 @@ public partial class PatientInstruction
     [StringLength(300,ErrorMessage ="Instructions cannot exceed 300 characters.")]
 	public string InstructionText { get; set; } = null!;
 
-    public string? Category { get; set; }//General,	//Medication,
+	//Care Category
+	public string? Category { get; set; }//General,	//Medication,
 										 //   Diet,
 										 //   Exercise,
 										 //   PostSurgery,
 										 //   FollowUp
 										 //other
 	public string? OtherDetails { get; set; }
-	public string Status { get; set; } 
+	public string Status { get; set; } //Active, Completed, Cancelled,Draft
 	public string? CancellationReason { get; set; }
 	public DateTime? ValidUntil { get; set; }
 	public bool IsDeleted { get; set; } = true;

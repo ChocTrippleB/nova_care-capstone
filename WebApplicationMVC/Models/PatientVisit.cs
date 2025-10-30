@@ -17,8 +17,9 @@ public partial class PatientVisit
 
     public DateTime VisitDate { get; set; }
 
+    [Required]
     [StringLength(50,ErrorMessage ="Visit Type cannot exceed 50.")]
-    public string? VisitType { get; set; }
+    public string VisitType { get; set; }
 
     
 

@@ -41,10 +41,10 @@
                 <div class="col-lg-6 col-md-8 col-sm-10">
                     <div class="card shadow-sm mb-4">
                         <div class="card-body">
-                            <div class="d-flex align-items-center mb-3">
+                            <div class="d-flex align-items-center p-3 border-bottom rounded-top" style="background-color: #f8f9fa;">
                                 <i class="fas fa-user-circle fa-3x text-primary me-3"></i>
                                 <div>
-                                    <h4 class="mb-0">@Model.Patient.FirstName @Model.Patient.LastName</h4>
+                                    <h4 class="mb-1 fw-semibold">@Model.Patient.FirstName @Model.Patient.LastName</h4>
                                     <small class="text-muted">Patient Profile</small>
                                 </div>
                             </div>
@@ -81,9 +81,10 @@
         
             <div class="card shadow-sm mb-4">
                 <div class="card-body">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top">
-                    <h4 class="mb-0"><i class="bi bi-list me-2"></i>Visit List</h4>
-                    <a asp-action="Create" asp-controller="Visit" asp-route-id="@Model.Patient.Id" class="btn btn-light btn-sm">
+                <div class="d-flex justify-content-between align-items-center rounded-top"
+                     style="background-color: #8B1538; padding: 1rem 1.5rem;">
+                    <h4 class="mb-0 text-white"><i class="bi bi-table me-2 text-white"></i>Visit List</h4>
+                    <a asp-action="Create" asp-controller="Visit" asp-route-id="@Model.Patient.Id" class="btn btn-success btn-sm">
                         <i class="bi bi-plus-circle me-1"></i> Add Visit
                         </a>
                     </div>
@@ -92,6 +93,7 @@
                         <table class="table table-striped align-middle">
                             <thead class="table-light">
                                 <tr>
+                                    <th>#</th>
                                     <th>Visit Type</th>
                                     <th>Date</th>
                                     <th>Notes</th>
@@ -105,6 +107,7 @@
                                     foreach (var visit in Model.Visits)
                                     {
                                         <tr>
+                                            <td>@visit.Id</td>
                                             <td>@visit.VisitType</td>
                                             <td>@visit.VisitDate.ToShortDateString()</td>
                                             <td>@visit.Notes</td>

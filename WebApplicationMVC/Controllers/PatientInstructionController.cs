@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using iTextSharp.text;
+using iTextSharp.text.pdf;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
@@ -13,11 +15,13 @@ namespace WebApplicationMVC.Controllers
 	{
 		private readonly AppDbContext _context;
 		private readonly UserManager<ApplicationUser> _userManager;
+		public readonly IWebHostEnvironment _env;
 
-		public PatientInstructionController(AppDbContext context, UserManager<ApplicationUser> userManager)
+		public PatientInstructionController(AppDbContext context, UserManager<ApplicationUser> userManager,IWebHostEnvironment env)
 		{
 			_context = context;
 			_userManager = userManager;
+			_env = env;
 		}
 		
 		// This method is to view the instructions of a specific visit
@@ -212,9 +216,123 @@ namespace WebApplicationMVC.Controllers
 			}
 			return RedirectToAction("Index", "PatientInstruction", new { id = instruction.VisitId });
 		}
-		
-		
 
-		
+
+		//This method enables PDF export of instructions
+		public IActionResult DownloadPdf(int id)
+		{
+			var patient = _context.Patients
+				.Include(p => p.Ward)
+				.FirstOrDefault(p => p.Id == id);
+
+			var instructions = _context.PatientInstruction
+				.Include(i => i.Visit)
+				.ThenInclude(v => v.Doctor)
+				.Where(i => i.Visit.PatientId == id && i.Status == "Active")
+				.ToList();
+
+			using (var ms = new MemoryStream())
+			{
+				var doc = new Document(PageSize.A4, 50, 50, 80, 50);
+				PdfWriter.GetInstance(doc, ms).CloseStream = false;
+				doc.Open();
+
+				// ====== HEADER ======
+				var headerTable = new PdfPTable(2);
+				headerTable.WidthPercentage = 100;
+				float[] widths = { 70f, 30f };
+				headerTable.SetWidths(widths);
+
+				string logoPath = Path.Combine(_env.WebRootPath, "assets", "img", "Logos", "transparentlogo.png");
+				if (System.IO.File.Exists(logoPath))
+				{
+					var logo = iTextSharp.text.Image.GetInstance(logoPath);
+					logo.ScaleToFit(120f, 80f);
+					logo.Alignment = Element.ALIGN_CENTER;
+
+					var logoCell = new PdfPCell(logo) { Border = Rectangle.NO_BORDER, HorizontalAlignment = Element.ALIGN_CENTER };
+					headerTable.AddCell(logoCell);
+				}
+				else
+				{
+					headerTable.AddCell(new PdfPCell(new Phrase("Hospital Logo")) { Border = Rectangle.NO_BORDER });
+				}
+
+				var dateCell = new PdfPCell(new Phrase(DateTime.Now.ToString("dd MMM yyyy HH:mm"),
+					FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.NORMAL, new BaseColor(0, 0, 0))))
+				{ Border = Rectangle.NO_BORDER, HorizontalAlignment = Element.ALIGN_RIGHT, VerticalAlignment = Element.ALIGN_TOP };
+
+				headerTable.AddCell(dateCell);
+				doc.Add(headerTable);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== TITLE ======
+				var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18, new BaseColor(0, 0, 0));
+				var title = new Paragraph("Patient Instruction Report", titleFont) { Alignment = Element.ALIGN_CENTER };
+				doc.Add(title);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== PATIENT INFO ======
+				var infoTable = new PdfPTable(1) { WidthPercentage = 70, HorizontalAlignment = Element.ALIGN_CENTER };
+				var infoText = $"Name: {patient.FirstName} {patient.LastName}\n" +
+							   $"Date of Birth: {patient.DateOfBirth:dd MMM yyyy}\n" +
+							   $"Gender: {patient.Gender}\n" +
+							   $"Contact: {patient.ContactNumber}\n" +
+							   $"Ward: {patient.Ward?.Name ?? "N/A"}";
+				var infoCell = new PdfPCell(new Phrase(infoText, FontFactory.GetFont(FontFactory.HELVETICA, 11, new BaseColor(0, 0, 0))))
+				{ Border = Rectangle.NO_BORDER, PaddingBottom = 10, HorizontalAlignment = Element.ALIGN_CENTER };
+				infoTable.AddCell(infoCell);
+				doc.Add(infoTable);
+				doc.Add(new Paragraph("\n"));
+
+				// ====== INSTRUCTIONS TABLE ======
+				var sectionTitle = new Paragraph("Active Instructions", FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 13, new BaseColor(0, 0, 0)))
+				{ Alignment = Element.ALIGN_CENTER };
+				doc.Add(sectionTitle);
+				doc.Add(new Paragraph(" "));
+
+				// Table with Category and OtherDetails
+				var table = new PdfPTable(6) { WidthPercentage = 100 };
+				table.SetWidths(new float[] { 15, 20, 25, 15, 15, 10 }); // Adjust widths
+
+				BaseColor headerColor = new BaseColor(230, 230, 250);
+				Font headerFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 11, new BaseColor(0, 0, 0));
+				string[] headers = { "Visit Date", "Doctor", "Instruction", "Category", "Other Details", "Created At" };
+
+				foreach (var header in headers)
+				{
+					var cell = new PdfPCell(new Phrase(header, headerFont))
+					{ BackgroundColor = headerColor, HorizontalAlignment = Element.ALIGN_CENTER, Padding = 5 };
+					table.AddCell(cell);
+				}
+
+				Font cellFont = FontFactory.GetFont(FontFactory.HELVETICA, 10, new BaseColor(0, 0, 0));
+				foreach (var i in instructions)
+				{
+					table.AddCell(new PdfPCell(new Phrase(i.Visit.VisitDate.ToShortDateString(), cellFont)));
+					table.AddCell(new PdfPCell(new Phrase(i.Visit.Doctor.FullName, cellFont)));
+					table.AddCell(new PdfPCell(new Phrase(i.InstructionText, cellFont)));
+					table.AddCell(new PdfPCell(new Phrase(i.Category ?? "-", cellFont)));
+					table.AddCell(new PdfPCell(new Phrase(i.Category == "Other" ? i.OtherDetails ?? "-" : "-", cellFont)));
+					table.AddCell(new PdfPCell(new Phrase(i.CreatedAt.ToString("dd MMM yyyy HH:mm"), cellFont)));
+				}
+
+				doc.Add(table);
+				doc.Add(new Paragraph("\n\n"));
+
+				// ====== FOOTER ======
+				var footer = new Paragraph("Generated by Ward Management System", FontFactory.GetFont(FontFactory.HELVETICA_OBLIQUE, 9, new BaseColor(100, 100, 100)))
+				{ Alignment = Element.ALIGN_CENTER };
+				doc.Add(footer);
+
+				doc.Close();
+
+				ms.Position = 0;
+				return File(ms.ToArray(), "application/pdf", $"Instructions_{patient.FirstName}_{patient.LastName}.pdf");
+			}
+		}
+
+
+
 	}
 }

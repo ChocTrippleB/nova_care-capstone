@@ -21,7 +21,9 @@ namespace WebApplicationMVC.Controllers
 		//This method displays a list of all Patients
 		public async Task<IActionResult> Index()
 		{
-			var patients= await _context.Patients.ToListAsync();
+			var patients= await _context.Patients.
+				Where(p=>p.IsActive).
+				ToListAsync();
 			return View(patients);
 
 		}
@@ -54,7 +56,7 @@ namespace WebApplicationMVC.Controllers
 			var visits = await _context.PatientVisit.
 				Where(v => v.PatientId == id && v.IsDeleted)
 				.Include(v => v.VisitProcedures)
-				//.Include(v => v.Patient)
+				.Include(v => v.Patient)
 				.OrderByDescending(v => v.VisitDate).
 				ToListAsync();
 
@@ -72,53 +74,56 @@ namespace WebApplicationMVC.Controllers
 			var patient = await _context.Patients.FindAsync(id);
 			if (patient == null) return NotFound();
 
-			var model = new PatientVisit
+			var viewModel = new PatientVisitViewModel
 			{
 				PatientId = patient.Id,
-				VisitDate = DateTime.Now,
-				
+				VisitDate = DateTime.Now
 			};
 
-			return View(model);
+			ViewBag.Patient = patient; // optional for display
+			return View(viewModel);
 		}
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Create(PatientVisit visit)
+		public async Task<IActionResult> Create(PatientVisitViewModel vm)
 		{
-			// Get logged-in doctor
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
 			{
 				ModelState.AddModelError("", "You must be logged in as a doctor.");
-				return View(visit);
+				return View(vm);
 			}
 
-			// Assign DoctorId automatically
-			visit.DoctorId = user.Id;
+			if (!ModelState.IsValid)
+			{
+				return View(vm);
+			}
 
-			// Remove the Doctor navigation property from validation
-			ModelState.Remove("Doctor");
-			ModelState.Remove("Patient");
-
-			// Optional: set VisitDate if not coming from form
-			visit.VisitDate = DateTime.Now;
+			var visit = new PatientVisit
+			{
+				PatientId = vm.PatientId,
+				VisitDate = vm.VisitDate,
+				VisitType = vm.VisitType,
+				Notes = vm.Notes,
+				IsFollowUp = vm.IsFollowUp,
+				DoctorId = user.Id
+			};
 
 			try
 			{
-				visit.Id = 0;
 				_context.PatientVisit.Add(visit);
 				await _context.SaveChangesAsync();
 
 				TempData["SuccessMessage"] = "Visit successfully added!";
-				return RedirectToAction("Details", "Visit", new { id = visit.PatientId });
+				return RedirectToAction("Details", "Visit", new { id = vm.PatientId });
 			}
-			catch (DbUpdateConcurrencyException) 
+			catch (DbUpdateConcurrencyException)
 			{
 				ModelState.AddModelError("", "Unable to save changes. Try again.");
 			}
 
-			return View(visit);
+			return View(vm);
 		}
 
 

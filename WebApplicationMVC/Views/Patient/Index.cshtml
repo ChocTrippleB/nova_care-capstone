@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<WebApplicationMVC.Models.Patient>
+
 @{
     ViewData["Title"] = "Patient Management";
 }
@@ -17,34 +18,33 @@
     </div>
 </div>
 
+<!-- Search bar -->
+<form method="get" asp-action="Index" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Search patients by name or ward..." />
+        <button class="btn btn-search" type="submit"><i class="bi bi-search"></i> Search</button>
+    </div>
+</form>
+
 @if (Model != null && Model.Any())
 {
     <!-- Quick stats -->
     <div class="row g-4 mb-4">
-        <div class="col-md-4">
-            <div class="stat-card total">
-                <i class="bi bi-people"></i>
-                <div>
-                    <h3>@Model.Count()</h3>
-                    <span>Total Patients</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
+        <div class="col-md-6">
             <div class="stat-card active">
                 <i class="bi bi-person-check-fill"></i>
                 <div>
-                    <h3>@Model.Count(p => p.IsActive)</h3>
-                    <span>Active</span>
+                    <h3>@ViewBag.ActivePatientsCount</h3>
+                    <span>Active Patients</span>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="stat-card discharged">
-                <i class="bi bi-box-arrow-right"></i>
+        <div class="col-md-6">
+            <div class="stat-card discharge-ready">
+                <i class="bi bi-archive-fill"></i>
                 <div>
-                    <h3>@Model.Count(p => !p.IsActive)</h3>
-                    <span>Discharged</span>
+                    <h3>@ViewBag.ReadyForDischargeCount</h3>
+                    <span>Ready for Discharge</span>
                 </div>
             </div>
         </div>
@@ -91,9 +91,7 @@
                             <td>
                                 @if (p.Doctor != null)
                                 {
-                                    <span class="badge bg-info text-dark">
-                                         @p.Doctor.FirstName @p.Doctor.LastName
-                                    </span>
+                                    <span class="badge bg-info text-dark">@p.Doctor.FirstName @p.Doctor.LastName</span>
                                 }
                                 else
                                 {
@@ -102,7 +100,11 @@
                             </td>
                             <td>@p.AdmissionDate.ToString("MMM dd, yyyy")</td>
                             <td>
-                                @if (p.IsActive)
+                                @if (p.Status == "ReadyForDischarge")
+                                {
+                                    <span class="badge status-ready">Ready for Discharge</span>
+                                }
+                                else if (p.IsActive)
                                 {
                                     <span class="badge status-active">Active</span>
                                 }
@@ -112,14 +114,9 @@
                                 }
                             </td>
                             <td class="text-center">
-                                <a href="@Url.Action("Details", new { id = p.Id })" class="btn-action view"><i class="bi bi-folder2"></i></a>
-                                <a href="@Url.Action("Edit", new { id = p.Id })" class="btn-action edit"><i class="bi bi-pencil"></i></a>
-                                <form asp-action="SoftDelete" method="post" class="d-inline">
-                                    <input type="hidden" name="id" value="@p.Id" />
-                                    <button type="submit" class="btn-action discharge" title="Discharge" onclick="return confirm('Discharge this patient?');">
-                                        <i class="bi bi-box-arrow-right"></i>
-                                    </button>
-                                </form>
+                                <a href="@Url.Action("Details", new { id = p.Id })" class="btn-action view" title="View Folder"><i class="bi bi-folder2"></i></a>
+                                <a href="@Url.Action("Edit", new { id = p.Id })" class="btn-action edit" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a href="@Url.Action("ReviewDischarge", new { id = p.Id })" class="btn-action discharge" title="Review Discharge"><i class="bi bi-box-arrow-right"></i></a>
                             </td>
                         </tr>
                     }
@@ -161,6 +158,17 @@ else
                 opacity: 0.9;
             }
 
+        /* Search bar */
+        .input-group .form-control {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .btn-search {
+            background-color: #8B1538;
+            color: white;
+            border-radius: 0 8px 8px 0;
+        }
+
         /* Stat cards */
         .stat-card {
             border-radius: 12px;
@@ -180,16 +188,12 @@ else
                 font-weight: 700;
             }
 
-            .stat-card.total {
-                background: linear-gradient(135deg, #8B1538, #B76E79);
-            }
-
             .stat-card.active {
                 background: linear-gradient(135deg, #16a34a, #4ade80);
             }
 
-            .stat-card.discharged {
-                background: linear-gradient(135deg, #6c757d, #adb5bd);
+            .stat-card.discharge-ready {
+                background: linear-gradient(135deg, #8B1538, #B76E79);
             }
 
         /* Card wrapper */
@@ -207,17 +211,6 @@ else
             border-top-right-radius: 12px;
         }
 
-        /* Table */
-        .table thead {
-            background: #f8f9fa;
-        }
-
-            .table thead th {
-                color: #2c3e50;
-                text-transform: uppercase;
-                font-size: 0.85rem;
-            }
-
         /* Status badges */
         .badge.ward {
             background: #4A90A4;
@@ -226,6 +219,11 @@ else
 
         .status-active {
             background: #198754;
+        }
+
+        .status-ready {
+            background: #ffc107;
+            color: #000;
         }
 
         .status-discharged {

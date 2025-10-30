@@ -2,6 +2,23 @@
 @{
     ViewData["Title"] = "View Patient Vitals";
 }
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["DeleteMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["DeleteMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 <h1>View Patient's Vitals </h1>
 <br />
 <br />
@@ -90,6 +107,12 @@
                             <a asp-action="EditPatientVitals" asp-controller="PatientVitals" asp-route-id="@data.VitalsID" class="btn btn-outline-success">Edit</a> &nbsp; &nbsp; 
                             <a asp-action="Index" asp-controller="PatientVitals" asp-route-patientId="@data.PatientID" class="btn btn-outline-success">
                                 View Chart
+                            </a>
+                            <a asp-action="DownloadVitalsPdf"
+                               asp-controller="PatientVitals"
+                               asp-route-id="@data.PatientID"
+                               class="btn btn-outline-danger">
+                                <i class="bi bi-file-earmark-pdf"></i> Download PDF
                             </a>
                         </td>
                     </tr>

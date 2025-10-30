@@ -1,10 +1,13 @@
-﻿using WebApplicationMVC.Data;
-using WebApplicationMVC.Models;
-using WebApplicationMVC.Models.Kananelo;
+﻿using iTextSharp.text;
+using iTextSharp.text.pdf;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using SkiaSharp;
+using WebApplicationMVC.Data;
+using WebApplicationMVC.Models;
+using WebApplicationMVC.Models.Kananelo;
 
 
 namespace WebApplicationMVC.Controllers.Kananelo
@@ -14,13 +17,17 @@ namespace WebApplicationMVC.Controllers.Kananelo
         private readonly AppDbContext app;
 		private readonly RoleManager<ApplicationRole>roleManager;
         private readonly UserManager<ApplicationUser> userManager;
+		public readonly IWebHostEnvironment _env;
 
-		public PatientVitalsController(AppDbContext app, UserManager<ApplicationUser> userManager,RoleManager<ApplicationRole> role)
+		public PatientVitalsController(AppDbContext app, RoleManager<ApplicationRole> roleManager, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
 		{
 			this.app = app;
-			this.roleManager = role;
+			this.roleManager = roleManager;
 			this.userManager = userManager;
+			_env = env;
 		}
+
+
 
 
 		//Return all the patients together with their vitals(change second employee to be patient Names)
@@ -105,7 +112,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 app.Add(vitals);
                 await app.SaveChangesAsync();
-                return RedirectToAction(nameof(IndexVitals));
+				//success message
+				TempData["SuccessMessage"] = "Vitals added successfully!.";
+				return RedirectToAction(nameof(IndexVitals));
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -160,7 +169,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 app.Update(vitals);
                 await app.SaveChangesAsync();
-                return RedirectToAction(nameof(IndexVitals));
+				//success message
+				TempData["SuccessMessage"] = "Vitals Edited successfully!.";
+				return RedirectToAction(nameof(IndexVitals));
             }
             catch(DbUpdateConcurrencyException)
             {
@@ -204,6 +215,157 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			});
 
 			return Json(data);
+		}
+
+		public IActionResult DownloadVitalsPdf(int id)
+		{
+			var patient = app.Patients
+				.Include(p => p.Ward)
+				.FirstOrDefault(p => p.Id == id);
+
+			if (patient == null)
+				return NotFound();
+
+			var vitals = app.PatientVitals
+				.Where(v => v.PatientID == id)
+				.Select(v => new
+				{
+					v.Temperature,
+					v.HeartRate,
+					v.RaspiratoryRate,
+					v.SystolicBp,
+					v.DiastolicBp,
+					v.OxygenSaturation,
+					v.PainLevel,
+					v.BloodGlueCose
+				})
+				.FirstOrDefault();
+
+			if (vitals == null)
+				return NotFound("No vitals found for this patient.");
+
+			using (var ms = new MemoryStream())
+			{
+				var doc = new Document(PageSize.A4, 50, 50, 80, 50);
+				PdfWriter.GetInstance(doc, ms).CloseStream = false;
+				doc.Open();
+
+				// ===== HEADER =====
+				var headerTable = new PdfPTable(2);
+				headerTable.WidthPercentage = 100;
+				headerTable.SetWidths(new float[] { 70f, 30f });
+
+				// Logo
+				//string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "assets","img","Logos", "transparentlogo.jpg");
+				string logoPath = Path.Combine(_env.WebRootPath, "assets", "img", "Logos", "transparentlogo.png");
+				if (System.IO.File.Exists(logoPath))
+				{
+					var logo = iTextSharp.text.Image.GetInstance(logoPath);
+					logo.ScaleToFit(100f, 70f);
+					logo.Alignment = Element.ALIGN_CENTER;
+
+					PdfPCell logoCell = new PdfPCell(logo);
+					logoCell.Border = Rectangle.NO_BORDER;
+					logoCell.HorizontalAlignment = Element.ALIGN_CENTER;
+					headerTable.AddCell(logoCell);
+				}
+				else
+				{
+					headerTable.AddCell(new PdfPCell(new Phrase("Hospital Logo")) { Border = Rectangle.NO_BORDER });
+				}
+
+				// Date (right side)
+				var dateCell = new PdfPCell(new Phrase(DateTime.Now.ToString("dd MMM yyyy HH:mm"),
+					FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.NORMAL, new BaseColor(100, 100, 100))));
+				dateCell.Border = Rectangle.NO_BORDER;
+				dateCell.HorizontalAlignment = Element.ALIGN_RIGHT;
+				dateCell.VerticalAlignment = Element.ALIGN_TOP;
+				headerTable.AddCell(dateCell);
+
+				doc.Add(headerTable);
+				doc.Add(new Paragraph("\n"));
+
+				// ===== TITLE =====
+				var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18, new BaseColor(0, 0, 0));
+				var title = new Paragraph("Patient Vitals Report", titleFont);
+				title.Alignment = Element.ALIGN_CENTER;
+				doc.Add(title);
+				doc.Add(new Paragraph("\n"));
+
+				// ===== PATIENT INFO =====
+				var infoTable = new PdfPTable(1);
+				infoTable.WidthPercentage = 70;
+				infoTable.HorizontalAlignment = Element.ALIGN_CENTER;
+
+				var infoText = $"Name: {patient.FirstName} {patient.LastName}\n" +
+							   $"Gender: {patient.Gender}\n" +
+							   $"Contact: {patient.ContactNumber}\n" +
+							   $"Ward: {patient.Ward?.Name ?? "N/A"}";
+
+				var infoCell = new PdfPCell(new Phrase(infoText,
+					FontFactory.GetFont(FontFactory.HELVETICA, 11, new BaseColor(0, 0, 0))));
+				infoCell.Border = Rectangle.NO_BORDER;
+				infoCell.PaddingBottom = 10;
+				infoCell.HorizontalAlignment = Element.ALIGN_CENTER;
+				infoTable.AddCell(infoCell);
+				doc.Add(infoTable);
+				doc.Add(new Paragraph("\n"));
+
+				// ===== VITALS TABLE =====
+				var sectionTitle = new Paragraph("Current Patient Vitals",
+					FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 13, new BaseColor(0, 0, 0)));
+				sectionTitle.Alignment = Element.ALIGN_CENTER;
+				doc.Add(sectionTitle);
+				doc.Add(new Paragraph(" "));
+
+				var table = new PdfPTable(2);
+				table.WidthPercentage = 60;
+				table.SetWidths(new float[] { 50, 50 });
+				table.HorizontalAlignment = Element.ALIGN_CENTER;
+
+				// Header color and font
+				BaseColor headerColor = new BaseColor(230, 230, 250);
+				Font headerFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 11, new BaseColor(0, 0, 0));
+				Font cellFont = FontFactory.GetFont(FontFactory.HELVETICA, 10, new BaseColor(0, 0, 0));
+
+				void AddRow(string label, string value)
+				{
+					var cell1 = new PdfPCell(new Phrase(label, headerFont))
+					{
+						BackgroundColor = headerColor,
+						Padding = 5
+					};
+					var cell2 = new PdfPCell(new Phrase(value, cellFont))
+					{
+						Padding = 5
+					};
+					table.AddCell(cell1);
+					table.AddCell(cell2);
+				}
+
+				AddRow("Temperature (°C)", vitals.Temperature.ToString());
+				AddRow("Heart Rate (bpm)", vitals.HeartRate.ToString());
+				AddRow("Respiratory Rate (breaths/min)", vitals.RaspiratoryRate.ToString());
+				AddRow("Blood Pressure (Systolic/Diastolic)", $"{vitals.SystolicBp}/{vitals.DiastolicBp}");
+				AddRow("Oxygen Saturation (%)", vitals.OxygenSaturation.ToString());
+				AddRow("Pain Level (0–10)", vitals.PainLevel.ToString());
+				AddRow("Blood Glucose (mg/dL)", vitals.BloodGlueCose.ToString());
+
+				doc.Add(table);
+				doc.Add(new Paragraph("\n\n"));
+
+				// ===== FOOTER =====
+				var footer = new Paragraph("Generated by Ward Management System",
+					FontFactory.GetFont(FontFactory.HELVETICA_OBLIQUE, 9, new BaseColor(100, 100, 100)));
+				footer.Alignment = Element.ALIGN_CENTER;
+				doc.Add(footer);
+
+				doc.Close();
+				ms.Position = 0;
+
+				return File(ms.ToArray(), "application/pdf",
+					$"Vitals_{patient.FirstName}_{patient.LastName}.pdf");
+			}
 		}
 	}
 }

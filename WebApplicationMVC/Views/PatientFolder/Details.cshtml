@@ -13,7 +13,7 @@
 	<div class="container mt-5">
 		<div class="row mb-3">
 			<div class="col">
-				<a asp-action="Index" class="btn btn-outline-primary">
+				<a asp-action="Index" class="btn btn-outline-secondary">
 					<i class="fas fa-arrow-left"></i> Back 
 				</a>
 			</div>
@@ -22,30 +22,51 @@
 
 		<div class="row">
 			<!--Patient info Card-->
-			<div class="col-md-4">
-				<div class="card shadow-sm mb-4">
-					<div class="card-body">
-						<div class="d-flex align-items-center mb-3">
+			
+
+
+		  <div class="col-lg-6 col-md-8 col-sm-10">
+			<div class="card shadow-sm mb-4">
+				<div class="card-body">
+						<div class="d-flex align-items-center p-3 border-bottom rounded-top" style="background-color: #f8f9fa;">
 							<i class="fas fa-user-circle fa-3x text-primary me-3"></i>
-							<h2 class="mb-0">@Model.FirstName @Model.LastName</h2>
+							<div>
+								<h4 class="mb-1 fw-semibold">@Model.FirstName @Model.LastName</h4>
+								<small class="text-muted">Patient Profile</small>
+							</div>
 						</div>
+
+
+
+					<div class="row">
+						<div class="col-12 mb-2">
+							<strong>Date of Birth:</strong> @Model.DateOfBirth.ToShortDateString()
+						</div>
+						<div class="col-12 mb-2">
+							<strong>Gender:</strong> @Model.Gender
+						</div>
+						<div class="col-12 mb-2">
+							<strong>Contact:</strong> @Model.ContactNumber
+						</div>
+						<div class="col-12 mb-2">
+							<strong>Email:</strong> @Model.Email
+						</div>
+						 <div class="col-12 mb-2">
+								<strong>Admitted Ward:</strong> @(string.IsNullOrWhiteSpace(Model.Ward?.Name) ? "Not Assigned" : Model.Ward.Name)
+						 </div>
+						 <div class="col-12 mb-2">
+								<strong>Admission Date:</strong>@Model.AdmissionDate
+						 </div>
+						 <div class="col-12 mb-2">
+								<strong>Discharge Date:</strong>@Model.DischargeDate
+						 </div>
 					</div>
-					<p><strong>Date of Birth:</strong>@Model.DateOfBirth</p>
-					<p><strong>Gender:</strong>@Model.Gender</p>
-					<p><strong>Contact Number:</strong>@Model.ContactNumber</p>
-					<p><strong>Email:</strong>@Model.Email</p>
-                    <p><strong>Id No:</strong>@Model.Id</p>
-					<p>
-						<strong>Admitted Ward:</strong> @(string.IsNullOrWhiteSpace(Model.Ward?.Name) ? "Not Assigned" : Model.Ward.Name)
-					</p>
-
-					<p><strong>Admission Date:</strong>@Model.AdmissionDate</p>
-                    <p><strong>Discharge Date:</strong>@Model.DischargeDate</p>
-					
-				</div>
+					</div>
 			</div>
-
+		  </div>
 		</div>
+
+		
 
 		<div class="col-md-8">
 			

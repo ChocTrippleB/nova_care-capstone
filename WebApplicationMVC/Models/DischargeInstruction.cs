@@ -1,15 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using WebApplicationMVC.Models;
 
 namespace WebApplicationMVC.Models;
 
 public partial class DischargeInstruction
 {
-    public int Id { get; set; }
+	
+	public int Id { get; set; }
 
-	//Foreign keys
+	
 	public int PatientId { get; set; }
 
     public Guid DoctorId { get; set; }

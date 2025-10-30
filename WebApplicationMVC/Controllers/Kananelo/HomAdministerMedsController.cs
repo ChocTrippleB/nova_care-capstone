@@ -111,7 +111,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 app.AdministerMedications.Add(administer);
                 await app.SaveChangesAsync();
-                return RedirectToAction(nameof(AdministerIndex));
+				//success message
+				TempData["SuccessMessage"] = "Admited successfully!.";
+				return RedirectToAction(nameof(AdministerIndex));
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -175,7 +177,9 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 app.Update(administer);
                 await app.SaveChangesAsync();
-                return RedirectToAction(nameof(AdministerIndex));
+				//success message
+				TempData["SuccessMessage"] = "Edited successfully!.";
+				return RedirectToAction(nameof(AdministerIndex));
             }
             catch (DbUpdateConcurrencyException)
             {
