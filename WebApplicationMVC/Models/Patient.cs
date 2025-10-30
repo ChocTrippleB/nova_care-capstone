@@ -31,7 +31,7 @@ namespace WebApplicationMVC.Models
         public string? ContactNumber { get; set; }
         [DataType(DataType.EmailAddress)]
         public string? Email { get; set; }
-		public string Status { get; set; } // "Admitted", "ReadyForDischarge", "Discharged"
+		public string? Status { get; set; } // "Admitted", "ReadyForDischarge", "Discharged"
 
         [Required, DataType(DataType.Date)]
         [Display(Name = "Admission Date")]
