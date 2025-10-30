@@ -54,7 +54,13 @@ namespace WebApplicationMVC.Controllers
 			//	// Return back to same view with validation errors
 			//	return RedirectToAction("Index", new { id = model.VisitId });
 			//}
-			
+
+			if (!ModelState.IsValid)
+			{
+				return View(model);
+			}
+
+
 
 			if (model.ProceduralName == "Other" && string.IsNullOrWhiteSpace(model.CustomProcedureName))
 			{

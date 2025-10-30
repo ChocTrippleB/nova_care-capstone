@@ -1,7 +1,6 @@
 ﻿@model WebApplicationMVC.Models.PatientInstruction
 @{
     ViewData["Title"] = "Create Patient Instruction";
-    
 }
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -18,8 +17,9 @@
                         <i class="bi bi-journal-check me-2"></i> Add Patient Instruction
                     </h4>
                 </div>
+
                 <div class="card-body p-4">
-                    <form asp-action="Create" method="post">
+                    <form id="instructionForm" asp-action="Create" method="post">
                         @Html.AntiForgeryToken()
                         <input type="hidden" asp-for="VisitId" />
 
@@ -30,7 +30,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="Category" class="form-label" ></label>
+                            <label asp-for="Category" class="form-label"></label>
                             <select asp-for="Category" class="form-select" id="categorySelect">
                                 <option value="">Select</option>
                                 <option>General</option>
@@ -41,8 +41,8 @@
                                 <option>FollowUp</option>
                                 <option>Other</option>
                             </select>
-                            
                         </div>
+
                         <!-- Other Details -->
                         <div class="collapse mb-3" id="otherDetails">
                             <label asp-for="OtherDetails" class="form-label"></label>
@@ -56,9 +56,9 @@
                                    min="@DateTime.Today.ToString("yyyy-MM-dd")" />
                         </div>
 
-                        <!-- Buttons for submit and cancel -->
+                        <!-- Buttons -->
                         <div class="d-flex justify-content-end mt-4 gap-3">
-                            <button type="submit" class="btn btn-success shadow-sm px-4 py-2">
+                            <button type="button" id="saveBtn" class="btn btn-success shadow-sm px-4 py-2">
                                 <i class="fas fa-check me-2"></i> Save Instruction
                             </button>
                             <a asp-action="Index"
@@ -68,18 +68,39 @@
                                 <i class="fas fa-times me-2"></i> Cancel
                             </a>
                         </div>
-
                     </form>
-
-
                 </div>
-           </div>
-
-       </div>
-
+            </div>
+        </div>
     </div>
-
 </div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3">
+            <div class="modal-header text-white" style="background-color: #8B1538;">
+                <h5 class="modal-title fw-semibold" id="confirmModalLabel">
+                    <i class="fa-solid fa-circle-check me-2"></i> Confirm Save
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="fs-5">Are you sure you want to save this patient instruction?</p>
+                <p class="text-muted mb-0">Please confirm before proceeding.</p>
+            </div>
+            <div class="modal-footer d-flex justify-content-center">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <button type="button" id="confirmSaveBtn" class="btn btn-success px-4">
+                    <i class="bi bi-check-circle me-2"></i>Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
@@ -87,10 +108,9 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const categorySelect = document.getElementById("categorySelect");
-            const otherDetails = new bootstrap.Collapse(document.getElementById("otherDetails"), {
-                toggle: false
-            });
+            const otherDetails = new bootstrap.Collapse(document.getElementById("otherDetails"), { toggle: false });
 
+            // Show/hide Other Details
             function toggleOtherDetail() {
                 if (categorySelect.value === "Other") {
                     otherDetails.show();
@@ -98,9 +118,23 @@
                     otherDetails.hide();
                 }
             }
-
             categorySelect.addEventListener("change", toggleOtherDetail);
-            toggleOtherDetail(); // Run on page load
+            toggleOtherDetail();
+
+            // Modal logic
+            const saveBtn = document.getElementById("saveBtn");
+            const confirmSaveBtn = document.getElementById("confirmSaveBtn");
+            const confirmModal = new bootstrap.Modal(document.getElementById("confirmModal"));
+            const form = document.getElementById("instructionForm");
+
+            saveBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                confirmModal.show();
+            });
+
+            confirmSaveBtn.addEventListener("click", function () {
+                form.submit();
+            });
         });
     </script>
 }

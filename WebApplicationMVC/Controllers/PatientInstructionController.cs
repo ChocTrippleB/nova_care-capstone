@@ -75,6 +75,12 @@ namespace WebApplicationMVC.Controllers
 				ModelState.AddModelError("", "You must be logged in as a doctor.");
 				return View(instruction);
 			}
+			
+			if (!ModelState.IsValid)
+			{
+				return View(instruction);
+			}
+
 			//Assign the logged-in doctor to the instruction
 			instruction.DoctorId = user.Id;
 

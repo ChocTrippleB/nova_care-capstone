@@ -921,7 +921,6 @@ namespace WebApplicationMVC.Migrations
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("Status")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("WardId")
