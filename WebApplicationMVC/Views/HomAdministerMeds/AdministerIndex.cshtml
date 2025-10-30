@@ -23,6 +23,7 @@
 <br />
 <a asp-action="AdMinisterMeds" class="btn btn-warning">AdMinister Medication</a>
 <br />
+<br />
 <input type="text" placeholder="Search Patient..." id="searchBox" class="form-control" />
 <br />
 <br />
@@ -44,7 +45,7 @@
 
         <div class="col">
             <label>Medication</label>
-            <select name="medication" asp-items="ViewBag.medications" class="form-control select2" onchange="this.form.submit()">
+            <select name="medicationId" asp-items="ViewBag.medications" class="form-control select2" onchange="this.form.submit()">
                 <option value="">-- All Medications --</option>
             </select>
         </div>

@@ -31,7 +31,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
 
 		//Return all the patients together with their vitals(change second employee to be patient Names)
-		public async Task<IActionResult> IndexVitals(Guid? employeeid, int? patientid, int? painlevel, int? heartrate, int? temperature)
+		public async Task<IActionResult> IndexVitals(Guid? employeeid, int? patientid/*, int? painlevel, int? heartrate, int? temperature*/)
         {
             //var data = await app.vitals.Include(e => e.Employee).Include(p => p.Patient).ToListAsync();
             var data = app.PatientVitals.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
@@ -43,18 +43,18 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			{
 				data = data.Where(p=> p.PatientID == patientid);
 			}
-			if (painlevel.HasValue)
-			{
-				data = data.Where(l=> l.PainLevel== painlevel);
-			}
-			if (heartrate.HasValue)
-			{
-				data = data.Where(h=> h.HeartRate == heartrate);
-			}
-			if (temperature.HasValue)
-			{
-				data = data.Where(t=> t.Temperature == temperature);
-			}
+			//if (painlevel.HasValue)
+			//{
+			//	data = data.Where(l=> l.PainLevel== painlevel);
+			//}
+			//if (heartrate.HasValue)
+			//{
+			//	data = data.Where(h=> h.HeartRate == heartrate);
+			//}
+			//if (temperature.HasValue)
+			//{
+			//	data = data.Where(t=> t.Temperature == temperature);
+			//}
             var patients = await app.Patients.ToListAsync();
             if(patients== null) {return NotFound("The patients are not retrived");}
             var employee = await app.Users.ToListAsync();

@@ -21,7 +21,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
 			this.userManager = userManager;
 		}
 
-		public async Task<IActionResult> PatientTreatmentIndex(int? patientid, Guid? employeeid, string? treatment, DateOnly? treatmentdate)
+		public async Task<IActionResult> PatientTreatmentIndex(int? patientid, Guid? employeeid/*, string? treatment, DateOnly? treatmentdate*/)
         {
             //var data = await app.PatientTreatments.Include(e => e.Employee).Include(p => p.Patient).ToListAsync();
             var data = app.TreatPatients.Include(e => e.ApplicationUser).Include(p => p.Patient).AsQueryable();
@@ -33,14 +33,14 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 data = data.Where(e => e.EmployeeID == employeeid);
             }
-            if (treatment != null)
-            {
-                data = data.Where(t => t.TreatmentType == treatment);
-            }
-            if (treatmentdate.HasValue)
-            {
-                data = data.Where(td => td.TreatmentDate == treatmentdate);
-            }
+            //if (treatment != null)
+            //{
+            //    data = data.Where(t => t.TreatmentType == treatment);
+            //}
+            //if (treatmentdate.HasValue)
+            //{
+            //    data = data.Where(td => td.TreatmentDate == treatmentdate);
+            //}
 
             var patients = await app.Patients.ToListAsync();
             if (patients == null) { return NotFound("The patients are not retrived"); }
@@ -49,8 +49,8 @@ namespace WebApplicationMVC.Controllers.Kananelo
             ViewBag.patients = new SelectList(patients, "Id", "LastName", patientid);
             ViewBag.employees = new SelectList(employee, "Id", "LastName", employeeid);
 
-            ViewBag.treatmenttype = new SelectList(app.TreatPatients, "TreatmentId", "TreatmentType", treatment);
-            ViewBag.treatmentdate = new SelectList(app.TreatPatients, "TreatmentId", "TreatmentDate", treatmentdate);
+            //ViewBag.treatmenttype = new SelectList(app.TreatPatients, "TreatmentId", "TreatmentType", treatment);
+            //ViewBag.treatmentdate = new SelectList(app.TreatPatients, "TreatmentId", "TreatmentDate", treatmentdate);
 
             var user = await userManager.GetUserAsync(User);
             if (user == null)

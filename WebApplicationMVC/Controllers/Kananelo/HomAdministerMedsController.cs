@@ -19,7 +19,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             this.userManager = userManager;
         }
 
-        public async Task< IActionResult> AdministerIndex(Guid? employeeId, int? patientId, string? medication)
+        public async Task< IActionResult> AdministerIndex(Guid? employeeId, int? patientId, int? medicationId)
         {
             var data = app.AdministerMedications
                 .Include(e => e.ApplicationUser)
@@ -35,18 +35,20 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 data = data.Where(p => p.PatientId == patientId);
             }
-            if (medication != null)
+            if (medicationId.HasValue)
             {
-                data = data.Where(m => m.Medication.Name == medication);
+                data = data.Where(m => m.Medication.Id == medicationId);
             }
             var patients = await app.Patients.ToListAsync();
             if (patients == null) { return NotFound("The patients are not retrived"); }
             var employee = await app.Users.ToListAsync();
             if (employee == null) { return NotFound("The users are not retrived"); }
+            var medications = await app.Medication.ToListAsync();
+            if(medications == null) { return NotFound("No medications found"); }
             ViewBag.patients = new SelectList(patients, "Id", "LastName", patientId);
             ViewBag.employees = new SelectList(employee, "Id", "LastName", employeeId);
 
-            ViewBag.medications = new SelectList(app.Medication, "Id", "Name", medication);
+            ViewBag.medications = new SelectList(medications, "Id", "Name", medicationId);
             //role names
             var user = await userManager.GetUserAsync(User);
             if (user == null)
