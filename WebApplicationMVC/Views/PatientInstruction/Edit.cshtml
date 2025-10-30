@@ -20,7 +20,7 @@
                 </div>
 
                 <div class="card-body p-4">
-                    <form asp-action="Edit" method="post">
+                    <form id="editForm" asp-action="Edit" method="post">
                         @Html.AntiForgeryToken()
                         <input type="hidden" asp-for="VisitId" />
                         <input type="hidden" asp-for="Id" />
@@ -81,8 +81,7 @@
 
                         <!-- Buttons -->
                         <div class="d-flex justify-content-end mt-4 gap-3">
-                            <button type="submit" class="btn btn-success text-white shadow-sm px-4 py-2"
-                                    >
+                            <button type="button" id="saveBtn" class="btn btn-success text-white shadow-sm px-4 py-2">
                                 <i class="fas fa-check me-2"></i> Save Changes
                             </button>
                             <a asp-action="Index"
@@ -99,6 +98,32 @@
     </div>
 </div>
 
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3">
+            <div class="modal-header text-white" style="background-color: #8B1538;">
+                <h5 class="modal-title fw-semibold" id="confirmModalLabel">
+                    <i class="fa-solid fa-circle-check me-2"></i> Confirm Save
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="fs-5">Are you sure you want to save these changes?</p>
+                <p class="text-muted mb-0">This will update the patient instruction details.</p>
+            </div>
+            <div class="modal-footer d-flex justify-content-center">
+                <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <button type="button" id="confirmSaveBtn" class="btn btn-success px-4 text-dark">
+                    <i class="bi bi-check-circle me-2"></i>Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     @await Html.PartialAsync("_ValidationScriptsPartial")
     <script>
@@ -107,6 +132,11 @@
             const otherDetails = new bootstrap.Collapse(document.getElementById("otherDetails"), { toggle: false });
             const statusSelect = document.getElementById("statusSelect");
             const cancelReasonGroup = document.getElementById("cancelReasonGroup");
+
+            const saveBtn = document.getElementById("saveBtn");
+            const confirmSaveBtn = document.getElementById("confirmSaveBtn");
+            const confirmModal = new bootstrap.Modal(document.getElementById("confirmModal"));
+            const form = document.getElementById("editForm");
 
             function toggleOtherDetails() {
                 categorySelect.value === "Other" ? otherDetails.show() : otherDetails.hide();
@@ -118,6 +148,17 @@
 
             categorySelect.addEventListener("change", toggleOtherDetails);
             statusSelect.addEventListener("change", toggleCancelReason);
+
+            // Show modal on Save click
+            saveBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                confirmModal.show();
+            });
+
+            // Confirm and submit form
+            confirmSaveBtn.addEventListener("click", function () {
+                form.submit();
+            });
 
             toggleOtherDetails();
             toggleCancelReason();

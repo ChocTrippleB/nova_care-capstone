@@ -27,7 +27,7 @@
                         <!-- Diagnosis Summary -->
                         <div class="mb-3">
                             <label asp-for="DiagnosisSummary" class="form-label fw-semibold">
-                                <i class="fa-solid fa-stethoscope me-2 text-secondary"></i> Diagnosis Summary
+                                Diagnosis Summary
                             </label>
                             <textarea asp-for="DiagnosisSummary" class="form-control shadow-sm" rows="3"
                                       placeholder="Enter diagnosis summary..."></textarea>
@@ -37,7 +37,7 @@
                         <!-- Instructions -->
                         <div class="mb-3">
                             <label asp-for="Instructions" class="form-label fw-semibold">
-                                <i class="fa-solid fa-file-medical me-2 text-secondary"></i> Instructions
+                                 Instructions
                             </label>
                             <textarea asp-for="Instructions" class="form-control shadow-sm" rows="3"
                                       placeholder="Enter discharge instructions..." required></textarea>
@@ -79,11 +79,11 @@
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-4 shadow">
-            <div class="modal-header bg-success text-white">
+            <div class="modal-header text-white rounded-top-4" style="background-color: #8B1538;">
                 <h5 class="modal-title" id="confirmModalLabel">
-                    <i class="fa-solid fa-circle-check me-2"></i> Confirm Save
+                    <i class="fa-solid fa-circle-question me-2"></i> Confirm Save
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-center py-4">
                 <p class="mb-0">Are you sure you want to update this discharge instruction?</p>
