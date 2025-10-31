@@ -51,60 +51,68 @@ namespace WebApplicationMVC.Controllers
 		//Get method for Create
 		public async Task<IActionResult> Create(int visitId)
 		{
-			var visit = await _context.PatientVisit
-				.FindAsync(visitId);
-			if (visit == null)
-				return NotFound();
-			var vm = new PatientInstruction
+			var visit = await _context.PatientVisit.FindAsync(visitId);
+			if (visit == null) return NotFound();
+
+			var vm = new PatientInstructionCreateViewModel
 			{
-				VisitId = visitId,
-				CreatedAt = DateTime.Now,
-				Status = "Active"
+				VisitId = visitId
 			};
+
+			ViewBag.Visit = visit;
 			return View(vm);
 		}
 
 		//Post method for Create
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Create(PatientInstruction instruction)
+		public async Task<IActionResult> Create(PatientInstructionCreateViewModel vm)
 		{
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
 			{
 				ModelState.AddModelError("", "You must be logged in as a doctor.");
-				return View(instruction);
+				return View(vm);
 			}
-			//Assign the logged-in doctor to the instruction
-			instruction.DoctorId = user.Id;
 
-			//Remove validation for DoctorId since it's assigned automatically
-			ModelState.Remove("Doctor");
-
-			//Validate OtherDetails if Status is "Other"
-			if (instruction.Category == "Other" && string.IsNullOrWhiteSpace(instruction.OtherDetails))
+			if (!ModelState.IsValid)
 			{
-				ModelState.AddModelError("OtherDetails", "Please provide details for 'Other' status.");
+				return View(vm);
 			}
+
+			if (vm.Category == "Other" && string.IsNullOrWhiteSpace(vm.OtherDetails))
+			{
+				ModelState.AddModelError("OtherDetails", "Please provide details for 'Other' category.");
+				return View(vm);
+			}
+
+			var instruction = new PatientInstruction
+			{
+				VisitId = vm.VisitId,
+				InstructionText = vm.InstructionText,
+				Category = vm.Category,
+				OtherDetails = vm.OtherDetails,
+				CancellationReason = vm.CancellationReason,
+				ValidUntil = vm.ValidUntil,
+				CreatedAt = DateTime.Now,
+				Status = "Active",
+				DoctorId = user.Id
+			};
+
 			try
 			{
-				instruction.Id = 0; // Ensure EF Core treats this as a new entity
-				instruction.CreatedAt = DateTime.Now;
-				instruction.Status = "Active";
-
-				_context.Add(instruction);
+				_context.PatientInstruction.Add(instruction);
 				await _context.SaveChangesAsync();
 
-				TempData["SuccessMessage"] = "Instruction created successfully!.";
-				return RedirectToAction("Index", "PatientInstruction", new { id = instruction.VisitId });
-			
-
+				TempData["SuccessMessage"] = "Instruction created successfully!";
+				return RedirectToAction("Index", "PatientInstruction", new { id = vm.VisitId });
 			}
-			catch (DBConcurrencyException)
+			catch (DbUpdateConcurrencyException)
 			{
 				ModelState.AddModelError("", "Unable to save changes. Try again.");
 			}
-			return View(instruction);
+
+			return View(vm);
 		}
 
 		//Get method for Edit

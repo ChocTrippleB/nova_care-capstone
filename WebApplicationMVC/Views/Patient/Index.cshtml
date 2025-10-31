@@ -59,7 +59,7 @@
             <table class="table align-middle">
                 <thead>
                     <tr>
-                        <th>#</th>
+                        
                         <th>Patient Name</th>
                         <th>Gender</th>
                         <th>Age</th>
@@ -74,7 +74,7 @@
                     @foreach (var p in Model)
                     {
                         <tr>
-                            <td><strong>#@p.Id</strong></td>
+                            
                             <td>@p.FirstName @p.LastName</td>
                             <td>@p.Gender</td>
                             <td>@((DateTime.Now - p.DateOfBirth).Days / 365) yrs</td>

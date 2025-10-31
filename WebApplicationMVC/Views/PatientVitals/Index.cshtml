@@ -24,7 +24,7 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/chart.min.js"></script>
 
     <script>
        const patientId = '@ViewBag.PatientId';
@@ -32,7 +32,7 @@
         let chart;
 
         function loadChart(metric) {
-            fetch(`/PatientVitals/GetVitalsData?patientId=${patientId}&metric=${metric}`)
+           fetch(`@Url.Action("GetVitalsData", "PatientVitals")?patientId=${patientId}&metric=${metric}`)
                 .then(res => res.json())
                 .then(data => {
                     const labels = data.map(d => d.reading);

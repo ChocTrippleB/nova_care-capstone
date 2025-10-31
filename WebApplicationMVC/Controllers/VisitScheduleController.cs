@@ -58,7 +58,7 @@ namespace WebApplicationMVC.Controllers
 			}
 			var visitSchedules = await _context.VisitSchedule
 				.Where(vs => vs.PatientId == id && vs.IsDeleted)
-				//.Include(vs => vs.Patient)
+				.Include(vs => vs.Patient)
 				//.OrderByDescending(vs => vs.ScheduledDate)
 				.ToListAsync();
 			var vm = new PatientView
@@ -115,66 +115,60 @@ namespace WebApplicationMVC.Controllers
 			if (patient == null)
 				return NotFound();
 
-			var model = new VisitSchedule
+			var viewModel = new VisitScheduleViewModel
 			{
 				PatientId = patient.Id,
 				ScheduledDate = date ?? DateTime.Now
 			};
 
 			ViewBag.Patient = patient;
-
-			return View(model);
+			return View(viewModel);
 		}
 		//The post method for create 
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Create(VisitSchedule schedule)
+		public async Task<IActionResult> Create(VisitScheduleViewModel vm)
 		{
-			// 🔍 Debug line to inspect incoming Id
-			//Console.WriteLine($"Incoming VisitSchedule.Id: {schedule.Id}");
-
 			var user = await _userManager.GetUserAsync(User);
 			if (user == null)
 			{
 				ModelState.AddModelError("", "You must be logged in.");
-				return View(schedule);
+				return View(vm);
 			}
+
 			if (!ModelState.IsValid)
 			{
-				return View(schedule); // prevent invalid submissions
+				return View(vm);
 			}
 
-			// Convert string user.Id to Guid for DoctorId assignment
-			if (Guid.TryParse(user.Id.ToString(), out Guid doctorGuid))
+			var schedule = new VisitSchedule
 			{
-				schedule.DoctorId = doctorGuid;
-			}
-			else
-			{
-				ModelState.AddModelError("", "Invalid user ID format.");
-				return View(schedule);
-			}
-
-			ModelState.Remove("DoctorId"); // remove required check from binder/ validation
+				PatientId = vm.PatientId,
+				ScheduleType = vm.ScheduleType,
+				ScheduledDate = vm.ScheduledDate,
+				Reason = vm.Reason,
+				Duration = vm.Duration,
+				CancellationReason = vm.CancellationReason,
+				DoctorId = user.Id,
+				status = "Confirmed"
+			};
 
 			try
 			{
-				schedule.Id = 0;
-				schedule.status = "Confirmed"; // or "Scheduled"
-				_context.Add(schedule);
+				_context.VisitSchedule.Add(schedule);
 				await _context.SaveChangesAsync();
 
-				TempData["SuccessMessage"] = "Patient appointment has successfully scheduled!";
-				return RedirectToAction("Details", "VisitSchedule", new { id = schedule.PatientId });
+				TempData["SuccessMessage"] = "Patient appointment successfully scheduled!";
+				return RedirectToAction("Details", "VisitSchedule", new { id = vm.PatientId });
 			}
-			catch (DBConcurrencyException)
+			catch (DbUpdateConcurrencyException)
 			{
 				ModelState.AddModelError("", "Unable to save changes. Try again.");
 			}
 
-			ViewBag.Patient = await _context.Patients.FindAsync(schedule.PatientId);
-			return View(schedule);
+			ViewBag.Patient = await _context.Patients.FindAsync(vm.PatientId);
+			return View(vm);
 		}
 
 		// GET: VisitSchedule/Edit/5

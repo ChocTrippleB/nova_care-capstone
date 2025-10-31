@@ -31,7 +31,7 @@ namespace WebApplicationMVC.Models
         public string? ContactNumber { get; set; }
         [DataType(DataType.EmailAddress)]
         public string? Email { get; set; }
-		public string Status { get; set; } // "Admitted", "ReadyForDischarge", "Discharged"
+		public string? Status { get; set; } // "Admitted", "ReadyForDischarge", "Discharged"
 
         [Required, DataType(DataType.Date)]
         [Display(Name = "Admission Date")]
@@ -67,7 +67,7 @@ namespace WebApplicationMVC.Models
         public ICollection<PatientMovement> PatientMovements { get; set; } = new List<PatientMovement>();
 
         // Navigation
-        public ICollection<Address>? Addresses { get; set; }
+        public ICollection<Address> Addresses { get; set; } = new List<Address>();
         public ICollection<PatientVisit>? PatientVisits { get; set; }
         public ICollection<Prescription>? Prescriptions { get; set; }
         public ICollection<DischargeInstruction>? DischargeInstructions { get; set; }

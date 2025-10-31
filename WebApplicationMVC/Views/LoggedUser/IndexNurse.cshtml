@@ -31,7 +31,7 @@
                 @if (ViewBag.LastName != null)
                 {
                     <span>
-                        Welcome Back, Matron @ViewBag.LastName
+                        Welcome Back, Nurse @ViewBag.LastName
                     </span>
                 }
             </div>
@@ -49,9 +49,9 @@
             <div class="profile-info">
                 @if (ViewBag.LastName != null)
                 {
-                    <h2>Matron, @ViewBag.LastName - Currently Logged In</h2>
+                    <h2>Nurse, @ViewBag.LastName - Currently Logged In</h2>
                 }
-                <p>Chief Medical Officer | Department of Internal Medicine</p>
+                <p>Nurse at Novacare Hospital | Department of Internal Medicine</p>
             </div>
         </div>
     </div>
@@ -116,5 +116,17 @@
 
     </div>
 
+<br />
+<br />
+<div class="header">
+    <div>
+        <form method="post" asp-controller="Account" asp-action="Logout">
+            <button type="submit" class="card-button" style="width: auto;">
+                Logout
+            </button>
+        </form>
+        @* <a asp-controller="Account" asp-action="Logout" class="card-button" style="width: auto;">LogOut</a> *@
+    </div>
+</div>
 
 

@@ -22,7 +22,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
 
 
 		//Gets the employee that is supposed to give ot medicine and the patient to receive ( change the second employee to patient)
-		public async Task<IActionResult> IndexTime(int? patientid, Guid? employeeid, int? wardid, TimeOnly? time)
+		public async Task<IActionResult> IndexTime(int? patientid, Guid? employeeid, int? wardid/*, TimeOnly? time*/)
         {
             var data = app.MedicationTime.Include(e => e.ApplicationUser)
                 .Include(p => p.Patient)
@@ -40,10 +40,10 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 data = data.Where(w => w.WardId == wardid);
             }
-            if (time.HasValue)
-            {
-                data = data.Where(t => t.PillsTime == time);
-            }
+            //if (time.HasValue)
+            //{
+            //    data = data.Where(t => t.PillsTime == time);
+            //}
             //var data = await app.mediceniTimes.Include(e=> e.Employee).Include(p=> p.Patient).ThenInclude(w=> w.Ward).ToListAsync();
             var user = await userManager.GetUserAsync(User);
             if (user == null)
@@ -61,7 +61,7 @@ namespace WebApplicationMVC.Controllers.Kananelo
             var roleName = role?.FirstOrDefault();
             ViewBag.Role = roleName;
             ViewBag.ward = new SelectList(app.Ward, "WardId", "Name", wardid);
-            ViewBag.time = new SelectList(app.MedicationTime, "TimeID", "PillsTime", time);
+            //ViewBag.time = new SelectList(app.MedicationTime, "TimeID", "PillsTime", time);
 
             return View(await data.ToListAsync());
         }
@@ -166,19 +166,29 @@ namespace WebApplicationMVC.Controllers.Kananelo
             {
                 return NotFound();
             }
-            var data = await app.MedicationTime.Include(e => e.ApplicationUser).Include(p => p.Patient).FirstOrDefaultAsync(i => i.TimeID == id);
-            if (data == null)
+			// Fetch existing record (tracked)
+			var existing = await app.MedicationTime
+				.Include(e => e.ApplicationUser)
+				.Include(p => p.Patient)
+				.FirstOrDefaultAsync(i => i.TimeID == id);
+
+            if (existing == null)
             {
                 return NotFound();
             }
-			//checks the the patient id if its correct 
+			// Check if the patient exists
 			var patient = await app.Patients.FirstOrDefaultAsync(p => p.Id == mediceni.PatientID);
-			if (patient == null) return NotFound("PatientId doesn't exist");
-			//map the ward id correctly so it assigns it with the one associated with the patient
-			mediceni.WardId = patient.WardId;
+			if (patient == null)
+				return NotFound("PatientId doesn't exist");
+
+			// Update fields you want to allow editing
+			existing.PillsTime = mediceni.PillsTime;
+			existing.EmployeeID = mediceni.EmployeeID;
+			existing.PatientID = mediceni.PatientID;
+			existing.WardId = patient.WardId;
 			try
             {
-                 app.Update(mediceni);
+                
                  await app.SaveChangesAsync();
 				//success message
 				TempData["SuccessMessage"] = "Time Edited successfully!.";
