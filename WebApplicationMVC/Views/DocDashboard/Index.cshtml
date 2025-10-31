@@ -189,7 +189,7 @@
             </div>
             
             <div class="card-body">
-                <div class="table-responsive flex-grow-1">
+                
                 <!-- Filters -->
                 <div class="d-flex align-items-center mb-3">
                     <!-- Status Filter -->
@@ -223,7 +223,7 @@
 
                 @if (Model.PatientInstructions != null && Model.PatientInstructions.Any(i => i.IsDeleted))
                 {
-                    
+                    <div class="table-responsive">
                         <table id="instructionTable" class="table table-bordered table-hover align-middle">
                             <thead class="text-white" style="background-color: #8B1538;">
                                 <tr>
@@ -312,7 +312,7 @@
                                 }
                             </tbody>
                         </table>
-                    
+                    </div>
                 }
                 else
                 {
@@ -334,7 +334,7 @@
            </div>
         </div>
     </div>
-</div>
+
 
 @section Scripts {
     <!-- Chart.js (CDN) -->
