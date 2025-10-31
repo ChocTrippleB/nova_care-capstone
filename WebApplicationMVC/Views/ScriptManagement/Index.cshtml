@@ -4,21 +4,106 @@
     ViewData["Title"] = "Prescriptions Dashboard";
 }
 
-<div class="container-fluid mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold">Prescriptions Dashboard</h2>
-        @if (User.IsInRole("Doctor"))
-        {
-            <a asp-controller="Patient" asp-action="Index" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Create New Prescription
-            </a>
-        }
+<style>
+    /* Stock Subsystem Unified Color Scheme */
+    .page-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card {
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-left: 4px solid;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-card.pending {
+        background: linear-gradient(135deg, #fff3cd 0%, #fff9e6 100%);
+        border-left-color: #ffc107;
+    }
+
+    .stat-card.processed {
+        background: linear-gradient(135deg, #d1e7dd 0%, #e8f5e9 100%);
+        border-left-color: #28a745;
+    }
+
+    .stat-card.cancelled {
+        background: linear-gradient(135deg, #f8d7da 0%, #fde2e4 100%);
+        border-left-color: #dc3545;
+    }
+
+    .stat-card.total {
+        background: linear-gradient(135deg, #cfe2ff 0%, #e7f1ff 100%);
+        border-left-color: #0d6efd;
+    }
+
+    .stat-card h6 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #212529;
+    }
+
+    .create-btn {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        border: none;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        transition: transform 0.2s;
+    }
+
+    .create-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold mb-2">
+                    <i class="bi bi-file-medical-fill me-2"></i>
+                    Prescriptions Dashboard
+                </h2>
+                <p class="mb-0 opacity-75">Manage and monitor all patient prescriptions</p>
+            </div>
+            @if (User.IsInRole("Doctor"))
+            {
+                <a asp-controller="Patient" asp-action="Index" class="btn create-btn">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Create New Prescription
+                </a>
+            }
+        </div>
     </div>
 
     @if (TempData["Message"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill"></i> @TempData["Message"]
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Message"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -26,7 +111,8 @@
     @if (TempData["Error"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["Error"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
@@ -34,36 +120,40 @@
     <!-- Summary Cards for Admin/Manager -->
     @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
     {
-        <div class="row mb-4">
+        <div class="row mb-4 g-3">
             <div class="col-md-3">
-                <div class="card text-white bg-warning">
-                    <div class="card-body">
-                        <h5 class="card-title">Pending</h5>
-                        <h2 class="card-text">@Model.Count(p => p.Status == PrescriptionStatus.Pending)</h2>
+                <div class="stat-card pending">
+                    <h6>Pending</h6>
+                    <div class="stat-value">
+                        <i class="bi bi-clock-history text-warning me-2"></i>
+                        @Model.Count(p => p.Status == PrescriptionStatus.Pending)
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card text-white bg-success">
-                    <div class="card-body">
-                        <h5 class="card-title">Processed</h5>
-                        <h2 class="card-text">@Model.Count(p => p.Status == PrescriptionStatus.Processed)</h2>
+                <div class="stat-card processed">
+                    <h6>Processed</h6>
+                    <div class="stat-value">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        @Model.Count(p => p.Status == PrescriptionStatus.Processed)
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card text-white bg-danger">
-                    <div class="card-body">
-                        <h5 class="card-title">Cancelled</h5>
-                        <h2 class="card-text">@Model.Count(p => p.Status == PrescriptionStatus.Cancelled)</h2>
+                <div class="stat-card cancelled">
+                    <h6>Cancelled</h6>
+                    <div class="stat-value">
+                        <i class="bi bi-x-circle text-danger me-2"></i>
+                        @Model.Count(p => p.Status == PrescriptionStatus.Cancelled)
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card text-white bg-primary">
-                    <div class="card-body">
-                        <h5 class="card-title">Total</h5>
-                        <h2 class="card-text">@Model.Count()</h2>
+                <div class="stat-card total">
+                    <h6>Total Prescriptions</h6>
+                    <div class="stat-value">
+                        <i class="bi bi-file-medical text-primary me-2"></i>
+                        @Model.Count()
                     </div>
                 </div>
             </div>
@@ -71,33 +161,67 @@
     }
 
     <!-- Prescriptions Table -->
-    <div class="card">
-        <div class="card-header bg-dark text-white">
-            <h5 class="mb-0">All Prescriptions</h5>
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-list-ul me-2"></i>
+                All Prescriptions
+            </h5>
+            <input type="text" id="searchPrescription" placeholder="Search by patient or doctor..." class="form-control form-control-sm w-25">
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             @if (Model.Any())
             {
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover table-striped">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>ID</th>
-                                <th>Patient</th>
-                                <th>Ward</th>
-                                <th>Doctor</th>
-                                <th>Issued Date</th>
-                                <th>Status</th>
-                                <th>Items Count</th>
-                                <th>Notes</th>
-                                <th>Actions</th>
+                    <table class="table table-hover table-striped mb-0 align-middle">
+                        <thead class="table-success">
+                            <tr class="fw-bold">
+                                <th>
+                                    <i class="bi bi-hash me-1"></i>
+                                    ID
+                                </th>
+                                <th>
+                                    <i class="bi bi-person me-1"></i>
+                                    Patient
+                                </th>
+                                <th>
+                                    <i class="bi bi-hospital me-1"></i>
+                                    Ward
+                                </th>
+                                <th>
+                                    <i class="bi bi-person-badge me-1"></i>
+                                    Doctor
+                                </th>
+                                <th>
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    Issued Date
+                                </th>
+                                <th>
+                                    <i class="bi bi-flag-fill me-1"></i>
+                                    Status
+                                </th>
+                                <th class="text-center">
+                                    <i class="bi bi-list-ol me-1"></i>
+                                    Items
+                                </th>
+                                <th>
+                                    <i class="bi bi-chat-left-text me-1"></i>
+                                    Notes
+                                </th>
+                                <th class="text-center">
+                                    <i class="bi bi-gear-fill me-1"></i>
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="prescriptionTableBody">
                             @foreach (var p in Model)
                             {
-                                <tr class="@(p.Status == PrescriptionStatus.Pending ? "table-warning" : "")">
-                                    <td><strong>#@p.Id</strong></td>
+                                <tr class="prescription-row"
+                                    data-patient="@p.Patient.FullName.ToLower()"
+                                    data-doctor="@p.Doctor.FullName.ToLower()"
+                                    data-id="@p.Id">
+                                    <td class="fw-bold text-primary">#@p.Id</td>
                                     <td>
                                         @p.Patient.FullName
                                         <br />
@@ -229,5 +353,23 @@
         setTimeout(function() {
             $('.alert').alert('close');
         }, 5000);
+
+        // Search functionality
+        document.getElementById('searchPrescription').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('.prescription-row');
+
+            rows.forEach(row => {
+                const patient = row.getAttribute('data-patient');
+                const doctor = row.getAttribute('data-doctor');
+                const id = row.getAttribute('data-id');
+
+                if (patient.includes(searchTerm) || doctor.includes(searchTerm) || id.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
     </script>
 }
