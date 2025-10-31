@@ -82,5 +82,6 @@ namespace WebApplicationMVC.Models
         public virtual ICollection<MedicationTime> MedicationTimes { get; set; } = new List<MedicationTime>();
         public virtual ICollection<MedicineSchedule> MedicineSchedules { get; set; } = new List<MedicineSchedule>();
         public virtual ICollection<DoctorNotifications> DoctorNotifications { get; set; } = new List<DoctorNotifications>();
+        public int PatientId { get; internal set; }
     }
 }

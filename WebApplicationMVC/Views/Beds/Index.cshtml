@@ -7,14 +7,12 @@
     <h2 class="section-title"><i class="bi bi-grid-3x3-gap-fill"></i> Bed Management</h2>
     <p class="text-muted mb-4">Monitor beds, occupancy, and assigned patients</p>
 
-    <!-- Quick Action -->
-    <div class="mb-4 text-end">
+    @* <div class="mb-4 text-end">
         <a href="@Url.Action("Create")" class="btn btn-primary btn-add">
             <i class="bi bi-plus-circle"></i> Add New Bed
         </a>
-    </div>
+    </div> *@
 
-    <!-- Stats Cards -->
     <div class="row g-4 mb-4">
         <div class="col-md-3">
             <div class="stat-card total">
@@ -44,7 +42,6 @@
         </div>
     </div>
 
-    <!-- Beds Table -->
     <div class="card shadow-sm">
         <div class="card-header bg-light">
             <h5 class="mb-0">All Beds</h5>
@@ -212,32 +209,42 @@
             color: #dc2626;
         }
 
-        /* Ward colour-coding */
-        .ward-badge.generalward {
-            background: #f0f9ff;
-            color: #0369a1;
+        /* ===== THIS IS THE FIX ===== */
+        /* Default fallback for all ward badges */
+        .ward-badge {
+            background: #f1f5f9; /* Light grey background */
+            color: #475569; /* Dark grey-blue text */
         }
+            /* =========================== */
 
-        .ward-badge.icu {
-            background: #fff1f2;
-            color: #be123c;
-        }
+            /* Ward colour-coding (these will override the default) */
+            .ward-badge.generalward {
+                background: #f0f9ff;
+                color: #0369a1;
+            }
 
-        .ward-badge.emergency {
-            background: #fef2f2;
-            color: #dc2626;
-        }
-        /* BRIGHTER pediatrics colour */
-        .ward-badge.pediatrics {
-            background: #d1fae5; /* brighter mint green */
-            color: #047857; /* deep teal text */
-            border: 1px solid #10b981;
-        }
+            .ward-badge.icu {
+                background: #fff1f2;
+                color: #be123c;
+            }
 
-        .ward-badge.other {
-            background: #f1f5f9;
-            color: #475569;
-        }
+            .ward-badge.emergency {
+                background: #fef2f2;
+                color: #dc2626;
+            }
+
+            /* BRIGHTER pediatrics colour */
+            .ward-badge.pediatrics {
+                background: #d1fae5; /* brighter mint green */
+                color: #047857; /* deep teal text */
+                border: 1px solid #10b981;
+            }
+
+            /* This .other rule is no longer needed as the base .ward-badge handles it, but it's fine to leave */
+            .ward-badge.other {
+                background: #f1f5f9;
+                color: #475569;
+            }
 
         .link-patient {
             color: #8B1538;
