@@ -81,78 +81,95 @@ namespace WebApplicationMVC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitStockTake(WardtockTakeViewModel vm)
         {
-            if (vm.Items != null && vm.Items.Any())
+            // Validate that items exist first
+            if (vm.Items == null || !vm.Items.Any())
             {
-                var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-                if (string.IsNullOrEmpty(userId))
-                {
-                    TempData["Error"] = "User not authenticated.";
-                    return RedirectToAction("Index");
-                }
+                TempData["Error"] = "Please add at least one item to the stock take.";
+                return RedirectToAction("Index");
+            }
 
+            if (!ModelState.IsValid)
+            {
+                var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                TempData["Error"] = "Validation errors: " + string.Join(", ", errors);
+                return RedirectToAction("Index");
+            }
+
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                TempData["Error"] = "User not authenticated.";
+                return RedirectToAction("Index");
+            }
+
+            try
+            {
                 foreach (var item in vm.Items)
                 {
                     var wc = await _context.WardConsumable
                         .Include(w => w.Consumable)
                         .FirstOrDefaultAsync(w => w.Id == item.WardConsumableId);
 
-                    if (wc != null)
+                    if (wc == null)
                     {
-                        // Find or create inventory item for this consumable
-                        var inventoryItem = await _context.Inventory
-                            .FirstOrDefaultAsync(i => i.ConsumableId == wc.ConsumableId);
+                        TempData["Error"] = $"Ward consumable with ID {item.WardConsumableId} not found.";
+                        return RedirectToAction("Index");
+                    }
 
-                        if (inventoryItem == null)
-                        {
-                            inventoryItem = new InventoryItem
-                            {
-                                ConsumableId = wc.ConsumableId,
-                                Quantity = 0,
-                                ReorderLevel = wc.ReorderLevel,
-                                LastUpdated = DateTime.Now
-                            };
-                            _context.Inventory.Add(inventoryItem);
-                            await _context.SaveChangesAsync();
-                        }
+                    // Find or create inventory item for this consumable
+                    var inventoryItem = await _context.Inventory
+                        .FirstOrDefaultAsync(i => i.ConsumableId == wc.ConsumableId);
 
-                        // Create StockTake record
-                        var stockTake = new StockTake
+                    if (inventoryItem == null)
+                    {
+                        inventoryItem = new InventoryItem
                         {
-                            InventoryItemId = inventoryItem.Id,
-                            WardConsumableId = wc.Id,
-                            QuantityCounted = item.CountedQuantity,
-                            LastUpdate = vm.StockTakeDate,
-                            Notes = item.Remarks,
-                            PerformedById = Guid.Parse(userId)
+                            ConsumableId = wc.ConsumableId,
+                            Quantity = 0,
+                            ReorderLevel = wc.ReorderLevel,
+                            LastUpdated = DateTime.Now
                         };
-                        _context.StockItem.Add(stockTake);
+                        _context.Inventory.Add(inventoryItem);
+                        await _context.SaveChangesAsync();
+                    }
 
-                        // Update ward consumable quantity
-                        int difference = item.CountedQuantity - wc.Quantity;
-                        wc.Quantity = item.CountedQuantity;
-                        wc.LastUpdated = vm.StockTakeDate;
+                    // Create StockTake record
+                    var stockTake = new StockTake
+                    {
+                        InventoryItemId = inventoryItem.Id,
+                        WardConsumableId = wc.Id,
+                        QuantityCounted = item.CountedQuantity,
+                        LastUpdate = vm.StockTakeDate,
+                        Notes = item.Remarks,
+                        PerformedById = Guid.Parse(userId)
+                    };
+                    _context.StockItem.Add(stockTake);
 
-                        // Create stock transaction for the adjustment
-                        if (difference != 0)
+                    // Update ward consumable quantity
+                    int difference = item.CountedQuantity - wc.Quantity;
+                    wc.Quantity = item.CountedQuantity;
+                    wc.LastUpdated = vm.StockTakeDate;
+
+                    // Create stock transaction for the adjustment
+                    if (difference != 0)
+                    {
+                        var transaction = new StockTransaction
                         {
-                            var transaction = new StockTransaction
-                            {
-                                StockItemId = stockTake.Id,
-                                TransactionType = difference > 0 ? StockTransactionType.Restock : StockTransactionType.Adjustment,
-                                Quantity = Math.Abs(difference),
-                                TransactionDate = vm.StockTakeDate
-                            };
-                            _context.StockTransaction.Add(transaction);
-                        }
+                            StockItemId = stockTake.Id,
+                            TransactionType = difference > 0 ? StockTransactionType.Restock : StockTransactionType.Adjustment,
+                            Quantity = Math.Abs(difference),
+                            TransactionDate = vm.StockTakeDate
+                        };
+                        _context.StockTransaction.Add(transaction);
                     }
                 }
 
                 await _context.SaveChangesAsync();
                 TempData["Success"] = "Stock take submitted successfully!";
             }
-            else
+            catch (Exception ex)
             {
-                TempData["Error"] = "No items to submit.";
+                TempData["Error"] = $"Error submitting stock take: {ex.Message}";
             }
 
             return RedirectToAction("Index");

@@ -921,20 +921,154 @@
                 @if (isAdmin)
                 {
                     <li class="sidebar-section-header">Administration</li>
+
+                    <!-- Admin Dashboard -->
+                    <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link" asp-controller="Home" asp-action="AdminDashboard">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Admin Dashboard</span>
+                        </a>
+                    </li>
+
+                    <!-- User Management -->
                     <li class="sidebar-nav-item sidebar-dropdown">
                         <button class="sidebar-dropdown-toggle">
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <i class="bi bi-shield-lock-fill menu-icon"></i>
-                                <span>Roles</span>
+                                <i class="bi bi-people-fill menu-icon"></i>
+                                <span>User Management</span>
                             </div>
                             <i class="bi bi-chevron-down chevron"></i>
                         </button>
                         <div class="sidebar-dropdown-menu">
+                            <a class="sidebar-dropdown-item" asp-controller="Users" asp-action="Index">
+                                <i class="bi bi-list-ul"></i> Manage Users
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="Users" asp-action="Create">
+                                <i class="bi bi-person-plus"></i> Add User
+                            </a>
+                        </div>
+                    </li>
+
+                    <!-- Role Management -->
+                    <li class="sidebar-nav-item sidebar-dropdown">
+                        <button class="sidebar-dropdown-toggle">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="bi bi-shield-lock-fill menu-icon"></i>
+                                <span>Role Management</span>
+                            </div>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+                        <div class="sidebar-dropdown-menu">
+                            <a class="sidebar-dropdown-item" asp-controller="Roles" asp-action="Index">
+                                <i class="bi bi-list-check"></i> Manage Roles
+                            </a>
                             <a class="sidebar-dropdown-item" asp-controller="Roles" asp-action="Create">
                                 <i class="bi bi-plus-circle"></i> Add Role
                             </a>
-                            <a class="sidebar-dropdown-item" asp-controller="Roles" asp-action="Index">
-                                <i class="bi bi-list-check"></i> Manage Roles
+                        </div>
+                    </li>
+
+                    <li class="sidebar-section-header">System Oversight</li>
+
+                    <!-- Patient Management -->
+                    <li class="sidebar-nav-item sidebar-dropdown">
+                        <button class="sidebar-dropdown-toggle">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="bi bi-person-badge menu-icon"></i>
+                                <span>Patient Management</span>
+                            </div>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+                        <div class="sidebar-dropdown-menu">
+                            <a class="sidebar-dropdown-item" asp-controller="Patient" asp-action="Index">
+                                <i class="bi bi-folder2-open"></i> View Patients
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="Patient" asp-action="Create">
+                                <i class="bi bi-person-plus"></i> Admit Patient
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="Ward" asp-action="Index">
+                                <i class="bi bi-building"></i> Wards
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="Beds" asp-action="Index">
+                                <i class="bi bi-grid-3x3-gap-fill"></i> Beds
+                            </a>
+                        </div>
+                    </li>
+
+                    <!-- Doctor Operations -->
+                    <li class="sidebar-nav-item sidebar-dropdown">
+                        <button class="sidebar-dropdown-toggle">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="bi bi-clipboard2-pulse menu-icon"></i>
+                                <span>Doctor Operations</span>
+                            </div>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+                        <div class="sidebar-dropdown-menu">
+                            <a class="sidebar-dropdown-item" asp-controller="DocDashboard" asp-action="Index">
+                                <i class="bi bi-speedometer2"></i> Doctor Dashboard
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="Visit" asp-action="Index">
+                                <i class="bi bi-person-lines-fill"></i> Patient Visits
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="ScriptManagement" asp-action="Index">
+                                <i class="bi bi-capsule"></i> Prescriptions
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="VisitSchedule" asp-action="Index">
+                                <i class="bi bi-calendar-check"></i> Schedules
+                            </a>
+                        </div>
+                    </li>
+
+                    <!-- Nurse Operations -->
+                    <li class="sidebar-nav-item sidebar-dropdown">
+                        <button class="sidebar-dropdown-toggle">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="bi bi-heart-pulse menu-icon"></i>
+                                <span>Nurse Operations</span>
+                            </div>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+                        <div class="sidebar-dropdown-menu">
+                            <a class="sidebar-dropdown-item" asp-controller="NurseInstruction" asp-action="Index">
+                                <i class="bi bi-clipboard-pulse"></i> Instructions
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="PatientVitals" asp-action="IndexVitals">
+                                <i class="bi bi-activity"></i> Patient Vitals
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="HomAdministerMeds" asp-action="AdministerIndex">
+                                <i class="bi bi-capsule-pill"></i> Administer Meds
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="PatientTreatment" asp-action="PatientTreatmentIndex">
+                                <i class="bi bi-bandaid"></i> Treatments
+                            </a>
+                        </div>
+                    </li>
+
+                    <!-- Stock Management -->
+                    <li class="sidebar-nav-item sidebar-dropdown">
+                        <button class="sidebar-dropdown-toggle">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="bi bi-box-seam-fill menu-icon"></i>
+                                <span>Stock Management</span>
+                            </div>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </button>
+                        <div class="sidebar-dropdown-menu">
+                            <a class="sidebar-dropdown-item" asp-controller="Inventory" asp-action="Index">
+                                <i class="bi bi-box2-fill"></i> Inventory
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="StockAlerts" asp-action="Index">
+                                <i class="bi bi-exclamation-triangle"></i> Stock Alerts
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="StockRequest" asp-action="Index">
+                                <i class="bi bi-send"></i> Stock Requests
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="Medication" asp-action="Index">
+                                <i class="bi bi-capsule-pill"></i> Medications
+                            </a>
+                            <a class="sidebar-dropdown-item" asp-controller="Consumable" asp-action="Index">
+                                <i class="bi bi-box-seam"></i> Consumables
                             </a>
                         </div>
                     </li>
@@ -1066,6 +1200,13 @@
                     </li>
 
                     <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link" href="@Url.Action("Index", "ScriptManagement")">
+                            <i class="bi bi-capsule"></i>
+                            <span>Prescriptions</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-nav-item">
                         <a class="sidebar-nav-link" asp-controller="MedicineSchedule" asp-action="IndexSchedule">
                             <i class="bi bi-calendar-event"></i>
                             <span>Schedule Dispensment</span>
@@ -1090,13 +1231,6 @@
                         <a class="sidebar-nav-link" asp-controller="PatientTreatment" asp-action="PatientTreatmentIndex">
                             <i class="bi bi-bandaid"></i>
                             <span>Treatments</span>
-                        </a>
-                    </li>
-
-                    <li class="sidebar-nav-item">
-                        <a class="sidebar-nav-link" asp-controller="MedicineSchedule" asp-action="Prescription">
-                            <i class="bi bi-file-medical"></i>
-                            <span>Prescriptions</span>
                         </a>
                     </li>
 
@@ -1134,6 +1268,13 @@
                     </li>
 
                     <li class="sidebar-nav-item">
+                        <a class="sidebar-nav-link" href="@Url.Action("Index", "ScriptManagement")">
+                            <i class="bi bi-capsule"></i>
+                            <span>Prescriptions</span>
+                        </a>
+                    </li>
+
+                    <li class="sidebar-nav-item">
                         <a class="sidebar-nav-link" asp-controller="MedicineSchedule" asp-action="IndexSchedule">
                             <i class="bi bi-calendar-event"></i>
                             <span>Schedule Dispensment</span>
@@ -1162,13 +1303,6 @@
                     </li>
 
                     <li class="sidebar-nav-item">
-                        <a class="sidebar-nav-link" asp-controller="MedicineSchedule" asp-action="Prescription">
-                            <i class="bi bi-file-medical"></i>
-                            <span>Prescriptions</span>
-                        </a>
-                    </li>
-
-                    <li class="sidebar-nav-item">
                         <a class="sidebar-nav-link" asp-controller="HomAdministerMeds" asp-action="AdministerIndex">
                             <i class="bi bi-capsule-pill"></i>
                             <span>Administer Medication</span>
@@ -1183,10 +1317,10 @@
                     </li>
                 }
 
-                @* STAFF (ADMIN OR MANAGER) *@
-                @if (isStaff)
+                @* MANAGER ROLE (Non-Admin Staff) *@
+                @if (isManager && !isAdmin)
                 {
-                    <li class="sidebar-section-header">User Management</li>
+                    <li class="sidebar-section-header">Management</li>
                     <li class="sidebar-nav-item sidebar-dropdown">
                         <button class="sidebar-dropdown-toggle">
                             <div style="display: flex; align-items: center; gap: 12px;">

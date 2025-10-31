@@ -90,17 +90,20 @@ namespace WebApplicationMVC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PrescriptionCreateViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                // Reload patient and ward data for the view
-                await ReloadCreateViewModel(model);
-                return View(model);
-            }
+            // Remove Patient validation errors as it's not required for submission
+            ModelState.Remove("Patient");
 
             // Validate that items exist
             if (model.Items == null || !model.Items.Any())
             {
                 ModelState.AddModelError("", "Please add at least one item to the prescription.");
+                await ReloadCreateViewModel(model);
+                return View(model);
+            }
+
+            if (!ModelState.IsValid)
+            {
+                // Reload patient and ward data for the view
                 await ReloadCreateViewModel(model);
                 return View(model);
             }
@@ -137,7 +140,7 @@ namespace WebApplicationMVC.Controllers
             _context.Prescription.Add(prescription);
             await _context.SaveChangesAsync();
 
-            TempData["Message"] = "Prescription created and pending approval.";
+            TempData["Message"] = "Prescription created successfully and is pending approval.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -242,6 +245,32 @@ namespace WebApplicationMVC.Controllers
 
             await _context.SaveChangesAsync();
             TempData["Message"] = "Prescription rejected.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ============================================
+        // MARK AS DELIVERED (NURSE/MATRON)
+        // ============================================
+        [Authorize(Roles = "Nurse,Matron,Admin")]
+        [HttpPost]
+        public async Task<IActionResult> MarkAsDelivered(int id)
+        {
+            var prescription = await _context.Prescription.FindAsync(id);
+
+            if (prescription == null)
+                return NotFound();
+
+            if (prescription.Status != PrescriptionStatus.Processed)
+            {
+                TempData["Error"] = "Only processed prescriptions can be marked as delivered.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            prescription.Status = PrescriptionStatus.Delivered;
+            prescription.UpdatedDate = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+            TempData["Message"] = $"Prescription #{prescription.Id} has been marked as delivered successfully.";
             return RedirectToAction(nameof(Index));
         }
 
