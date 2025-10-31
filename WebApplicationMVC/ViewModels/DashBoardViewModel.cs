@@ -17,5 +17,8 @@ namespace WebApplicationMVC.ViewModels
 		
 		// Panel data
 		public List<PatientInstruction> PatientInstructions { get; set; } = new();
+
+		// Add this property
+		public string UserFullName { get; set; } = string.Empty;
 	}
 }
