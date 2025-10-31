@@ -44,28 +44,34 @@ namespace WebApplicationMVC.Controllers
 		}
 
 
-
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		public async Task<IActionResult> CreateProcedure(VisitProcedureViewModel model)
 		{
-			//if (!ModelState.IsValid)
-			//{
-			//	// Return back to same view with validation errors
-			//	return RedirectToAction("Index", new { id = model.VisitId });
-			//}
-
-			if (!ModelState.IsValid)
-			{
-				return View(model);
-			}
-
-
-
+			// Server-side conditional validation
 			if (model.ProceduralName == "Other" && string.IsNullOrWhiteSpace(model.CustomProcedureName))
 			{
 				ModelState.AddModelError("CustomProcedureName", "Please specify the custom procedure name.");
-				return RedirectToAction("Index", new { id = model.VisitId });
+			}
+
+			if (!ModelState.IsValid)
+			{
+				// Rebuild the view model for the Index view (so it can display data again)
+				var visit = await _context.PatientVisit
+					.Include(v => v.Patient)
+					.Include(v => v.VisitProcedures)
+					.FirstOrDefaultAsync(v => v.Id == model.VisitId);
+
+				var viewModel = new VisitProcedureViewModel
+				{
+					VisitId = visit.Id,
+					PatientName = visit.Patient.FullName,
+					VisitDate = visit.VisitDate,
+					Procedures = visit.VisitProcedures.ToList()
+				};
+
+				TempData["ErrorMessage"] = "Please correct the errors before saving.";
+				return View("Index", viewModel);
 			}
 
 			var user = await _userManager.GetUserAsync(User);

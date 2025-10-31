@@ -109,8 +109,22 @@ namespace WebApplicationMVC.Controllers
                     if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                         return Redirect(returnUrl);
 
-                    // Otherwise, redirect to a default page (like user profile)
-                    return RedirectToAction("Profile", "Account");
+                    // Redirect to role-specific dashboard
+                    if (User.IsInRole("Admin"))
+                        return RedirectToAction("AdminDashboard", "Home");
+                    else if (User.IsInRole("Stock") || User.IsInRole("Pharmacy"))
+                        return RedirectToAction("Index", "StockDashboard");
+                    else if (User.IsInRole("Doctor"))
+                        return RedirectToAction("Index", "DocDashboard");
+                    else if (User.IsInRole("Nurse"))
+                        return RedirectToAction("IndexNurse", "LoggedUser");
+                    else if (User.IsInRole("Matron"))
+                        return RedirectToAction("IndexMatron", "LoggedUser");
+                    else if (User.IsInRole("Patient"))
+                        return RedirectToAction("Dashboard", "Home");
+                    else
+                        // Default fallback for any other role
+                        return RedirectToAction("Profile", "Account");
                 }
 
                 // Handle login failure (e.g., invalid credentials or unconfirmed email)

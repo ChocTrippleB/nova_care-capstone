@@ -52,5 +52,27 @@ namespace WebApplicationMVC.Controllers
 
             return View();
         }
+
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> AdminDashboard()
+        {
+            // Admin-specific statistics
+            var totalUsers = await _context.Users.CountAsync();
+            var totalRoles = await _context.Roles.CountAsync();
+            var totalPatients = await _context.Patients.CountAsync(p => p.IsActive);
+            var totalWards = await _context.Ward.CountAsync();
+            var availableBeds = await _context.Beds.CountAsync(b => !b.IsOccupied);
+            var todayAdmissions = await _context.Patients
+                                    .CountAsync(p => p.AdmissionDate.Date == DateTime.Today);
+
+            ViewBag.TotalUsers = totalUsers;
+            ViewBag.TotalRoles = totalRoles;
+            ViewBag.TotalPatients = totalPatients;
+            ViewBag.TotalWards = totalWards;
+            ViewBag.AvailableBeds = availableBeds;
+            ViewBag.TodayAdmissions = todayAdmissions;
+
+            return View();
+        }
     }
 }

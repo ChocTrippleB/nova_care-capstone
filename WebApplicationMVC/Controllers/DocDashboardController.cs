@@ -19,6 +19,10 @@ namespace WebApplicationMVC.Controllers
 
 		public async Task<IActionResult> Index()
 		{
+			//
+			var user = await _userManager.GetUserAsync(User);
+			string fullName = $"{user.FirstName} {user.LastName}";
+
 			//Displays visit schedules are Is Deleted = true
 			var visits = await _context.VisitSchedule
 				.Where(v => v.IsDeleted)
@@ -64,7 +68,9 @@ namespace WebApplicationMVC.Controllers
 
 
 				// Recent Instructions
-				PatientInstructions = instructions
+				PatientInstructions = instructions,
+
+				  UserFullName = fullName
 
 			};
 

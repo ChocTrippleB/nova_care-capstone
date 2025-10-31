@@ -5,12 +5,21 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-<div class="container mt-3">
+<div class="container mt-4">
+    <!-- Welcome message -->
+    <div class="card shadow-sm rounded-4 text-center p-3 mb-4" style="border: 2px solid #800000;">
+    <div class="card-body">
+        <i class="bi bi-person-circle fs-2 text-primary mb-2"></i>
+        <h4 class="fw-bold mb-1">Welcome back,Dr @Model.UserFullName!</h4>
+        <p class="text-muted mb-0">Here’s an overview of your current system statistics.</p>
+    </div>
+</div>
+
     <div class="row g-3">
         <!-- Total Patients -->
         <div class="col-6 col-md-3 mb-3">
-            <div class="card shadow-sm border border-2 border-primary text-center p-3 rounded-4">
-                <div class="card-body">
+            <div class="card shadow-sm border border-2 border-primary text-center p-3 rounded-4 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
                     <i class="bi bi-people-fill fs-3 text-primary"></i>
                     <h6 class="mt-2 mb-0">Total Patients</h6>
                     <h5 class="fw-bold text-dark">@Model.TotalPatients</h5>
@@ -20,8 +29,8 @@
 
         <!-- Admitted Patients -->
         <div class="col-6 col-md-3 mb-3">
-            <div class="card shadow-sm border border-2 border-success text-center p-3 rounded-4">
-                <div class="card-body">
+            <div class="card shadow-sm border border-2 border-success text-center p-3 rounded-4 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
                     <i class="bi bi-person-check-fill fs-3 text-success"></i>
                     <h6 class="mt-2 mb-0">Admitted Patients</h6>
                     <h5 class="fw-bold text-dark">@Model.ActivePatients</h5>
@@ -31,26 +40,29 @@
 
         <!-- Discharged Patients -->
         <div class="col-6 col-md-3 mb-3">
-            <div class="card shadow-sm border border-2 border-warning text-center p-3 rounded-4">
-                <div class="card-body">
-                    <i class="bi bi-box-arrow-right fs-3 text-warning"></i>
-                    <h6 class="mt-2 mb-0">Discharged</h6>
-                    <h5 class="fw-bold text-dark">@Model.DischargedPatients</h5>
+            <div class="card shadow-sm border-2 border-warning text-center p-3 rounded-4 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <i class="bi bi-box-arrow-right fs-3 text-warning"></i>
+                        <h6 class="mt-2 mb-0">Discharged</h6>
+                        <h5 class="fw-bold text-dark">@Model.DischargedPatients</h5>
+                    </div>
                 </div>
             </div>
         </div>
 
 
         <!-- View All Button -->
-        <div class="col-6 col-md-3">
-            <div class="card shadow-sm border-0 text-center p-3" style="border-radius: 12px;">
-                <div class="card-body">
-                    <i class="bi bi-list-ul fs-3 text-black"></i> <!-- icon visible -->
-                    <h6 class="mt-2 mb-2 text-black">All Patients</h6> <!-- title visible -->
-                    <a asp-controller="PatientFolder" asp-action="Index" class="btn rounded-pill text-white px-4"
+        <div class="col-6 col-md-3 mb-3">
+            <div class="card shadow-sm border-2 border-secondary text-center p-3 rounded-4 h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <i class="bi bi-list-ul fs-3 text-black"></i>
+                        <h6 class="mt-2 mb-2 text-black">All Patients</h6>
+                    </div>
+                    <a asp-controller="PatientFolder" asp-action="Index" class="btn rounded-pill text-white px-4 mt-2"
                        style="background-color:#800000;">
-                        <i class="bi bi-eye"></i>
-                        View All
+                        <i class="bi bi-eye"></i> View All
                     </a>
                 </div>
             </div>
@@ -175,8 +187,9 @@
                     Recent Patient Instructions
                 </h5>
             </div>
-            <div class="table-responsive flex-grow-1">
+            
             <div class="card-body">
+                
                 <!-- Filters -->
                 <div class="d-flex align-items-center mb-3">
                     <!-- Status Filter -->
@@ -210,7 +223,7 @@
 
                 @if (Model.PatientInstructions != null && Model.PatientInstructions.Any(i => i.IsDeleted))
                 {
-                    
+                    <div class="table-responsive">
                         <table id="instructionTable" class="table table-bordered table-hover align-middle">
                             <thead class="text-white" style="background-color: #8B1538;">
                                 <tr>
@@ -299,7 +312,7 @@
                                 }
                             </tbody>
                         </table>
-                    
+                    </div>
                 }
                 else
                 {
@@ -321,7 +334,7 @@
            </div>
         </div>
     </div>
-</div>
+
 
 @section Scripts {
     <!-- Chart.js (CDN) -->

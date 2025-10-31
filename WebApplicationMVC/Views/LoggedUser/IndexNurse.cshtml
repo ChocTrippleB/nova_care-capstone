@@ -111,7 +111,10 @@
             <img src="~/assets/img/Kananelo/prescriptions.jpg" alt="View schedule" class="card-image" />
             <h3 class="card-title">Prescriptions</h3>
             <p class="card-description">View patients prescribed medications by the Doctor and all the additional instructions </p>
-            <a asp-action="PatientTreatmentIndex" asp-controller="PatientTreatment" class="card-button">Preacriptions</a>
+        <a class="card-button" href="@Url.Action("Index", "ScriptManagement")">
+
+            <span>Prescriptions</span>
+        </a>
         </div>
 
     </div>
