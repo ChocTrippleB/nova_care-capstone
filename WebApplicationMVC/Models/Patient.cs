@@ -67,7 +67,7 @@ namespace WebApplicationMVC.Models
         public ICollection<PatientMovement> PatientMovements { get; set; } = new List<PatientMovement>();
 
         // Navigation
-        public ICollection<Address>? Addresses { get; set; }
+        public ICollection<Address> Addresses { get; set; } = new List<Address>();
         public ICollection<PatientVisit>? PatientVisits { get; set; }
         public ICollection<Prescription>? Prescriptions { get; set; }
         public ICollection<DischargeInstruction>? DischargeInstructions { get; set; }
