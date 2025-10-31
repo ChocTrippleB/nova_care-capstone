@@ -36,4 +36,13 @@
 	<button type="submit" class="btn btn-outline-success">Ask Assistance</button>
 </form>
 <br />
-<a asp-action="Login" asp-controller="Login" class="btn btn-danger">Close</a>
+@{
+	if(ViewBag.Role == "Nurse")
+	{
+		<a asp-controller="LoggedUser" asp-action="IndexNurse" class="btn btn-danger">Close</a>
+	}
+	if (ViewBag.Role == "Matron")
+	{
+		<a asp-controller="LoggedUser" asp-action="IndexMatron" class="btn btn-danger">Close</a>
+	}
+}
