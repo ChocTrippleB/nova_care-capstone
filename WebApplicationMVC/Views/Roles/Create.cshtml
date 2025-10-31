@@ -18,15 +18,7 @@
             <div class="card shadow-sm border-0 h-100">
                 <div class="card-body">
                     <!-- Model-level and field errors (visible only when there are errors) -->
-                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
-                    {
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <div class="fw-semibold mb-1">We couldn’t create the role.</div>
-                            <div class="small text-muted mb-2">Please review the messages below and try again.</div>
-                            <div asp-validation-summary="All"></div>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    }
+                    
                     <form asp-action="Create" method="post" novalidate>
                         <!-- Name -->
                         <div class="mb-3">

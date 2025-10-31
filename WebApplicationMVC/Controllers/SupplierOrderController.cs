@@ -184,5 +184,29 @@ namespace WebApplicationMVC.Controllers
             }
             return RedirectToAction(nameof(Index));
         }
+
+        // GET: SupplierOrders/GetItems/5
+        [HttpGet]
+        public async Task<IActionResult> GetItems(int id)
+        {
+            var order = await _context.SupplierOrders
+                .Include(o => o.Items)
+                    .ThenInclude(i => i.Consumable)
+                .Include(o => o.Items)
+                    .ThenInclude(i => i.Medication)
+                .FirstOrDefaultAsync(o => o.Id == id);
+
+            if (order == null)
+                return NotFound();
+
+            var items = order.Items.Select(item => new
+            {
+                Name = item.Consumable?.Name ?? item.Medication?.Name ?? "Unknown Item",
+                Quantity = item.Quantity,
+                Type = item.Consumable != null ? "Consumable" : "Medication"
+            }).ToList();
+
+            return Json(items);
+        }
     }
 }

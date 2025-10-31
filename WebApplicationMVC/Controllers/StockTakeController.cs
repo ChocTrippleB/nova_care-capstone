@@ -79,25 +79,130 @@ namespace WebApplicationMVC.Controllers
         // POST: StockTake/SubmitStockTake
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult SubmitStockTake(WardtockTakeViewModel vm)
+        public async Task<IActionResult> SubmitStockTake(WardtockTakeViewModel vm)
         {
             if (vm.Items != null && vm.Items.Any())
             {
+                var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    TempData["Error"] = "User not authenticated.";
+                    return RedirectToAction("Index");
+                }
+
                 foreach (var item in vm.Items)
                 {
-                    var wc = _context.WardConsumable.Find(item.WardConsumableId);
+                    var wc = await _context.WardConsumable
+                        .Include(w => w.Consumable)
+                        .FirstOrDefaultAsync(w => w.Id == item.WardConsumableId);
+
                     if (wc != null)
                     {
+                        // Find or create inventory item for this consumable
+                        var inventoryItem = await _context.Inventory
+                            .FirstOrDefaultAsync(i => i.ConsumableId == wc.ConsumableId);
+
+                        if (inventoryItem == null)
+                        {
+                            inventoryItem = new InventoryItem
+                            {
+                                ConsumableId = wc.ConsumableId,
+                                Quantity = 0,
+                                ReorderLevel = wc.ReorderLevel,
+                                LastUpdated = DateTime.Now
+                            };
+                            _context.Inventory.Add(inventoryItem);
+                            await _context.SaveChangesAsync();
+                        }
+
+                        // Create StockTake record
+                        var stockTake = new StockTake
+                        {
+                            InventoryItemId = inventoryItem.Id,
+                            WardConsumableId = wc.Id,
+                            QuantityCounted = item.CountedQuantity,
+                            LastUpdate = vm.StockTakeDate,
+                            Notes = item.Remarks,
+                            PerformedById = Guid.Parse(userId)
+                        };
+                        _context.StockItem.Add(stockTake);
+
+                        // Update ward consumable quantity
+                        int difference = item.CountedQuantity - wc.Quantity;
                         wc.Quantity = item.CountedQuantity;
                         wc.LastUpdated = vm.StockTakeDate;
+
+                        // Create stock transaction for the adjustment
+                        if (difference != 0)
+                        {
+                            var transaction = new StockTransaction
+                            {
+                                StockItemId = stockTake.Id,
+                                TransactionType = difference > 0 ? StockTransactionType.Restock : StockTransactionType.Adjustment,
+                                Quantity = Math.Abs(difference),
+                                TransactionDate = vm.StockTakeDate
+                            };
+                            _context.StockTransaction.Add(transaction);
+                        }
                     }
                 }
 
-                _context.SaveChanges();
+                await _context.SaveChangesAsync();
+                TempData["Success"] = "Stock take submitted successfully!";
+            }
+            else
+            {
+                TempData["Error"] = "No items to submit.";
             }
 
-            TempData["Success"] = "Stock take submitted successfully!";
             return RedirectToAction("Index");
+        }
+
+        // GET: StockTake/History
+        public async Task<IActionResult> History(DateTime? fromDate, DateTime? toDate, int? wardId, string performedBy)
+        {
+            var query = _context.StockItem
+                .Include(st => st.InventoryItem)
+                    .ThenInclude(i => i.Consumable)
+                .Include(st => st.WardConsumable)
+                    .ThenInclude(wc => wc.Ward)
+                .Include(st => st.PerformedBy)
+                .AsQueryable();
+
+            // Apply filters
+            if (fromDate.HasValue)
+            {
+                query = query.Where(st => st.LastUpdate >= fromDate.Value);
+            }
+
+            if (toDate.HasValue)
+            {
+                query = query.Where(st => st.LastUpdate <= toDate.Value.AddDays(1));
+            }
+
+            if (wardId.HasValue && wardId.Value > 0)
+            {
+                query = query.Where(st => st.WardConsumable.WardId == wardId.Value);
+            }
+
+            if (!string.IsNullOrEmpty(performedBy))
+            {
+                query = query.Where(st => st.PerformedBy.FirstName.Contains(performedBy) ||
+                                         st.PerformedBy.LastName.Contains(performedBy));
+            }
+
+            var stockTakes = await query
+                .OrderByDescending(st => st.LastUpdate)
+                .ToListAsync();
+
+            // Get wards for filter dropdown
+            ViewBag.Wards = await _context.Ward.OrderBy(w => w.Name).ToListAsync();
+            ViewBag.FromDate = fromDate?.ToString("yyyy-MM-dd");
+            ViewBag.ToDate = toDate?.ToString("yyyy-MM-dd");
+            ViewBag.WardId = wardId;
+            ViewBag.PerformedBy = performedBy;
+
+            return View(stockTakes);
         }
     }
 }
