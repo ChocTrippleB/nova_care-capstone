@@ -27,26 +27,81 @@ namespace WebApplicationMVC.Controllers
         }
 
         // GET: Patient
-        public async Task<IActionResult> Index(string searchString)
+        public async Task<IActionResult> Index(
+    string sortOrder,
+    string currentFilter,
+    string searchString,
+    string statusFilter)
         {
-            var query = _context.Patients
-                .Include(p => p.Doctor)
-                .Include(p => p.Ward)
-                .Include(p => p.Addresses)
-                .Where(p => p.IsActive);
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["NameSortParam"] = String.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
+            ViewData["DateSortParam"] = sortOrder == "Date" ? "date_desc" : "Date";
+            ViewData["StatusSortParam"] = sortOrder == "Status" ? "status_desc" : "Status";
 
-            if (!string.IsNullOrWhiteSpace(searchString))
+            if (searchString == null)
             {
-                query = query.Where(p =>
+                searchString = currentFilter;
+            }
+
+            ViewData["CurrentFilter"] = searchString;
+            ViewData["CurrentStatusFilter"] = statusFilter;
+
+            var patients = from p in _context.Patients
+                           .Include(p => p.Doctor)
+                           .Include(p => p.Ward)
+                           .Include(p => p.Addresses)
+                           select p;
+
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                patients = patients.Where(p =>
                     (p.FirstName + " " + p.LastName).Contains(searchString) ||
                     (p.Ward != null && p.Ward.Name.Contains(searchString))
                 );
             }
 
-            var patients = await query.ToListAsync();
-            ViewBag.ActivePatientsCount = patients.Count(p => p.IsActive);
-            ViewBag.ReadyForDischargeCount = patients.Count(p => p.Status == "ReadyForDischarge");
-            return View(patients);
+            if (!String.IsNullOrEmpty(statusFilter))
+            {
+                if (statusFilter == "Active")
+                {
+                    patients = patients.Where(p => p.Status != "ReadyForDischarge" && p.IsActive == true);
+                }
+                else if (statusFilter == "Discharged")
+                {
+                    patients = patients.Where(p => p.Status != "ReadyForDischarge" && p.IsActive == false);
+                }
+                else if (statusFilter == "ReadyForDischarge")
+                {
+                    patients = patients.Where(p => p.Status == "ReadyForDischarge");
+                }
+            }
+
+            switch (sortOrder)
+            {
+                case "name_desc":
+                    patients = patients.OrderByDescending(p => p.LastName).ThenByDescending(p => p.FirstName);
+                    break;
+                case "Date":
+                    patients = patients.OrderBy(p => p.AdmissionDate);
+                    break;
+                case "date_desc":
+                    patients = patients.OrderByDescending(p => p.AdmissionDate);
+                    break;
+                case "Status":
+                    patients = patients.OrderBy(p => p.Status == "ReadyForDischarge" ? 1 : (p.IsActive ? 2 : 3));
+                    break;
+                case "status_desc":
+                    patients = patients.OrderByDescending(p => p.Status == "ReadyForDischarge" ? 1 : (p.IsActive ? 2 : 3));
+                    break;
+                default:
+                    patients = patients.OrderBy(p => p.LastName).ThenBy(p => p.FirstName);
+                    break;
+            }
+
+            ViewBag.ActivePatientsCount = await _context.Patients.CountAsync(p => p.IsActive);
+            ViewBag.ReadyForDischargeCount = await _context.Patients.CountAsync(p => p.Status == "ReadyForDischarge");
+
+            return View(await patients.AsNoTracking().ToListAsync());
         }
 
         // GET: Patient/Details/5
@@ -356,11 +411,29 @@ namespace WebApplicationMVC.Controllers
         }
 
         // POST: Patient/Edit/5
+        // POST: Patient/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Patient patient)
         {
             if (id != patient.Id) return NotFound();
+
+            // Remove validation for navigation properties
+            ModelState.Remove("Doctor");
+            ModelState.Remove("Ward");
+            ModelState.Remove("Addresses");
+            ModelState.Remove("PatientVisits");
+            ModelState.Remove("Prescriptions");
+            ModelState.Remove("DischargeInstructions");
+            ModelState.Remove("medicalHistories");
+            ModelState.Remove("VisitSchedules");
+            ModelState.Remove("TreatPatients");
+            ModelState.Remove("PatientVitals");
+            ModelState.Remove("AdministerMedications");
+            ModelState.Remove("MedicationTimes");
+            ModelState.Remove("MedicineSchedules");
+            ModelState.Remove("DoctorNotifications");
+            ModelState.Remove("PatientMovements");
 
             if (ModelState.IsValid)
             {
@@ -378,6 +451,8 @@ namespace WebApplicationMVC.Controllers
                         var oldWard = await _context.Ward.FindAsync(existingPatient.WardId);
                         var newWard = await _context.Ward.FindAsync(patient.WardId);
 
+                        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
                         var transferMovement = new PatientMovement
                         {
                             PatientId = existingPatient.Id,
@@ -387,20 +462,30 @@ namespace WebApplicationMVC.Controllers
                             ToWardId = patient.WardId,
                             MovedAt = DateTime.Now,
                             Type = MovementType.Transfer,
-                            Notes = "Ward changed via edit"
+                            Notes = "Ward changed via edit",
+                            MovedById = !string.IsNullOrEmpty(userId) && Guid.TryParse(userId, out var guid) ? guid : (Guid?)null
                         };
 
                         _context.PatientMovement.Add(transferMovement);
                     }
 
+                    // Update ALL editable patient fields
                     existingPatient.FirstName = patient.FirstName;
                     existingPatient.LastName = patient.LastName;
+                    existingPatient.DateOfBirth = patient.DateOfBirth;
+                    existingPatient.Gender = patient.Gender;
+                    existingPatient.Email = patient.Email;
+                    existingPatient.ContactNumber = patient.ContactNumber;
                     existingPatient.DoctorId = patient.DoctorId;
                     existingPatient.WardId = patient.WardId;
+                    existingPatient.IsTakingMedication = patient.IsTakingMedication;
+                    existingPatient.MedicationName = patient.MedicationName;
 
-                    _context.Update(existingPatient);
+                    // Mark as modified
+                    _context.Entry(existingPatient).State = EntityState.Modified;
                     await _context.SaveChangesAsync();
 
+                    TempData["SuccessMessage"] = "Patient updated successfully!";
                     return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
@@ -409,6 +494,16 @@ namespace WebApplicationMVC.Controllers
                         return NotFound();
                     else
                         throw;
+                }
+            }
+
+            // If ModelState is invalid, log errors for debugging
+            foreach (var key in ModelState.Keys)
+            {
+                var errors = ModelState[key].Errors;
+                foreach (var error in errors)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Edit Validation Error [{key}]: {error.ErrorMessage}");
                 }
             }
 
