@@ -338,7 +338,7 @@
                 <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning-custom">
                     <i class="bi bi-pencil"></i> Edit Patient Info
                 </a>
-                <a href="@Url.Action("Create", "PatientMovements", new { patientId = Model.Id })" class="btn btn-info-custom">
+                <a href="@Url.Action("Create", "PatientMovement", new { patientId = Model.Id })" class="btn btn-info-custom">
                     <i class="bi bi-arrow-right"></i> Log New Movement
                 </a>
                 @if (User.IsInRole("Doctor") || User.IsInRole("Admin"))

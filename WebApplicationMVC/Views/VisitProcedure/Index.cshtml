@@ -33,7 +33,14 @@
         </div>
     }
 
-    
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
 
 
     <div class="card shadow-sm border-0">
@@ -54,6 +61,7 @@
                         <tr>
                             <th>#</th>
                             <th>Procedure Name</th>
+                            <th>Custom Procedure Name</th>
                             <th>Details</th>
                             <th>Time Performed</th>
                             <th>Actions</th>
@@ -67,6 +75,13 @@
                                 <tr>
                                     <td>@proc.Id</td>
                                     <td>@proc.ProceduralName</td>
+                                    <td>
+                                        @(
+                                          proc.ProceduralName == "Other"
+                                          ? (string.IsNullOrEmpty(proc.CustomProcedureName) ? "-" : proc.CustomProcedureName)
+                                          : "-"
+                                          )
+                                </td>
                                     <td>@proc.Details</td>
                                     <td>@proc.TimePerformed?.ToString("g")</td>
                                     <td>
@@ -126,7 +141,7 @@
                             </div>
                             <div class="modal-body">
                                 <input type="hidden" asp-for="VisitId" />
-
+                                @* <div asp-validation-summary="All" class="text-danger mb-3"></div> *@
                                 <div class="mb-3">
                                     <label asp-for="ProceduralName" class="form-label fw-semibold">Procedure</label>
                                     <select asp-for="ProceduralName" class="form-select" id="procedureSelect">

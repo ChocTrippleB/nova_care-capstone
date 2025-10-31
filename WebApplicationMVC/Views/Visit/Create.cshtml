@@ -20,7 +20,7 @@
                 <div class="card-body p-4">
                     <form asp-action="Create" method="post" id="visitForm">
                         @Html.AntiForgeryToken()
-                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        
                         <input type="hidden" asp-for="PatientId" />
 
                         <!-- Visit Type -->

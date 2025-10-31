@@ -42,13 +42,13 @@ namespace WebApplicationMVC.Models
         public DateTime? DischargeDate { get; set; }
         public bool IsActive { get; set; } = true;
 
-        // ----RelationShips----
+        
         [Required, ForeignKey(nameof(Doctor))]
         public Guid DoctorId { get; set; }
         public ApplicationUser? Doctor { get; set; }
 
         public int WardId { get; set; }
-        public Ward Ward { get; set; } = null!; // optional: navigation to Ward
+        public Ward Ward { get; set; } = null!; 
         
         [Display(Name = "Taking Medication?")]
         public bool IsTakingMedication { get; set; }

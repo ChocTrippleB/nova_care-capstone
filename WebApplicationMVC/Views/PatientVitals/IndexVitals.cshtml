@@ -130,7 +130,16 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="~/js/site.js"></script>
 
-<a asp-action="Index" asp-controller="Home" class="btn btn-danger">Close</a>
+@{
+    if (ViewBag.RoleName == "Nurse")
+    {
+        <a asp-controller="LoggedUser" asp-action="IndexNurse" class="btn btn-danger">Close</a>
+    }
+    if (ViewBag.RoleName == "Matron")
+    {
+        <a asp-controller="LoggedUser" asp-action="IndexMatron" class="btn btn-danger">Close</a>
+    }
+}
 
 @section Styles {
     <style>

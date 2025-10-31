@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client.Extensions.Msal;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using WebApplicationMVC.Data;
 using WebApplicationMVC.Models;
 
@@ -19,13 +19,23 @@ namespace WebApplicationMVC.Controllers
         }
 
         // GET: Ward
-        public async Task<IActionResult> Index()
+        
+        public async Task<IActionResult> Index(string searchString)
         {
-            var Ward = await _context.Ward
-                .Include(w => w.Beds)   // Load related beds
-                .ToListAsync();
+            
+            ViewData["CurrentFilter"] = searchString;
 
-            return View(Ward);
+            
+            var wards = from w in _context.Ward.Include(w => w.Beds)
+                        select w;
+
+            
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                wards = wards.Where(w => w.Name.Contains(searchString));
+            }
+
+            return View(await wards.ToListAsync());
         }
 
         // GET: Ward/Details/5
@@ -77,9 +87,9 @@ namespace WebApplicationMVC.Controllers
                 }
 
                 await _context.SaveChangesAsync();
-
                 return RedirectToAction(nameof(Index));
             }
+
             return View(ward);
         }
 
@@ -98,6 +108,7 @@ namespace WebApplicationMVC.Controllers
         }
 
         // POST: Ward/Edit/5
+        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("WardId,Name,TotalBeds")] Ward ward)
@@ -105,24 +116,30 @@ namespace WebApplicationMVC.Controllers
             if (ward == null) return BadRequest("Ward data is required.");
             if (id != ward.WardId) return NotFound();
 
+            var existingWard = await _context.Ward
+                .Include(w => w.Beds)
+                .FirstOrDefaultAsync(w => w.WardId == id);
+
+            if (existingWard == null) return NotFound();
+
             if (ModelState.IsValid)
             {
                 try
                 {
-                    var existingWard = await _context.Ward
-                        .Include(w => w.Beds)
-                        .FirstOrDefaultAsync(w => w.WardId == id);
+                    int occupiedBeds = existingWard.Beds.Count(b => b.IsOccupied);
 
-                    if (existingWard == null) return NotFound();
+                    if (ward.TotalBeds < occupiedBeds)
+                    {
+                        ModelState.AddModelError("TotalBeds", $"Cannot set total beds to {ward.TotalBeds}. There are already {occupiedBeds} occupied beds.");
+                        return View(existingWard);
+                    }
 
-                    // Update ward name
                     existingWard.Name = ward.Name;
 
-                    // If TotalBeds increased, generate new beds
                     if (ward.TotalBeds > existingWard.TotalBeds)
                     {
-                        int newBeds = ward.TotalBeds - existingWard.TotalBeds;
-                        for (int i = 1; i <= newBeds; i++)
+                        int newBedsCount = ward.TotalBeds - existingWard.TotalBeds;
+                        for (int i = 1; i <= newBedsCount; i++)
                         {
                             var bed = new Bed
                             {
@@ -133,10 +150,19 @@ namespace WebApplicationMVC.Controllers
                             _context.Beds.Add(bed);
                         }
                     }
+                    else if (ward.TotalBeds < existingWard.TotalBeds)
+                    {
+                        int bedsToRemoveCount = existingWard.TotalBeds - ward.TotalBeds;
+                        var bedsToRemove = existingWard.Beds
+                            .Where(b => !b.IsOccupied)
+                            .Take(bedsToRemoveCount)
+                            .ToList();
 
-                    // Update total/available beds
+                        _context.Beds.RemoveRange(bedsToRemove);
+                    }
+
                     existingWard.TotalBeds = ward.TotalBeds;
-                    existingWard.AvailableBeds = existingWard.Beds.Count(b => !b.IsOccupied);
+                    existingWard.AvailableBeds = ward.TotalBeds - occupiedBeds;
 
                     _context.Update(existingWard);
                     await _context.SaveChangesAsync();
@@ -150,7 +176,10 @@ namespace WebApplicationMVC.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            return View(ward);
+
+            existingWard.Name = ward.Name;
+            existingWard.TotalBeds = ward.TotalBeds;
+            return View(existingWard);
         }
 
         // GET: Ward/Delete/5
@@ -165,6 +194,7 @@ namespace WebApplicationMVC.Controllers
         }
 
         // POST: Ward/Delete/5
+        
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -173,14 +203,61 @@ namespace WebApplicationMVC.Controllers
                 .Include(w => w.Beds)
                 .FirstOrDefaultAsync(w => w.WardId == id);
 
-            if (ward != null)
+            if (ward == null)
             {
-                // Remove beds linked to the ward first
-                _context.Beds.RemoveRange(ward.Beds);
-                _context.Ward.Remove(ward);
-                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
             }
 
+            
+            var patientsInWard = await _context.Patients
+                .Where(p => p.WardId == id)
+                .ToListAsync();
+
+            if (patientsInWard.Any())
+            {
+                
+                var patientNames = string.Join(", ", patientsInWard.Select(p => $"{p.FirstName} {p.LastName}"));
+                TempData["ErrorMessage"] = $"Cannot delete Ward '{ward.Name}'. It must be empty. The following patient(s) are still assigned to it: {patientNames}. Please edit or transfer these patients first.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            
+            var bedIds = ward.Beds.Select(b => b.BedId).ToList();
+
+            
+            var bedMovements = await _context.PatientMovement
+                .Where(pm => pm.ToBedId != null && bedIds.Contains((int)pm.ToBedId))
+                .ToListAsync();
+            foreach (var movement in bedMovements) { movement.ToBedId = null; _context.Update(movement); }
+
+            var fromWardMovements = await _context.PatientMovement
+                .Where(pm => pm.FromWardId == id)
+                .ToListAsync();
+            foreach (var movement in fromWardMovements) { movement.FromWardId = null; _context.Update(movement); }
+
+            var toWardMovements = await _context.PatientMovement
+                .Where(pm => pm.ToWardId == id)
+                .ToListAsync();
+            
+            foreach (var movement in toWardMovements) { movement.ToWardId = null; _context.Update(movement); }
+
+            await _context.SaveChangesAsync(); 
+
+            
+            foreach (var bed in ward.Beds.Where(b => b.PatientId != null))
+            {
+                bed.PatientId = null;
+                _context.Update(bed);
+            }
+            await _context.SaveChangesAsync(); 
+
+            
+            _context.Beds.RemoveRange(ward.Beds); // Delete all beds
+            _context.Ward.Remove(ward);           // Delete the ward
+
+            await _context.SaveChangesAsync(); 
+
+            TempData["SuccessMessage"] = $"Ward '{ward.Name}' and its beds were successfully deleted.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -190,3 +267,4 @@ namespace WebApplicationMVC.Controllers
         }
     }
 }
+
