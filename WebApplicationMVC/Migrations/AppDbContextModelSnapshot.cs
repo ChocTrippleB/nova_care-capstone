@@ -140,7 +140,7 @@ namespace WebApplicationMVC.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<DateTime?>("CreatedOn")
+                    b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsActive")
@@ -1007,7 +1007,7 @@ namespace WebApplicationMVC.Migrations
                     b.Property<DateTime>("MovedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("MovedById")
+                    b.Property<Guid?>("MovedById")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Notes")
@@ -1968,8 +1968,7 @@ namespace WebApplicationMVC.Migrations
                     b.HasOne("WebApplicationMVC.Models.ApplicationUser", "MovedBy")
                         .WithMany("PatientMovement")
                         .HasForeignKey("MovedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("WebApplicationMVC.Models.Patient", "Patient")
                         .WithMany("PatientMovements")

@@ -40,7 +40,8 @@ namespace WebApplicationMVC.Models
         [Required(ErrorMessage = "Movement date/time is required.")]
         public DateTime MovedAt { get; set; } = DateTime.Now;
 
-        public Guid MovedById { get; set; }
+        public Guid? MovedById { get; set; }
+        [ForeignKey(nameof(MovedById))]
         public virtual ApplicationUser? MovedBy { get; set; }
 
         public MovementType Type { get; set; } = MovementType.Transfer;

@@ -18,17 +18,25 @@
     </div>
 </div>
 
-<!-- Search bar -->
 <form method="get" asp-action="Index" class="mb-4">
     <div class="input-group">
         <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="Search patients by name or ward..." />
-        <button class="btn btn-search" type="submit"><i class="bi bi-search"></i> Search</button>
+
+        <select name="statusFilter" class="form-select" style="max-width: 200px; border-left: 0;">
+            <option value="">All Statuses</option>
+            <option value="Active" selected="@(ViewData["CurrentStatusFilter"] as string == "Active")">Active</option>
+            <option value="ReadyForDischarge" selected="@(ViewData["CurrentStatusFilter"] as string == "ReadyForDischarge")">Ready for Discharge</option>
+            <option value="Discharged" selected="@(ViewData["CurrentStatusFilter"] as string == "Discharged")">Discharged</option>
+        </select>
+        <button class="btn btn-search" type="submit"><i class="bi bi-search"></i> Filter</button>
+
+        <a asp-action="Index" class="btn btn-outline-secondary" title="Clear Filters"><i class="bi bi-x-lg"></i></a>
     </div>
 </form>
 
+
 @if (Model != null && Model.Any())
 {
-    <!-- Quick stats -->
     <div class="row g-4 mb-4">
         <div class="col-md-6">
             <div class="stat-card active">
@@ -50,7 +58,6 @@
         </div>
     </div>
 
-    <!-- Patient Table -->
     <div class="card-custom shadow-sm">
         <div class="card-header-custom">
             <h5><i class="bi bi-table"></i> Patient List</h5>
@@ -59,14 +66,35 @@
             <table class="table align-middle">
                 <thead>
                     <tr>
-                        <th>#</th>
-                        <th>Patient Name</th>
+
+                        <th class="sortable-header">
+                            <a asp-action="Index"
+                               asp-route-sortOrder="@ViewData["NameSortParam"]"
+                               asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                               asp-route-statusFilter="@ViewData["CurrentStatusFilter"]">
+                                Patient Name <i class="bi bi-arrow-down-up sort-icon"></i>
+                            </a>
+                        </th>
                         <th>Gender</th>
                         <th>Age</th>
                         <th>Ward</th>
                         <th>Doctor</th>
-                        <th>Admission Date</th>
-                        <th>Status</th>
+                        <th class="sortable-header">
+                            <a asp-action="Index"
+                               asp-route-sortOrder="@ViewData["DateSortParam"]"
+                               asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                               asp-route-statusFilter="@ViewData["CurrentStatusFilter"]">
+                                Admission Date <i class="bi bi-arrow-down-up sort-icon"></i>
+                            </a>
+                        </th>
+                        <th class="sortable-header">
+                            <a asp-action="Index"
+                               asp-route-sortOrder="@ViewData["StatusSortParam"]"
+                               asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                               asp-route-statusFilter="@ViewData["CurrentStatusFilter"]">
+                                Status <i class="bi bi-arrow-down-up sort-icon"></i>
+                            </a>
+                        </th>
                         <th class="text-center">Actions</th>
                     </tr>
                 </thead>
@@ -74,7 +102,7 @@
                     @foreach (var p in Model)
                     {
                         <tr>
-                            <td><strong>#@p.Id</strong></td>
+
                             <td>@p.FirstName @p.LastName</td>
                             <td>@p.Gender</td>
                             <td>@((DateTime.Now - p.DateOfBirth).Days / 365) yrs</td>
@@ -134,6 +162,26 @@ else
 
 @section Styles {
     <style>
+        /* === ADDED STYLES FOR SORTING === */
+        .sortable-header a {
+            text-decoration: none;
+            color: inherit; /* Inherit color from header */
+            font-weight: bold;
+        }
+
+            .sortable-header a:hover {
+                color: #555; /* Darken text on hover */
+                text-decoration: none;
+            }
+
+        .sortable-header .sort-icon {
+            font-size: 0.8em;
+            margin-left: 4px;
+            color: #aaa;
+            font-weight: normal;
+        }
+        /* ================================ */
+
         /* Page header */
         .page-title {
             font-weight: 700;
@@ -167,6 +215,16 @@ else
             background-color: #8B1538;
             color: white;
             border-radius: 0 8px 8px 0;
+        }
+
+        /* Fix for clear button radius */
+        .input-group > .btn-outline-secondary {
+            border-radius: 0 8px 8px 0;
+            margin-left: -1px; /* Overlap border */
+        }
+
+        .input-group > .btn-search {
+            border-radius: 0;
         }
 
         /* Stat cards */

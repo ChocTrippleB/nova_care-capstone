@@ -185,8 +185,8 @@ namespace WebApplicationMVC.Controllers
             return View(medication);
         }
 
-        // POST: Consumables/Delete/5
-        [HttpPost, ActionName("Deletet")]
+        // POST: Medication/Delete/5
+        [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {

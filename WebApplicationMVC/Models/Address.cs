@@ -5,6 +5,7 @@ namespace WebApplicationMVC.Models
 {
     public class Address
     {
+        [Key]
         public Guid Id { get; set; }
 
         // FK to ApplicationUser
@@ -14,11 +15,12 @@ namespace WebApplicationMVC.Models
         [ForeignKey(nameof(UserId))]
         public virtual ApplicationUser User { get; set; } = null!;
 
+        // FK to Patient i kept the typo to match existing DB column
         [Required]
-        public int? PatientdId { get; set; }
-        [ForeignKey(nameof(PatientdId))]
-        public virtual Patient? Patient { get; set; }
+        public int PatientdId { get; set; }
 
+        [ForeignKey(nameof(PatientdId))]
+        public virtual Patient Patient { get; set; } = null!;
 
         [Required, StringLength(100)]
         public string Street { get; set; } = string.Empty;
@@ -37,9 +39,8 @@ namespace WebApplicationMVC.Models
 
         public bool IsActive { get; set; } = true;
 
-
-        //Audit Columns
-        public DateTime? CreatedOn { get; set; }
+        // Audit Columns
+        public DateTime CreatedOn { get; set; } = DateTime.Now;
         public DateTime? ModifiedOn { get; set; }
     }
 }

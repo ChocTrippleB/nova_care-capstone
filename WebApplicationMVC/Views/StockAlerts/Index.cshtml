@@ -46,6 +46,128 @@
         </div>
     </div>
 
+    <!-- Filters Card -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-funnel-fill me-2"></i>
+                Filter & Search
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <!-- Search -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-search me-1"></i>
+                        Search Item
+                    </label>
+                    <input type="text" id="searchItem" class="form-control" placeholder="Search by name...">
+                </div>
+
+                <!-- Category Filter -->
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-tag me-1"></i>
+                        Category
+                    </label>
+                    <select id="categoryFilter" class="form-select">
+                        <option value="">All Categories</option>
+                        <option value="Medication">Medication</option>
+                        <option value="Consumable">Consumable</option>
+                    </select>
+                </div>
+
+                <!-- Location Filter -->
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        Location
+                    </label>
+                    <select id="locationFilter" class="form-select">
+                        <option value="">All Locations</option>
+                        <option value="Inventory">Inventory</option>
+                        @foreach (var alert in Model)
+                        {
+                            var location = alert.WardMedication?.Ward?.Name ?? alert.WardConsumable?.Ward?.Name ?? "";
+                            if (!string.IsNullOrEmpty(location))
+                            {
+                                <option value="@location">@location</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <!-- Status Filter -->
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-flag me-1"></i>
+                        Status
+                    </label>
+                    <select id="statusFilter" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="Out of Stock">Out of Stock</option>
+                        <option value="Low Stock">Low Stock</option>
+                        <option value="OK">OK</option>
+                    </select>
+                </div>
+
+                <!-- Sort By -->
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-sort-down me-1"></i>
+                        Sort By
+                    </label>
+                    <select id="sortBy" class="form-select">
+                        <option value="date-desc">Date (Newest)</option>
+                        <option value="date-asc">Date (Oldest)</option>
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="quantity-asc">Quantity (Low to High)</option>
+                        <option value="quantity-desc">Quantity (High to Low)</option>
+                    </select>
+                </div>
+
+                <!-- Clear Button -->
+                <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-outline-secondary w-100" id="clearFilters">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Filters -->
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span class="text-muted me-2">Quick Filters:</span>
+                        <button class="btn btn-sm btn-outline-danger quick-filter" data-status="Out of Stock">
+                            <i class="bi bi-exclamation-octagon"></i> Out of Stock Only
+                        </button>
+                        <button class="btn btn-sm btn-outline-warning quick-filter" data-status="Low Stock">
+                            <i class="bi bi-exclamation-triangle"></i> Low Stock Only
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary quick-filter" data-category="Medication">
+                            <i class="bi bi-capsule"></i> Medications Only
+                        </button>
+                        <button class="btn btn-sm btn-outline-info quick-filter" data-category="Consumable">
+                            <i class="bi bi-box"></i> Consumables Only
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Count -->
+            <div class="row mt-3">
+                <div class="col-12">
+                    <p class="text-muted mb-0">
+                        Showing <strong id="visibleCount">@Model.Count()</strong> of <strong>@Model.Count()</strong> alerts
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Alerts Table -->
     <div class="card shadow-sm">
         @* <div class="card-header bg-indigo-500">
@@ -55,7 +177,7 @@
             <div class="table-responsive">
                 <table class="table table-striped mb-0">
                     <thead class="table-success">
-                        <tr class="font-monospace fw-bolder ">
+                        <tr class="fw-bolder ">
                             <th>Item Name</th>
                             <th>Category</th>
                             <th>Location</th>
@@ -99,9 +221,15 @@
                                 _ => "bg-secondary"
                             };
 
-                            <tr class="text-gray-700 fw-semibold">
+                            <tr class="alert-row"
+                                data-name="@name.ToLower()"
+                                data-category="@category"
+                                data-location="@location"
+                                data-status="@status"
+                                data-quantity="@alert.CurrentQuantity"
+                                data-date="@alert.CreatedAt.ToString("yyyy-MM-dd")">
                                 <td>@name</td>
-                                <td >@category</td>
+                                <td>@category</td>
                                 <td>@location</td>
                                 <td>@alert.CurrentQuantity</td>
                                 <td class="pl-3">@alert.ReorderLevel</td>
@@ -238,6 +366,127 @@
             document.getElementById('CategorySupplier').value = button.getAttribute('data-category');
             document.getElementById('ConsumableId').value = button.getAttribute('data-consumableid') || '';
             document.getElementById('MedicationId').value = button.getAttribute('data-medicationid') || '';
+        });
+
+        // Filter and Sort functionality
+        const searchInput = document.getElementById('searchItem');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const locationFilter = document.getElementById('locationFilter');
+        const statusFilter = document.getElementById('statusFilter');
+        const sortBy = document.getElementById('sortBy');
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        const quickFilterBtns = document.querySelectorAll('.quick-filter');
+
+        function applyFilters() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const categoryValue = categoryFilter.value;
+            const locationValue = locationFilter.value;
+            const statusValue = statusFilter.value;
+
+            const rows = document.querySelectorAll('.alert-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name');
+                const category = row.getAttribute('data-category');
+                const location = row.getAttribute('data-location');
+                const status = row.getAttribute('data-status');
+
+                let show = true;
+
+                // Search filter
+                if (searchTerm && !name.includes(searchTerm)) {
+                    show = false;
+                }
+
+                // Category filter
+                if (categoryValue && category !== categoryValue) {
+                    show = false;
+                }
+
+                // Location filter
+                if (locationValue && location !== locationValue) {
+                    show = false;
+                }
+
+                // Status filter
+                if (statusValue && status !== statusValue) {
+                    show = false;
+                }
+
+                if (show) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            document.getElementById('visibleCount').textContent = visibleCount;
+        }
+
+        function applySorting() {
+            const tbody = document.querySelector('.alert-row').parentNode;
+            const rows = Array.from(tbody.querySelectorAll('.alert-row'));
+
+            rows.sort((a, b) => {
+                const sortValue = sortBy.value;
+
+                switch(sortValue) {
+                    case 'name-asc':
+                        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
+                    case 'name-desc':
+                        return b.getAttribute('data-name').localeCompare(a.getAttribute('data-name'));
+                    case 'quantity-asc':
+                        return parseInt(a.getAttribute('data-quantity')) - parseInt(b.getAttribute('data-quantity'));
+                    case 'quantity-desc':
+                        return parseInt(b.getAttribute('data-quantity')) - parseInt(a.getAttribute('data-quantity'));
+                    case 'date-asc':
+                        return a.getAttribute('data-date').localeCompare(b.getAttribute('data-date'));
+                    case 'date-desc':
+                        return b.getAttribute('data-date').localeCompare(a.getAttribute('data-date'));
+                    default:
+                        return 0;
+                }
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', applyFilters);
+        categoryFilter.addEventListener('change', applyFilters);
+        locationFilter.addEventListener('change', applyFilters);
+        statusFilter.addEventListener('change', applyFilters);
+        sortBy.addEventListener('change', function() {
+            applySorting();
+            applyFilters();
+        });
+
+        // Quick filters
+        quickFilterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const status = this.getAttribute('data-status');
+                const category = this.getAttribute('data-category');
+
+                if (status) {
+                    statusFilter.value = status;
+                }
+                if (category) {
+                    categoryFilter.value = category;
+                }
+                applyFilters();
+            });
+        });
+
+        // Clear filters
+        clearFiltersBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            categoryFilter.value = '';
+            locationFilter.value = '';
+            statusFilter.value = '';
+            sortBy.value = 'date-desc';
+            applyFilters();
         });
     </script>
 }

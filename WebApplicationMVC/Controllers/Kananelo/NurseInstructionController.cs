@@ -24,7 +24,11 @@ namespace WebApplicationMVC.Models.Kananelo
 		public async Task<IActionResult> Index()
 		{
 			var patients = await _context.Patients
-				.Include(p=> p.Ward)
+				.Include(p => p.Ward)
+				.Include(p => p.PatientVisits)
+					.ThenInclude(v => v.PatientInstructions)
+				.Where(p => p.IsActive &&
+							p.PatientVisits.Any(v => v.PatientInstructions.Any()))
 				.ToListAsync();
 
 			return View(patients);
@@ -73,7 +77,7 @@ namespace WebApplicationMVC.Models.Kananelo
 			instruction.CompletedAt = DateTime.Now;
 			await _context.SaveChangesAsync();
 
-			return RedirectToAction("ViewInstructions","NurseInstruction", new { patientId = instruction.Visit.PatientId });
+			return RedirectToAction("InstructionsView","NurseInstruction", new { id = instruction.Visit.PatientId });
 		}
 
 		// Re-enabled PDF download with async, null-safety and using MemoryStream properly
