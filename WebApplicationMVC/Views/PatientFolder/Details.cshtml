@@ -82,18 +82,19 @@
 							@foreach(var medical in Model.medicalHistories)
 							{
 								<li>
-									<strong>Has Allergies:</strong>@medical.HasAllergies<br />
-									<strong>Allergy Details:</strong>@medical.AllergyDetails<br />
-									<strong>Chronic Illiness:</strong>@medical.HasChronicIllness<br />
-									<strong>Is the Patient pregnant:</strong>@medical.IsPregnant<br />
-									<strong>Does the patient use contraceptives:</strong>@medical.UsesContraceptives<br />
-									<strong>Does the Patient Smoke:</strong>@medical.Smokes<br />
-									<strong>Does the patinet consumes alcohol:</strong>@medical.DrinksAlcohol<br />
-									<strong>Does the patient have family diabetes:</strong>@medical.FamilyDiabetes<br />
-									<strong>Has Allergies:</strong>@medical.FamilyCancer<br />
-									<strong>Has Allergies:</strong>@medical.FamilyHeartDisease<br />
-									<strong>Has Allergies:</strong>@medical.OtherNotes<br />
+									<strong>Has Allergies:</strong> @(medical.HasAllergies ? "Yes" : "No")<br />
+									<strong>Allergy Details:</strong> @medical.AllergyDetails<br />
+									<strong>Chronic Illness:</strong> @(medical.HasChronicIllness ? "Yes" : "No")<br />
+									<strong>Is the Patient Pregnant:</strong> @(medical.IsPregnant ? "Yes" : "No")<br />
+									<strong>Does the Patient Use Contraceptives:</strong> @(medical.UsesContraceptives ? "Yes" : "No")<br />
+									<strong>Does the Patient Smoke:</strong> @(medical.Smokes ? "Yes" : "No")<br />
+									<strong>Does the Patient Consume Alcohol:</strong> @(medical.DrinksAlcohol ? "Yes" : "No")<br />
+									<strong>Family Diabetes:</strong> @(medical.FamilyDiabetes ? "Yes" : "No")<br />
+									<strong>Family Cancer:</strong> @(medical.FamilyCancer ? "Yes" : "No")<br />
+									<strong>Family Heart Disease:</strong> @(medical.FamilyHeartDisease ? "Yes" : "No")<br />
+									<strong>Other Notes:</strong> @medical.OtherNotes
 								</li>
+
 							}
 						</ul>
 					}
