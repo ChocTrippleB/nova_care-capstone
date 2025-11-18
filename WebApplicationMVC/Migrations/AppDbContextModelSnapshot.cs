@@ -175,7 +175,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Addresses");
+                    b.ToTable("Addresses", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.ApplicationRole", b =>
@@ -382,7 +382,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("Bed");
+                    b.ToTable("Bed", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.CalenderNotifications", b =>
@@ -426,7 +426,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("Roles");
 
-                    b.ToTable("CalenderNotifications");
+                    b.ToTable("CalenderNotifications", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Consumable", b =>
@@ -457,7 +457,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Consumable");
+                    b.ToTable("Consumable", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.DischargeInstruction", b =>
@@ -506,7 +506,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("DischargeInstruction");
+                    b.ToTable("DischargeInstruction", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.DispenseRecord", b =>
@@ -535,7 +535,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PrescriptionItemId");
 
-                    b.ToTable("DispenseRecord");
+                    b.ToTable("DispenseRecord", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.InventoryItem", b =>
@@ -567,7 +567,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("MedicationId");
 
-                    b.ToTable("Inventory");
+                    b.ToTable("Inventory", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.AdministerMedication", b =>
@@ -598,7 +598,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("AdministerMedications");
+                    b.ToTable("AdministerMedications", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.DoctorNotifications", b =>
@@ -636,7 +636,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("AskForAssistance");
+                    b.ToTable("AskForAssistance", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.MedicationTime", b =>
@@ -667,7 +667,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("MedicationTime");
+                    b.ToTable("MedicationTime", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.MedicineSchedule", b =>
@@ -700,7 +700,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PrescriptionId");
 
-                    b.ToTable("MedicineSchedules");
+                    b.ToTable("MedicineSchedules", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.PatientVitals", b =>
@@ -747,7 +747,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientID");
 
-                    b.ToTable("PatientVitals");
+                    b.ToTable("PatientVitals", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Kananelo.TreatPatient", b =>
@@ -777,7 +777,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatienId");
 
-                    b.ToTable("TreatPatients");
+                    b.ToTable("TreatPatients", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.MedicalHistory", b =>
@@ -837,7 +837,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("MedicalHistory");
+                    b.ToTable("MedicalHistory", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Medication", b =>
@@ -866,7 +866,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Medication");
+                    b.ToTable("Medication", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Patient", b =>
@@ -932,7 +932,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("Patients");
+                    b.ToTable("Patients", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientInstruction", b =>
@@ -985,7 +985,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("VisitId");
 
-                    b.ToTable("PatientInstruction");
+                    b.ToTable("PatientInstruction", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientMovement", b =>
@@ -1042,7 +1042,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("ToWardId");
 
-                    b.ToTable("PatientMovement");
+                    b.ToTable("PatientMovement", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PatientVisit", b =>
@@ -1088,7 +1088,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("PatientVisit");
+                    b.ToTable("PatientVisit", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Prescription", b =>
@@ -1126,7 +1126,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("Prescription");
+                    b.ToTable("Prescription", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.PrescriptionItem", b =>
@@ -1162,7 +1162,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("PrescriptionItem");
+                    b.ToTable("PrescriptionItem", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockAlert", b =>
@@ -1206,7 +1206,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("StockAlerts");
+                    b.ToTable("StockAlerts", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockRequest", b =>
@@ -1243,7 +1243,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("StockRequest");
+                    b.ToTable("StockRequest", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockRequestItem", b =>
@@ -1283,7 +1283,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("StockRequestItem");
+                    b.ToTable("StockRequestItem", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockTake", b =>
@@ -1325,7 +1325,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardMedicationId");
 
-                    b.ToTable("StockItem");
+                    b.ToTable("StockItem", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.StockTransaction", b =>
@@ -1357,7 +1357,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("StockItemId");
 
-                    b.ToTable("StockTransaction");
+                    b.ToTable("StockTransaction", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.SupplierOrder", b =>
@@ -1385,7 +1385,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SupplierOrders");
+                    b.ToTable("SupplierOrders", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.SupplierOrderItem", b =>
@@ -1421,7 +1421,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("SupplierOrderId");
 
-                    b.ToTable("SupplierOrderItem");
+                    b.ToTable("SupplierOrderItem", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.VisitProcedure", b =>
@@ -1461,7 +1461,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("VisitId");
 
-                    b.ToTable("VisitProcedure");
+                    b.ToTable("VisitProcedure", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.VisitSchedule", b =>
@@ -1513,7 +1513,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("VisitSchedule");
+                    b.ToTable("VisitSchedule", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.Ward", b =>
@@ -1537,7 +1537,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasKey("WardId");
 
-                    b.ToTable("Ward");
+                    b.ToTable("Ward", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.WardConsumable", b =>
@@ -1569,7 +1569,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("WardConsumable");
+                    b.ToTable("WardConsumable", (string)null);
                 });
 
             modelBuilder.Entity("WebApplicationMVC.Models.WardMedication", b =>
@@ -1598,7 +1598,7 @@ namespace WebApplicationMVC.Migrations
 
                     b.HasIndex("WardId");
 
-                    b.ToTable("WardMedication");
+                    b.ToTable("WardMedication", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

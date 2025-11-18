@@ -1,0 +1,98 @@
+public async Task<IActionResult> Index(
+    string sortOrder, 
+    string currentFilter, 
+    string searchString, 
+    string statusFilter)
+{
+    // --- 1. Set up ViewData for Sorting Links ---
+    // These strings are toggles. Clicking "Name" changes the param to "name_desc".
+    // Clicking it again changes it back to "" (default, which is name_asc).
+    ViewData["CurrentSort"] = sortOrder;
+    ViewData["NameSortParam"] = String.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
+    ViewData["DateSortParam"] = sortOrder == "Date" ? "date_desc" : "Date";
+    ViewData["StatusSortParam"] = sortOrder == "Status" ? "status_desc" : "Status";
+
+
+    // --- 2. Handle Search String ---
+    // If a new search is performed, reset to page 1 (if you have paging).
+    // If not, use the "currentFilter" value from the sort links.
+    if (searchString == null)
+    {
+        searchString = currentFilter;
+    }
+    
+    // --- 3. Store Filters in ViewData for "Sticky" Form ---
+    // This makes the search box and dropdown remember their values.
+    ViewData["CurrentFilter"] = searchString;
+    ViewData["CurrentStatusFilter"] = statusFilter;
+
+
+    // --- 4. Start the Database Query ---
+    // I'm assuming your DbContext is _context and patients are _context.Patients
+    // Make sure to .Include() related data like Ward and Doctor!
+    var patients = from p in _context.Patients
+                   .Include(p => p.Ward)
+                   .Include(p => p.Doctor)
+                   select p;
+
+    // --- 5. Apply Search Filter (Your existing logic) ---
+    if (!String.IsNullOrEmpty(searchString))
+    {
+        patients = patients.Where(p => p.LastName.Contains(searchString)
+                               || p.FirstName.Contains(searchString)
+                               || (p.Ward != null && p.Ward.Name.Contains(searchString)));
+    }
+
+    // --- 6. Apply NEW Status Filter ---
+    // This logic exactly matches the `if/else` block in your view's table.
+    if (!String.IsNullOrEmpty(statusFilter))
+    {
+        if (statusFilter == "Active")
+        {
+            patients = patients.Where(p => p.Status != "ReadyForDischarge" && p.IsActive == true);
+        }
+        else if (statusFilter == "Discharged")
+        {
+            patients = patients.Where(p => p.Status != "ReadyForDischarge" && p.IsActive == false);
+        }
+        else if (statusFilter == "ReadyForDischarge")
+        {
+            patients = patients.Where(p => p.Status == "ReadyForDischarge");
+        }
+    }
+
+    // --- 7. Apply NEW Sorting ---
+    switch (sortOrder)
+    {
+        case "name_desc":
+            patients = patients.OrderByDescending(p => p.LastName).ThenByDescending(p => p.FirstName);
+            break;
+        case "Date":
+            patients = patients.OrderBy(p => p.AdmissionDate);
+            break;
+        case "date_desc":
+            patients = patients.OrderByDescending(p => p.AdmissionDate);
+            break;
+        case "Status":
+            // This sorts by Ready -> Active -> Discharged
+            patients = patients.OrderBy(p => p.Status == "ReadyForDischarge" ? 1 : (p.IsActive ? 2 : 3));
+            break;
+        case "status_desc":
+            // This sorts by Discharged -> Active -> Ready
+            patients = patients.OrderByDescending(p => p.Status == "ReadyForDischarge" ? 1 : (p.IsActive ? 2 : 3));
+            break;
+        default: // Default sort is by Name Ascending
+            patients = patients.OrderBy(p => p.LastName).ThenBy(p => p.FirstName);
+            break;
+    }
+
+    // --- 8. Add your ViewBag stats (you already have this code) ---
+    ViewBag.ActivePatientsCount = await _context.Patients.CountAsync(p => p.IsActive);
+    ViewBag.ReadyForDischargeCount = await _context.Patients.CountAsync(p => p.Status == "ReadyForDischarge");
+    // ... etc ...
+
+
+    // --- 9. Execute query and return view ---
+    // The .AsNoTracking() is a good performance boost for read-only lists.
+    return View(await patients.AsNoTracking().ToListAsync());
+}

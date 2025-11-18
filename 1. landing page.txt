@@ -1,0 +1,10 @@
+1. landing page 
+3.logo on nav bar
+2.the services make it match each serice and also have a uniform footer, the custom programs is just blank 
+3. put the proper "why choose us" content that's for splendid trainers
+4. meet our team its just gonna be 3 people (Mumba Kunda - Managing Partner - South Africa,Sibongile Domingo Mukula - Partner / Operations Director Zambia,Emmanuel Mukula - Managing Partner Zambia/South Africa) the name of the images in the same order :all in the same folder so here \Splendid\assets\img\meet the team\mumba.jpg",sibongile.jpg,emmanuel.jpg no need for the social media you can remove the icons there 
+5.make the testimonials annomuous make just 2 one with Zambia and one for south afrrica 
+6. have a nav bar that corresponds
+7.whatsapp intergrattion
+
+6. make the form to be like this : inster screen short ill use formspree to make it here is the end point https://formspree.io/f/xjkpajlq 

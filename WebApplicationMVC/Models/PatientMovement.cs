@@ -48,6 +48,7 @@ namespace WebApplicationMVC.Models
 
         public string? Notes { get; set; }
 
+
     }
 
     public enum MovementType
@@ -55,6 +56,6 @@ namespace WebApplicationMVC.Models
         Admission,
         Transfer,
         Discharge,
-        Temporary     // Temporary movement (surgery, radiology, etc.)
+        Temporary     // Temporary movement 
     }
 }
