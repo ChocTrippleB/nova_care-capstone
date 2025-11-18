@@ -363,6 +363,8 @@ namespace WebApplicationMVC.Controllers
                     await _context.SaveChangesAsync();
                 }
             }
+            
+
 
             TempData["SuccessMessage"] = "Patient admitted successfully!";
             return RedirectToAction(nameof(Index));
