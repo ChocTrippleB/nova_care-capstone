@@ -4,14 +4,15 @@
 }
 
 <div class="beds-container">
-    <h2 class="section-title"><i class="bi bi-grid-3x3-gap-fill"></i> Bed Management</h2>
-    <p class="text-muted mb-4">Monitor beds, occupancy, and assigned patients</p>
-
-    @* <div class="mb-4 text-end">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="section-title"><i class="bi bi-grid-3x3-gap-fill"></i> Bed Management</h2>
+            <p class="text-muted mb-0">Monitor beds, occupancy, and assigned patients</p>
+        </div>
         <a href="@Url.Action("Create")" class="btn btn-primary btn-add">
-            <i class="bi bi-plus-circle"></i> Add New Bed
+            <i class="bi bi-plus-circle"></i> Create Bed
         </a>
-    </div> *@
+    </div>
 
     <div class="row g-4 mb-4">
         <div class="col-md-3">
@@ -44,13 +45,40 @@
 
     <div class="card shadow-sm">
         <div class="card-header bg-light">
-            <h5 class="mb-0">All Beds</h5>
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <h5 class="mb-0">All Beds</h5>
+                </div>
+                <div class="col-md-8">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search by bed name or patient...">
+                        </div>
+                        <div class="col-md-4">
+                            <select id="wardFilter" class="form-select">
+                                <option value="">All Wards</option>
+                                @foreach (var ward in Model.Select(b => b.Ward?.Name).Distinct().Where(w => !string.IsNullOrEmpty(w)).OrderBy(w => w))
+                                {
+                                    <option value="@ward">@ward</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="statusFilter" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="available">Available</option>
+                                <option value="occupied">Occupied</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="card-body p-0">
             @if (Model.Any())
             {
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0" id="bedsTable">
                         <thead class="table-light">
                             <tr>
                                 <th>Bed Name</th>
@@ -63,7 +91,10 @@
                         <tbody>
                             @foreach (var bed in Model.OrderBy(b => b.Ward.Name).ThenBy(b => b.Name))
                             {
-                                <tr>
+                                <tr data-bed-name="@bed.Name.ToLower()"
+                                    data-ward="@(bed.Ward?.Name ?? "")"
+                                    data-status="@(bed.IsOccupied ? "occupied" : "available")"
+                                    data-patient="@(bed.Patient != null ? (bed.Patient.FirstName + " " + bed.Patient.LastName).ToLower() : "")">
                                     <td class="fw-semibold">@bed.Name</td>
                                     <td>
                                         <span class="badge ward-badge @(bed.Ward?.Name?.Replace(" ", "").ToLower())">
@@ -96,22 +127,17 @@
                                         <a href="@Url.Action("Details", new { id = bed.BedId })" class="btn btn-sm btn-outline-primary me-1" title="View">
                                             <i class="bi bi-eye"></i>
                                         </a>
-                                        <a href="@Url.Action("Edit", new { id = bed.BedId })" class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                        <a href="@Url.Action("Edit", new { id = bed.BedId })" class="btn btn-sm btn-outline-warning" title="Edit">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        @if (!bed.IsOccupied)
-                                        {
-                                            <a href="@Url.Action("Delete", new { id = bed.BedId })"
-                                               class="btn btn-sm btn-outline-danger"
-                                               onclick="return confirm('Delete this bed?')" title="Delete">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
-                                        }
                                     </td>
                                 </tr>
                             }
                         </tbody>
                     </table>
+                </div>
+                <div id="noResults" class="p-4 text-center text-muted" style="display: none;">
+                    <i class="bi bi-search"></i> No beds found matching your criteria.
                 </div>
             }
             else
@@ -139,7 +165,7 @@
             color: #2c3e50;
             font-weight: 600;
             font-size: 1.6rem;
-            margin-bottom: 1rem;
+            margin-bottom: 0.5rem;
             position: relative;
         }
 
@@ -209,15 +235,12 @@
             color: #dc2626;
         }
 
-        /* ===== THIS IS THE FIX ===== */
-        /* Default fallback for all ward badges */
+        /* Ward badges */
         .ward-badge {
-            background: #f1f5f9; /* Light grey background */
-            color: #475569; /* Dark grey-blue text */
+            background: #f1f5f9;
+            color: #475569;
         }
-            /* =========================== */
 
-            /* Ward colour-coding (these will override the default) */
             .ward-badge.generalward {
                 background: #f0f9ff;
                 color: #0369a1;
@@ -233,17 +256,10 @@
                 color: #dc2626;
             }
 
-            /* BRIGHTER pediatrics colour */
             .ward-badge.pediatrics {
-                background: #d1fae5; /* brighter mint green */
-                color: #047857; /* deep teal text */
+                background: #d1fae5;
+                color: #047857;
                 border: 1px solid #10b981;
-            }
-
-            /* This .other rule is no longer needed as the base .ward-badge handles it, but it's fine to leave */
-            .ward-badge.other {
-                background: #f1f5f9;
-                color: #475569;
             }
 
         .link-patient {
@@ -268,5 +284,63 @@
                 background-color: #a3234a;
                 border-color: #a3234a;
             }
+
+        /* Filter controls */
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #8B1538;
+            box-shadow: 0 0 0 0.2rem rgba(139, 21, 56, 0.25);
+        }
     </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const wardFilter = document.getElementById('wardFilter');
+            const statusFilter = document.getElementById('statusFilter');
+            const tableBody = document.querySelector('#bedsTable tbody');
+            const noResults = document.getElementById('noResults');
+
+            function filterTable() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const selectedWard = wardFilter.value;
+                const selectedStatus = statusFilter.value;
+                const rows = tableBody.querySelectorAll('tr');
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const bedName = row.getAttribute('data-bed-name');
+                    const ward = row.getAttribute('data-ward');
+                    const status = row.getAttribute('data-status');
+                    const patient = row.getAttribute('data-patient');
+
+                    const matchesSearch = bedName.includes(searchTerm) || patient.includes(searchTerm);
+                    const matchesWard = !selectedWard || ward === selectedWard;
+                    const matchesStatus = !selectedStatus || status === selectedStatus;
+
+                    if (matchesSearch && matchesWard && matchesStatus) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                
+                if (visibleCount === 0) {
+                    noResults.style.display = 'block';
+                    tableBody.parentElement.style.display = 'none';
+                } else {
+                    noResults.style.display = 'none';
+                    tableBody.parentElement.style.display = 'table';
+                }
+            }
+
+            searchInput.addEventListener('keyup', filterTable);
+            wardFilter.addEventListener('change', filterTable);
+            statusFilter.addEventListener('change', filterTable);
+        });
+    </script>
 }

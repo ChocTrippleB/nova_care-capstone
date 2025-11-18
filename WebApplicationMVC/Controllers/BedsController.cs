@@ -46,7 +46,7 @@ namespace WebApplicationMVC.Controllers
         // GET: Beds/Create
         public IActionResult Create()
         {
-            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name");
+            ViewBag.Wards = new SelectList(_context.Ward, "WardId", "Name");
             return View();
         }
 
@@ -76,7 +76,7 @@ namespace WebApplicationMVC.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
+            ViewBag.Wards = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
             return View(bed);
         }
 
@@ -88,7 +88,7 @@ namespace WebApplicationMVC.Controllers
             var bed = await _context.Beds.FindAsync(id);
             if (bed == null) return NotFound();
 
-            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
+            ViewBag.Wards = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
             return View(bed);
         }
 
@@ -130,7 +130,7 @@ namespace WebApplicationMVC.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.Ward = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
+            ViewBag.Wards = new SelectList(_context.Ward, "WardId", "Name", bed.WardId);
             return View(bed);
         }
 
