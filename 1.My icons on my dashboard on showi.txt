@@ -1,0 +1,8 @@
+1.My icons on my dashboard on showing
+3.Reports suggest reports that I can have so far its only the discharge report
+4.when I click a patient is ready for discharge when there's no discharge patient there but be a warning or something that says cannot discharge without discharge patient
+ 
+10.have a message that says the admission was successful after admitting patient
+12. numbering the process for admission a nice flow and can we use all the medical history field when admitting patient, and contact number to be captured as well
+
+

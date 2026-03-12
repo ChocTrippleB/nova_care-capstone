@@ -1,0 +1,246 @@
+﻿@model WebApplicationMVC.Models.PatientMovement
+@{
+    ViewData["Title"] = "Movement Details";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="fas fa-info-circle" style="color: #8b1538;"></i> Movement Details
+                    </h2>
+                    <p class="text-muted mb-0">View patient movement information</p>
+                </div>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+
+            <!-- Patient Info Card -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header" style="background-color: #8b1538; color: white;">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-3"
+                             style="width: 50px; height: 50px; background-color: rgba(255,255,255,0.2); font-size: 18px;">
+                            @if (Model.Patient != null && !string.IsNullOrEmpty(Model.Patient.FirstName) && !string.IsNullOrEmpty(Model.Patient.LastName))
+                            {
+                                @(Model.Patient.FirstName[0].ToString().ToUpper() + Model.Patient.LastName[0].ToString().ToUpper())
+                            }
+                        </div>
+                        <div>
+                            <h5 class="mb-0">@Model.Patient?.FullName</h5>
+                            <small>Patient ID: @Model.Patient?.Id</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <!-- Movement Type -->
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="fas fa-tag fa-2x text-primary"></i>
+                                </div>
+                                <div>
+                                    <p class="text-muted mb-1 small">Movement Type</p>
+                                    @switch (Model.Type)
+                                    {
+                                        case WebApplicationMVC.Models.MovementType.Admission:
+                                            <h6 class="mb-0"><span class="badge bg-success">Admission</span></h6>
+                                            break;
+                                        case WebApplicationMVC.Models.MovementType.Transfer:
+                                            <h6 class="mb-0"><span class="badge bg-warning text-dark">Transfer</span></h6>
+                                            break;
+                                        case WebApplicationMVC.Models.MovementType.Discharge:
+                                            <h6 class="mb-0"><span class="badge bg-danger">Discharge</span></h6>
+                                            break;
+                                        case WebApplicationMVC.Models.MovementType.Temporary:
+                                            <h6 class="mb-0"><span class="badge bg-info">Temporary</span></h6>
+                                            break;
+                                        default:
+                                            <h6 class="mb-0"><span class="badge bg-secondary">Other</span></h6>
+                                            break;
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Movement Date & Time -->
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="fas fa-clock fa-2x text-info"></i>
+                                </div>
+                                <div>
+                                    <p class="text-muted mb-1 small">Movement Date & Time</p>
+                                    <h6 class="mb-0">@Model.MovedAt.ToString("MMMM dd, yyyy")</h6>
+                                    <small class="text-muted">@Model.MovedAt.ToString("hh:mm tt")</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- From Location -->
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="fas fa-map-marker-alt fa-2x text-warning"></i>
+                                </div>
+                                <div>
+                                    <p class="text-muted mb-1 small">From Location</p>
+                                    <h6 class="mb-0">@Model.FromLocation</h6>
+                                    @if (Model.FromWard != null)
+                                    {
+                                        <small class="text-muted">Ward: @Model.FromWard.Name</small>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- To Location -->
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    <i class="fas fa-map-pin fa-2x text-success"></i>
+                                </div>
+                                <div>
+                                    <p class="text-muted mb-1 small">To Location</p>
+                                    <h6 class="mb-0">@Model.ToLocation</h6>
+                                    @if (Model.ToWard != null)
+                                    {
+                                        <small class="text-muted">
+                                            Ward: @Model.ToWard.Name
+                                            @if (Model.ToBed != null)
+                                            {
+                                                <text> | Bed: @Model.ToBed.Name</text>
+                                            }
+                                        </small>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Moved By -->
+                        @if (Model.MovedBy != null)
+                        {
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-start">
+                                    <div class="me-3">
+                                        <i class="fas fa-user-md fa-2x text-secondary"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-muted mb-1 small">Moved By</p>
+                                        <h6 class="mb-0">@Model.MovedBy.FullName</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <!-- Notes -->
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <div class="col-12">
+                                <div class="d-flex align-items-start">
+                                    <div class="me-3">
+                                        <i class="fas fa-sticky-note fa-2x text-secondary"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <p class="text-muted mb-1 small">Notes</p>
+                                        <div class="alert alert-light mb-0">
+                                            @Model.Notes
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movement Timeline Visualization -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-body p-4">
+                    <h6 class="text-muted mb-3">
+                        <i class="fas fa-route"></i> Movement Path
+                    </h6>
+                    <div class="d-flex align-items-center justify-content-between position-relative" style="padding: 20px 0;">
+                        <!-- From -->
+                        <div class="text-center" style="flex: 1;">
+                            <div class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center"
+                                 style="width: 60px; height: 60px; background-color: #fff3cd; border: 3px solid #ffc107;">
+                                <i class="fas fa-hospital fa-lg text-warning"></i>
+                            </div>
+                            <small class="text-muted">From</small>
+                            <div class="fw-bold">@Model.FromLocation</div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="flex: 0 0 100px;" class="text-center">
+                            <i class="fas fa-arrow-right fa-2x" style="color: #8b1538;"></i>
+                        </div>
+
+                        <!-- To -->
+                        <div class="text-center" style="flex: 1;">
+                            <div class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center"
+                                 style="width: 60px; height: 60px; background-color: #d1e7dd; border: 3px solid #28a745;">
+                                <i class="fas fa-map-marker-alt fa-lg text-success"></i>
+                            </div>
+                            <small class="text-muted">To</small>
+                            <div class="fw-bold">@Model.ToLocation</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 justify-content-center">
+                <a asp-action="Edit" asp-route-id="@Model.PatientMovementId" class="btn btn-warning btn-lg">
+                    <i class="fas fa-edit"></i> Edit Movement
+                </a>
+                <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    <i class="fas fa-trash"></i> Delete Movement
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-exclamation-triangle text-danger"></i> Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this movement record?</p>
+                <div class="alert alert-warning">
+                    <strong>Patient:</strong> @Model.Patient?.FullName<br />
+                    <strong>From:</strong> @Model.FromLocation → <strong>To:</strong> @Model.ToLocation<br />
+                    <strong>Date:</strong> @Model.MovedAt.ToString("dd MMM yyyy HH:mm")
+                </div>
+                <p class="text-muted mb-0">
+                    <small><i class="fas fa-info-circle"></i> This action cannot be undone.</small>
+                </p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="Delete" asp-route-id="@Model.PatientMovementId" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a2e0e6ad4b.js" crossorigin="anonymous"></script>
+}

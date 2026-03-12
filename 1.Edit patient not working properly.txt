@@ -1,0 +1,6 @@
+1.Edit patient not working properly it just refreshed and does update anything
+2.can we add the logic now for this // Optional: Add logic for cleaning status later
+var cleaningStatus = "In Progress"; 
+3. add some pictures to make it look nice let me know what to search on the internet so that we can put then so it screams ward system with relevant pictures
+6.When I click to view patient folder it doesn't show like the patient information taken when admitting and also for when checking the patient folder its supposed to show the movement history I have successfully been able to move a patient but it says "no movement history recorded " under their folder
+9. Under the log patient movement can we have the "From location" to be static to like where the parient is from like it show use the current location (leave this for now )

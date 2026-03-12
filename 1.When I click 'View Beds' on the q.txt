@@ -1,0 +1,14 @@
+1.When I click 'View Beds' on the quick action it doesn't show  anything local host what what this is my dashboard layout <div class="col-lg-3 col-md-6 mb-4">
+    <div class="card action-card card-bed text-center p-4">
+        <div class="card-body">
+            <i class="bi bi-grid-3x3-gap-fill card-icon"></i>
+            <h5 class="card-title fw-bold">Bed Grid</h5>
+            <p class="card-text text-muted">Monitor bed occupancy and availability status</p>
+            <a href="@Url.Action("Index", "Beds")" class="btn btn-outline-warning btn-sm px-4">
+                <i class="bi bi-grid me-2"></i>View Beds
+            </a>
+        </div>
+    </div>
+</div>
+not sure if that's fine                              2. I am still struggling to admit a patient I fil in all the necasry fiels  and seletct a bed but it just refreshes 3.can we add the logic now for this // Optional: Add logic for cleaning status later
+var cleaningStatus = "In Progress"; 

@@ -1,0 +1,14 @@
+1.true
+2.d
+3.false
+4.d
+5.d
+6.false
+7.a
+8.
+
+
+1. tranfrance
+2.avoidance
+3.acceptance
+4.mitigation

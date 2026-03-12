@@ -1,0 +1,269 @@
+﻿@model WebApplicationMVC.Models.PatientMovement
+@{
+    ViewData["Title"] = "Log New Movement";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="fas fa-plus-circle" style="color: #8b1538;"></i> Log New Movement
+                    </h2>
+                    <p class="text-muted mb-0">Record a new patient movement or transfer</p>
+                </div>
+            </div>
+
+            <!-- Error Summary -->
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <!-- Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-header" style="background-color: #8b1538; color: white;">
+                    <h5 class="mb-0"><i class="fas fa-clipboard-list"></i> Movement Information</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" id="movementForm">
+                        <div class="row g-3">
+                            <!-- Patient Selection -->
+                            <div class="col-md-6">
+                                <label asp-for="PatientId" class="form-label fw-semibold">
+                                    <i class="fas fa-user text-primary"></i> Patient *
+                                </label>
+                                <select asp-for="PatientId" class="form-select" asp-items="ViewBag.PatientId" id="patientSelect">
+                                    <option value="">-- Select Patient --</option>
+                                </select>
+                                <span asp-validation-for="PatientId" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Movement Date & Time -->
+                            <div class="col-md-6">
+                                <label asp-for="MovedAt" class="form-label fw-semibold">
+                                    <i class="fas fa-clock text-info"></i> Movement Date & Time *
+                                </label>
+                                <input asp-for="MovedAt" class="form-control" type="datetime-local" />
+                                <span asp-validation-for="MovedAt" class="text-danger small"></span>
+                            </div>
+
+                            <!-- From Location -->
+                            <div class="col-md-6">
+                                <label asp-for="FromLocation" class="form-label fw-semibold">
+                                    <i class="fas fa-map-marker-alt text-warning"></i> From Location *
+                                </label>
+                                <input asp-for="FromLocation" class="form-control" id="fromLocation" readonly />
+                                <span asp-validation-for="FromLocation" class="text-danger small"></span>
+                            </div>
+
+                            <!-- To Location -->
+                            <div class="col-md-6">
+                                <label asp-for="ToLocation" class="form-label fw-semibold">
+                                    <i class="fas fa-map-pin text-success"></i> To Location *
+                                </label>
+                                <select asp-for="ToLocation" class="form-select" asp-items="ViewBag.Locations" id="toLocation">
+                                    <option value="">-- Select Destination --</option>
+                                </select>
+                                <span asp-validation-for="ToLocation" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Ward Selection (if ward chosen) -->
+                            <div class="col-md-6" id="wardSection" style="display: none;">
+                                <label asp-for="ToWardId" class="form-label fw-semibold">
+                                    <i class="fas fa-hospital text-primary"></i> Select Ward *
+                                </label>
+                                <select asp-for="ToWardId" class="form-select" id="wardSelect">
+                                    <option value="">-- Select Ward --</option>
+                                    @if (ViewBag.Wards != null)
+                                    {
+                                        foreach (var ward in ViewBag.Wards)
+                                        {
+                                            <option value="@ward.WardId">@ward.Name</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="ToWardId" class="text-danger small"></span>
+                                <small class="text-muted d-block mt-1">
+                                    <i class="fas fa-info-circle"></i> Ward must be selected to assign a bed
+                                </small>
+                            </div>
+
+                            <!-- Bed Selection -->
+                            <div class="col-md-6" id="bedSection" style="display: none;">
+                                <label asp-for="ToBedId" class="form-label fw-semibold">
+                                    <i class="fas fa-bed text-info"></i> Select Available Bed *
+                                </label>
+                                <select asp-for="ToBedId" class="form-select" id="bedSelect">
+                                    <option value="">-- Select Ward First --</option>
+                                </select>
+                                <span asp-validation-for="ToBedId" class="text-danger small"></span>
+                                <small class="text-muted d-block mt-1" id="bedAvailabilityText">
+                                    <i class="fas fa-bed"></i> Available beds will appear after ward selection
+                                </small>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="col-12">
+                                <label asp-for="Notes" class="form-label fw-semibold">
+                                    <i class="fas fa-sticky-note text-secondary"></i> Notes (Optional)
+                                </label>
+                                <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Add any additional notes about this movement..."></textarea>
+                                <span asp-validation-for="Notes" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-lg" style="background-color: #8b1538; color: white;">
+                                <i class="fas fa-save"></i> Log Movement
+                            </button>
+                            <a asp-action="Index" class="btn btn-lg btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Text -->
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle"></i>
+                <strong>Tip:</strong>
+                <ul class="mb-0 mt-2">
+                    <li>Select the patient first to automatically populate their current location</li>
+                    <li>When moving to a ward, you must select an available bed to complete the transfer</li>
+                    <li>For temporary movements (X-Ray, Theatre, etc.), bed assignment is not required</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://kit.fontawesome.com/a2e0e6ad4b.js" crossorigin="anonymous"></script>
+    <script>
+        $(document).ready(function () {
+            // When patient is selected, fetch their current location
+            $('#patientSelect').change(function () {
+                var patientId = $(this).val();
+                if (patientId) {
+                    $.ajax({
+                        url: '@Url.Action("GetPatientLocation")',
+                        data: { id: patientId },
+                        success: function (data) {
+                            $('#fromLocation').val(data.fromLocation);
+                        },
+                        error: function() {
+                            console.error('Error fetching patient location');
+                            $('#fromLocation').val('');
+                        }
+                    });
+                } else {
+                    $('#fromLocation').val('');
+                }
+            });
+
+            // When To Location is selected, show/hide ward and bed sections
+            $('#toLocation').change(function () {
+                var selectedLocation = $(this).val();
+
+                if (!selectedLocation) {
+                    $('#wardSection').hide();
+                    $('#bedSection').hide();
+                    $('#wardSelect').val('');
+                    $('#bedSelect').empty().append('<option value="">-- Select Ward First --</option>');
+                    return;
+                }
+
+                var wards = @Html.Raw(Json.Serialize(ViewBag.Wards ?? new List<object>()));
+                console.log('Selected Location:', selectedLocation);
+                console.log('Available Wards:', wards);
+
+                var matchedWard = wards.find(w => w.name === selectedLocation || w.Name === selectedLocation);
+
+                if (matchedWard) {
+                    console.log('Matched Ward:', matchedWard);
+                    // It's a ward - show ward and bed sections
+                    $('#wardSection').show();
+                    $('#bedSection').show();
+                    // Pre-select the ward and load its beds
+                    var wardId = matchedWard.wardId || matchedWard.WardId;
+                    $('#wardSelect').val(wardId).trigger('change');
+                } else {
+                    console.log('Not a ward - temporary location');
+                    // It's not a ward (temp location) - hide ward and bed sections and clear values
+                    $('#wardSection').hide();
+                    $('#bedSection').hide();
+                    $('#wardSelect').val('');
+                    $('#bedSelect').val('');
+                    $('#bedSelect').empty().append('<option value="">-- Select Ward First --</option>');
+                }
+            });
+
+            // When ward is selected, load available beds
+            $('#wardSelect').change(function () {
+                var wardId = $(this).val();
+                if (wardId) {
+                    // Show loading indicator
+                    $('#bedSelect').empty().append('<option value="">⏳ Loading beds...</option>');
+                    $('#bedAvailabilityText').html('<i class="fas fa-spinner fa-spin"></i> Loading available beds...');
+
+                    $.ajax({
+                        url: '@Url.Action("GetBedsByWard")',
+                        data: { wardId: wardId },
+                        success: function (beds) {
+                            $('#bedSelect').empty();
+                            $('#bedSelect').append('<option value="">-- Select Bed --</option>');
+
+                            if (beds.length === 0) {
+                                $('#bedSelect').append('<option value="" disabled>⚠️ No beds available in this ward</option>');
+                                $('#bedAvailabilityText').html('<i class="fas fa-exclamation-triangle text-warning"></i> No beds currently available in this ward');
+                            } else {
+                                $.each(beds, function (i, bed) {
+                                    $('#bedSelect').append($('<option></option>').val(bed.bedId).text(bed.name));
+                                });
+                                $('#bedAvailabilityText').html('<i class="fas fa-check-circle text-success"></i> ' + beds.length + ' bed(s) available for assignment');
+                            }
+                        },
+                        error: function() {
+                            $('#bedSelect').empty();
+                            $('#bedSelect').append('<option value="">❌ Error loading beds</option>');
+                            $('#bedAvailabilityText').html('<i class="fas fa-times-circle text-danger"></i> Error loading beds. Please try again.');
+                        }
+                    });
+                } else {
+                    $('#bedSelect').empty().append('<option value="">-- Select Ward First --</option>');
+                    $('#bedAvailabilityText').html('<i class="fas fa-bed"></i> Available beds will appear after ward selection');
+                }
+            });
+
+            // Form validation before submit
+            $('#movementForm').submit(function(e) {
+                var toLocation = $('#toLocation').val();
+                var wards = @Html.Raw(Json.Serialize(ViewBag.Wards ?? new List<object>()));
+                var matchedWard = wards.find(w => w.Name === toLocation);
+
+                // If destination is a ward, bed selection is required
+                if (matchedWard) {
+                    var bedId = $('#bedSelect').val();
+                    if (!bedId) {
+                        e.preventDefault();
+                        alert('⚠️ Please select a bed when moving to a ward.');
+                        $('#bedSelect').focus();
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            // Initialize datetime-local with current date/time
+            var now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('MovedAt').value = now.toISOString().slice(0, 16);
+        });
+    </script>
+}

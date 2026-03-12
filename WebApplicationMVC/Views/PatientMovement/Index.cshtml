@@ -1,0 +1,263 @@
+﻿@model IEnumerable<WebApplicationMVC.Models.PatientMovement>
+@{
+    ViewData["Title"] = "Patient Movements";
+    var today = DateTime.Today;
+    var movementList = Model.ToList();
+}
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Patient Movements</h2>
+            <p class="text-muted mb-0">Track patient transfers and location changes</p>
+        </div>
+        <a asp-action="Create" class="btn btn-lg" style="background-color: #8b1538; color: white;">
+            <i class="fas fa-plus-circle"></i> Log New Movement
+        </a>
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Dashboard Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-start border-danger border-4 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Total Movements</p>
+                            <h3 class="fw-bold mb-0">@movementList.Count</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-start border-success border-4 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Today's Movements</p>
+                            <h3 class="fw-bold mb-0">@movementList.Count(m => m.MovedAt.Date == today)</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-start border-warning border-4 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Emergency Transfers</p>
+                            <h3 class="fw-bold mb-0">@movementList.Count(m => m.FromLocation == "Emergency" || m.ToLocation == "Emergency")</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-start border-info border-4 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1 small">Theatre / Procedure</p>
+                            <h3 class="fw-bold mb-0">@movementList.Count(m => m.ToLocation == "Operating Theatre")</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movement History Section -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">Movement History</h5>
+        </div>
+        <div class="card-body p-0">
+            <!-- Search Bar -->
+            <div class="p-3 border-bottom">
+                <form method="get" asp-action="Index">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text"
+                               name="searchString"
+                               value="@Context.Request.Query["searchString"]"
+                               class="form-control border-start-0"
+                               placeholder="Search movements..." />
+                    </div>
+                </form>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="p-4">
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i> No patient movements found.
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                            <tr>
+                                <th class="px-4 py-3 text-uppercase small fw-semibold text-muted">Patient</th>
+                                <th class="px-4 py-3 text-uppercase small fw-semibold text-muted">From Location</th>
+                                <th class="px-4 py-3 text-uppercase small fw-semibold text-muted">To Location</th>
+                                <th class="px-4 py-3 text-uppercase small fw-semibold text-muted">Movement Time</th>
+                                <th class="px-4 py-3 text-uppercase small fw-semibold text-muted text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderByDescending(m => m.MovedAt))
+                            {
+                                <tr style="border-bottom: 1px solid #f0f0f0;">
+                                    <td class="px-4 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-3"
+                                                 style="width: 40px; height: 40px; background-color: #8b1538; font-size: 14px;">
+                                                @if (!string.IsNullOrEmpty(item.Patient?.FirstName) && !string.IsNullOrEmpty(item.Patient?.LastName))
+                                                {
+                                                    @(item.Patient.FirstName[0].ToString().ToUpper() + item.Patient.LastName[0].ToString().ToUpper())
+                                                }
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold" style="color: #2c3e50;">@item.Patient?.FullName</div>
+                                                <small class="text-muted">ID: @item.Patient?.Id</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <span class="badge" style="background-color: #e9ecef; color: #495057; font-weight: 500;">
+                                            @item.FromLocation
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        @{
+                                            var badgeClass = "bg-success";
+                                            var badgeStyle = "";
+
+                                            if (item.ToLocation == "Discharged")
+                                            {
+                                                badgeStyle = "background-color: #28a745; color: white;";
+                                            }
+                                            else if (item.ToLocation == "Emergency")
+                                            {
+                                                badgeStyle = "background-color: #ffc107; color: #000;";
+                                            }
+                                            else if (item.ToLocation == "Operating Theatre")
+                                            {
+                                                badgeStyle = "background-color: #17a2b8; color: white;";
+                                            }
+                                            else if (item.ToLocation.Contains("Ward"))
+                                            {
+                                                badgeStyle = "background-color: #28a745; color: white;";
+                                            }
+                                            else
+                                            {
+                                                badgeStyle = "background-color: #6c757d; color: white;";
+                                            }
+                                        }
+                                        <span class="badge" style="@badgeStyle font-weight: 500;">
+                                            @item.ToLocation
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="fw-semibold" style="color: #2c3e50;">@item.MovedAt.ToString("MMM dd, yyyy")</div>
+                                        <small class="text-muted">@item.MovedAt.ToString("HH:mm")</small>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="d-flex gap-2 justify-content-end">
+                                            <a asp-action="Details"
+                                               asp-route-id="@item.PatientMovementId"
+                                               class="btn btn-sm btn-outline-primary rounded-circle"
+                                               style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;"
+                                               title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.PatientMovementId"
+                                               class="btn btn-sm btn-outline-warning rounded-circle"
+                                               style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;"
+                                               title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger rounded-circle"
+                                                    style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal-@item.PatientMovementId"
+                                                    title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Delete Confirmation Modal -->
+                                <div class="modal fade" id="deleteModal-@item.PatientMovementId" tabindex="-1">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header border-0">
+                                                <h5 class="modal-title fw-bold">Delete Movement Record</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete this movement record?</p>
+                                                <div class="alert alert-warning">
+                                                    <i class="fas fa-exclamation-triangle"></i>
+                                                    <strong>Patient:</strong> @item.Patient?.FullName<br />
+                                                    <strong>From:</strong> @item.FromLocation → <strong>To:</strong> @item.ToLocation<br />
+                                                    <strong>Date:</strong> @item.MovedAt.ToString("dd MMM yyyy HH:mm")
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form asp-action="Delete" asp-route-id="@item.PatientMovementId" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-danger">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a2e0e6ad4b.js" crossorigin="anonymous"></script>
+    <script>
+        
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert-dismissible');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+}

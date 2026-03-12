@@ -1,0 +1,5 @@
+1. when selecting date can it  be more use friendly and it must start from when admitting a patient
+2. it must say DoctorId in the index
+3.when I click a patient is ready for discharge when there's no discharge patient there but be a warning or something that says cannot discharge without discharge patient
+ 
+10.have a message that says the admission was successful after admitting patient
